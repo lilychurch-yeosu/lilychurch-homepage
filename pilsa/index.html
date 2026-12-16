@@ -34,7 +34,8 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;
 .hide{display:none}
 .kakao{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:21px;font-weight:700;background:#FEE500;color:#191600;border:0;border-radius:12px;padding:16px 34px;cursor:pointer}.tip{font-size:15px;color:#6b5a4e}
 @media(max-width:640px){.row{grid-template-columns:1fr}.tabs{display:none}.verse{font-size:22px}}
-</style></head><body>
+</style><script src="../sheet-config.js"></script><script src="../auth.js"></script>
+</head><body>
 <div class="note">말씀 필사는 준비 중입니다. 지금은 견본 구절로 미리 써 보실 수 있습니다.</div>
 <header><div class="wrap"><span class="lk"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></span>
 <nav class="tabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin">목사님 관리 화면</button></nav></div></header>
@@ -47,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;
   <p style="margin:0 0 18px">카카오톡으로 한 번만 가입하시면, 다음부터는 버튼 하나로 들어오십니다.</p>
   <button class="kakao" id="go"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
   <input id="nm" type="hidden" value="홍길동"><input id="bd" type="hidden" value="kakao">
-  <p class="tip" style="margin-top:14px">카카오에서 받는 정보는 이름(별명)뿐입니다. 견본에서는 '홍길동'으로 들어갑니다.</p></div>
+  <p class="tip" style="margin-top:14px">카카오에서 받는 정보는 이름(별명)뿐입니다.</p></div>
 </section>
 
 <!-- 2. 나의 필사 -->
@@ -82,7 +83,8 @@ const TXT={krv:[["창세기 1장 1절","태초에 하나님이 천지를 창조�
 const TOTAL=31102; // 성경 전체 절 수
 let tr='krv',idx=0;
 const $=id=>document.getElementById(id);
-const key=()=>'pilsa_'+$('nm').value.trim()+'_'+$('bd').value.trim();
+const ME=()=>window.LilyAuth&&LilyAuth.user();
+const key=()=>'pilsa_'+((ME()||{}).name||'guest');
 const load=()=>{try{return JSON.parse(localStorage.getItem(key()))||{n:0,books:{}}}catch(e){return{n:0,books:{}}}};
 function show(v){['login','me','admin'].forEach(s=>$(s).classList.toggle('hide',s!==v));
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='login'&&b.dataset.v==='me')));}
@@ -91,17 +93,24 @@ function render(){const [r,t]=TXT[tr][idx];$('ref').textContent=r;
 function stats(){const d=load();$('tot').textContent=d.n.toLocaleString()+'절';$('pct').textContent=(d.n/TOTAL*100).toFixed(2)+'%';
  const b=[['창세기',1533],['출애굽기',1213],['시편',2461],['마태복음',1071]];
  $('books').innerHTML=b.map(([nm,all])=>{const k=d.books[nm]||0,p=Math.min(100,k/all*100);return`<div class="prog"><span>${nm}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p.toFixed(1)}%</b></div>`}).join('');}
-$('go').onclick=()=>{$('who').textContent=$('nm').value.trim();show('me');render();stats();};
+function enter(){const u=ME();$('who').textContent=u.name;show('me');render();stats();
+ if(LilyAuth.ready())LilyAuth.api({action:'progress',token:u.token}).then(r=>{if(r.ok&&r.data&&r.data.n>=load().n){localStorage.setItem(key(),JSON.stringify(Object.assign({n:0,books:{}},r.data)));stats();}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout();}).catch(()=>{});}
+$('go').onclick=()=>{if(ME())enter();else LilyAuth.login('/pilsa/');};
+if(ME())enter();
 function alertBox(m){let e=document.querySelector('#login .tip');e.textContent=m;e.style.color='#c0392b';}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tr=b.dataset.t;$('typ').value='';render();});
 $('typ').oninput=render;
 $('save').onclick=()=>{const t=TXT[tr][idx][1],u=$('typ').value.trim();
  if(u!==t){$('msg').style.color='#c0392b';$('msg').textContent='빨간 글자를 고친 뒤 저장해 주세요.';return}
  const d=load();d.n++;d.books['창세기']=(d.books['창세기']||0)+1;d.last=new Date().toISOString();localStorage.setItem(key(),JSON.stringify(d));
+ if(LilyAuth.ready()&&ME())LilyAuth.api({action:'saveProgress',token:ME().token,ver:tr,data:d}).catch(()=>{});
  $('msg').style.color='';$('msg').textContent='저장했습니다. 잘하셨습니다!';stats();};
 $('next').onclick=()=>{$('typ').value='';$('msg').textContent='견본에는 한 구절만 있습니다. 실제 화면에서는 다음 구절이 이어집니다.';render();};
 // 관리 화면 견본 (실명 대신 예시)
 const sample=[['성도 가','개역개정',412,'12월 15일'],['성도 나','새번역',1290,'12월 16일'],['성도 다','개역개정',87,'12월 10일'],['성도 라','개역개정',2033,'12월 16일']];
 $('tb').innerHTML=sample.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2].toLocaleString()}절</td><td><div class="bar" style="max-width:160px;display:inline-block;width:100%;vertical-align:middle"><i style="width:${(s[2]/TOTAL*100*10).toFixed(1)}%"></i></div> ${(s[2]/TOTAL*100).toFixed(1)}%</td><td>${s[3]}</td></tr>`).join('');
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin')show('admin');else show($('who').textContent?'me':'login')});
+function adminLoad(){const u=ME();if(!(u&&u.admin&&LilyAuth.ready()))return;
+ LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok)return;document.querySelector('#admin .hero p').textContent='성도님별 진행률을 한눈에 봅니다.';
+  $('tb').innerHTML=r.list.map(s=>`<tr><td>${String(s.name).replace(/[<>&]/g,'')}</td><td>${s.ver==='new'?'새번역':'개역개정'}</td><td>${(s.n||0).toLocaleString()}절</td><td>${((s.n||0)/TOTAL*100).toFixed(1)}%</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>';});}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad();}else show($('who').textContent?'me':'login')});
 </script></body></html>

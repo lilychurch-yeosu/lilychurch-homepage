@@ -201,6 +201,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
  .side a.on{background:var(--br);color:#fff;border-color:var(--br)}.side a.on::after{content:none}
 }
 </style>
+<script src="sheet-config.js"></script><script src="auth.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -347,6 +348,7 @@ function show(){
  document.getElementById('crumb').textContent='홈 > '+m.t+' > '+s[1];
  document.getElementById('subT').textContent=s[1];
  document.getElementById('subB').innerHTML=body[h]||later;
+ if(window.onSub)window.onSub(h);
  scrollTo(0,0);
 }
 addEventListener('hashchange',show);show();
@@ -391,7 +393,6 @@ window.openPopup=function(POPUP){
 })();
 </script>
 
-<script src="sheet-config.js"></script>
 <script>
 /* ===== 구글 시트 관리판 =====
    sheet-config.js 의 SHEET_ID 에 구글 시트 주소를 넣으면, 시트 내용이 홈페이지에 나타납니다.
@@ -449,5 +450,36 @@ window.openPopup=function(POPUP){
   });
 })();
 </script>
+
+<script>
+/* ===== 게시판 (카카오 로그인 + 앱스스크립트) ===== */
+(function(){
+  var B={notice:'공지사항',free:'자유게시판',testimony:'신앙간증',data:'자료실',mokdata:'목장자료실'};
+  var ADMIN_ONLY={notice:1,data:1,mokdata:1};
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  window.onSub=function(h){
+    if(!B[h]||!window.LilyAuth||!LilyAuth.ready())return;
+    var box=document.getElementById('subB'),u=LilyAuth.user();
+    var canWrite=u&&(!ADMIN_ONLY[h]||u.admin);
+    box.innerHTML='<div class="bwrap"><div class="bbar">'+(u?'<span>'+esc(u.name)+'님</span> <button class="bl" id="bOut">로그아웃</button>':'<button class="kbtn" id="bIn">카카오로 로그인</button>')+'</div>'+
+      (canWrite?'<form class="bform" id="bF"><input id="bT" maxlength="100" placeholder="제목" required><textarea id="bB" rows="5" maxlength="5000" placeholder="내용" required></textarea><button class="btn">글 올리기</button><span id="bM"></span></form>':'')+
+      '<div class="colm" id="bL"><p class="nt">글을 불러오는 중입니다…</p></div></div>';
+    if(!u)document.getElementById('bIn').onclick=function(){LilyAuth.login('/#'+h)};
+    else document.getElementById('bOut').onclick=LilyAuth.logout;
+    function list(){LilyAuth.get('action=posts&board='+h).then(function(r){
+      var L=document.getElementById('bL');if(!L)return;
+      if(!r.ok||!r.list.length){L.innerHTML='<div class="empty"><p class="big">'+B[h]+'</p><p>아직 올라온 글이 없습니다.</p></div>';return}
+      L.innerHTML=r.list.map(function(p){return '<details><summary><span>'+esc(p.title)+'</span><time>'+esc(p.name)+' · '+esc(p.date)+'</time></summary><p>'+esc(p.body).replace(/\n/g,'<br>')+'</p></details>'}).join('');
+    }).catch(function(){var L=document.getElementById('bL');if(L)L.innerHTML='<p class="nt">글을 불러오지 못했습니다.</p>'})}
+    list();
+    var f=document.getElementById('bF');
+    if(f)f.onsubmit=function(e){e.preventDefault();var m=document.getElementById('bM');m.textContent='올리는 중…';
+      LilyAuth.api({action:'addPost',token:u.token,board:h,title:document.getElementById('bT').value,body:document.getElementById('bB').value}).then(function(r){
+        if(r.ok){f.reset();m.textContent='올렸습니다.';list()}else{m.textContent=r.error||'올리지 못했습니다';if(/로그인/.test(r.error||''))LilyAuth.logout()}
+      }).catch(function(){m.textContent='서버에 연결하지 못했습니다'})};
+  };
+})();
+</script>
+<style>.bbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 14px}.kbtn{background:#FEE500;color:#191600;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}.bl{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}.bform{display:grid;gap:8px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:12px}.bform input,.bform textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}.bform .btn{justify-self:start}</style>
 </body>
 </html>
