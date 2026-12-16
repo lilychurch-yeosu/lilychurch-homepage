@@ -14,7 +14,7 @@
     get:function(q){return fetch(window.API_URL+'?'+q).then(function(r){return r.json()})},
     login:function(back){
       if(!A.ready()){alert('카카오 로그인은 곧 열립니다. 조금만 기다려 주세요.');return}
-      function go(){Kakao.Auth.authorize({redirectUri:REDIRECT,state:back||location.pathname+location.hash})}
+      function go(){Kakao.Auth.authorize({redirectUri:REDIRECT,state:back||location.pathname+location.hash,prompt:'select_account'})}
       if(window.Kakao&&Kakao.isInitialized())return go();
       var s=document.createElement('script');s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';s.crossOrigin='anonymous';
       s.onload=function(){Kakao.init(window.KAKAO_JS_KEY);go()};
@@ -47,6 +47,11 @@
   var q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state')||'/';
   if(code&&window.API_URL&&sessionStorage.getItem('lily_code')!==code){
     sessionStorage.setItem('lily_code',code);
+    /* 서버 확인(2~3초) 동안 '로그인 중' 표시 */
+    (function show(){if(!document.body)return document.addEventListener('DOMContentLoaded',show);
+      var o=document.createElement('div');o.id='lilyWait';o.setAttribute('role','status');
+      o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#3a2a1e';
+      o.textContent='카카오 로그인 중입니다… 잠시만 기다려 주세요';document.body.appendChild(o)})();
     history.replaceState(null,'',location.pathname+location.hash);
     if(!/^\/[A-Za-z0-9_\-\/#.]*$/.test(st))st='/';
     /* 같은 페이지(주소 # 뒤만 다름)로 돌아가면 브라우저가 새로 고치지 않으므로 직접 새로 고칩니다 */
