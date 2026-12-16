@@ -212,6 +212,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 <body>
 <header><div class="wrap">
  <a class="logo" href="#home"><span class="lk"><img class="cr" src="img/cross.png" alt=""><small><i>대</i><i>한</i><i>예</i><i>수</i><i>교</i><i>장</i><i>로</i><i>회</i></small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></span></a>
+ <button class="mtog" id="mtog" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i><span>메뉴</span></button>
  <nav id="nav"></nav>
 </div></header>
 
@@ -636,6 +637,36 @@ window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='colum
 nav .adm{display:none}body.isadm nav .adm{display:inline-block}
 footer .fadm{color:inherit;opacity:.55;font-size:13px}
 .admp .staff{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+
+/* 휴대폰 화면 정리 12-16 */
+.mtog{display:none}
+@media(max-width:760px){
+ header{position:sticky;top:0}
+ header .wrap{min-height:66px;flex-wrap:nowrap;gap:10px}
+ .logo img.cr{height:44px!important}.lk .nm{height:28px!important}
+ .mtog{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-left:auto;width:56px;height:52px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--br2);cursor:pointer;padding:0}
+ .mtog i{display:block;width:22px;height:2.5px;background:var(--br2);border-radius:2px}
+ .mtog span{font-size:11px;font-weight:700;margin-top:1px}
+ nav#nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:2px solid var(--br2);box-shadow:0 10px 20px rgba(0,0,0,.12);margin:0;padding:6px 16px 12px;grid-template-columns:1fr 1fr;gap:0 12px;font-size:18px}
+ header.open nav#nav{display:grid}
+ nav#nav a{padding:13px 4px;border-bottom:1px solid #eee}
+ header .wrap{position:relative}
+ .wstrip .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px;padding:14px 12px;font-size:15px}
+ .wstrip span{border-left:0;padding:0;text-align:center;white-space:normal}
+ .wstrip span:first-child{grid-column:1/3;font-size:16px}
+ .wstrip b{display:block;margin:2px 0 0;font-size:17px}
+ table td,table th{word-break:keep-all;font-size:15px;padding:12px 6px}
+ .hero2 .glass h2{font-size:32px}
+ .hero2 .glass .v{font-size:16px}
+ .hero2 .band{font-size:14px;padding:10px 12px}
+ .hero2 .btns a{font-size:17px;padding:11px 14px}
+}
+
+.wrap.sub{padding-left:20px;padding-right:20px}
+@media(max-width:760px){.wrap.sub{padding:20px 16px 40px}
+ .evl li{flex-direction:column;gap:2px}.evl time{width:auto}
+ .side{margin:0 -16px;padding:0 16px}}
+@media(max-width:760px){footer{padding-bottom:96px!important}}
 </style>
 <script>
 /* ===== 교회 행사 달력: events.json (시트 '행사' 탭이 있으면 그 내용이 우선) ===== */
@@ -678,6 +709,12 @@ footer .fadm{color:inherit;opacity:.55;font-size:13px}
 <script>
 /* 관리자: 카카오 로그인한 관리자(ADMIN_KAKAO_IDS)에게만 위쪽 메뉴에 '관리자' 탭이 보입니다 */
 (function(){try{var u=window.LilyAuth&&LilyAuth.user();if(u&&u.admin)document.body.classList.add('isadm')}catch(e){}})();
+</script>
+<script>
+(function(){var h=document.querySelector('header'),b=document.getElementById('mtog');if(!b)return;
+ b.onclick=function(){var o=h.classList.toggle('open');b.setAttribute('aria-expanded',o);b.querySelector('span').textContent=o?'닫기':'메뉴'};
+ document.getElementById('nav').addEventListener('click',function(e){if(e.target.closest('a')){h.classList.remove('open');b.setAttribute('aria-expanded',false);b.querySelector('span').textContent='메뉴'}});
+})();
 </script>
 </body>
 </html>
