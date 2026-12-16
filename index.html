@@ -501,11 +501,11 @@ window.openPopup=function(POPUP){
       '<div class="colm" id="bL"><p class="nt">글을 불러오는 중입니다…</p></div></div>';
     if(!u)document.getElementById('bIn').onclick=function(){LilyAuth.login('/#'+h)};
     else document.getElementById('bOut').onclick=LilyAuth.logout;
-    function list(){LilyAuth.get('action=posts&board='+h).then(function(r){
+    function list(again){LilyAuth.get('action=posts&board='+h).then(function(r){
       var L=document.getElementById('bL');if(!L)return;
       if(!r.ok||!r.list.length){L.innerHTML='<div class="empty"><p class="big">'+B[h]+'</p><p>아직 올라온 글이 없습니다.</p></div>';return}
       L.innerHTML=r.list.map(function(p){return '<details><summary><span>'+esc(p.title)+'</span><time>'+esc(p.name)+' · '+esc(p.date)+'</time></summary><p>'+esc(p.body).replace(/\n/g,'<br>')+'</p></details>'}).join('');
-    }).catch(function(){var L=document.getElementById('bL');if(L)L.innerHTML='<p class="nt">글을 불러오지 못했습니다.</p>'})}
+    }).catch(function(){if(!again)return setTimeout(function(){list(1)},1500);var L=document.getElementById('bL');if(L)L.innerHTML='<p class="nt">글을 불러오지 못했습니다.</p>'})}
     list();
     var f=document.getElementById('bF');
     if(f)f.onsubmit=function(e){e.preventDefault();var m=document.getElementById('bM');m.textContent='올리는 중…';
@@ -513,6 +513,7 @@ window.openPopup=function(POPUP){
         if(r.ok){f.reset();m.textContent='올렸습니다.';list()}else{m.textContent=r.error||'올리지 못했습니다';if(/로그인/.test(r.error||''))LilyAuth.logout()}
       }).catch(function(){m.textContent='서버에 연결하지 못했습니다'})};
   };
+  var h0=location.hash.slice(1);if(B[h0])window.onSub(h0);
 })();
 </script>
 <style>.bbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 14px}.kbtn{background:#FEE500;color:#191600;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}.bl{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}.bform{display:grid;gap:8px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:12px}.bform input,.bform textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}.bform .btn{justify-self:start}
