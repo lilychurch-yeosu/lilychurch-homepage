@@ -313,7 +313,7 @@ const menu=[
  {id:'admin',t:'관리자',subs:[['admin','관리자']]}
 ];
 const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['목장일지','https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec'],['성경필사','/pilsa/']];
-const ADMIN=[['헌금관리','장로님 · 재정 담당','won','https://script.google.com/macros/s/AKfycbwdHG1z_hrKxY7OnRmUvUqOlajMGAj-9aVGGiZgmen17jmKLo8_w3IKAmCarmMpX2Q7/exec','finance'],['목장일지 관리','목사님 · 관리자','church','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec','mokjang']];
+const ADMIN=[['헌금관리','장로님 · 재정 담당','won','https://script.google.com/macros/s/AKfycbzkBsFPP9ygx9C75ossHq9lLXbXfkaaDFzBemXlf1kkDdCaIkxLYRXAuIbUl40dVnU/exec','finance'],['목장일지 관리','목사님 · 관리자','church','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec','mokjang']];
 window.MENU=menu;window.EXT=ext;
 
 document.getElementById('nav').innerHTML=menu.map(m=>`<a href="#${m.subs[0][0]}" data-m="${m.id}"${m.id==='admin'?' class="adm"':''}>${m.t}</a>`).join('')+ext.map((e,i)=>`<a class="ext${i?' lead':''}" href="${e[1]}">${e[0]}</a>`).join('');
