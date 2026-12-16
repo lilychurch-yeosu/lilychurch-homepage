@@ -21,6 +21,26 @@
       document.head.appendChild(s);
     }
   };
+  /* 관리 화면(헌금관리 등) 열기: 로그인 서버에서 10분짜리 관리자 확인증을 받아 주소 뒤에 붙여 엽니다 */
+  A.openAdmin=function(url){
+    var u=A.user();
+    if(!u||!A.ready()){A.login('/#admin');return}
+    var w=window.open('about:blank','_blank');
+    A.api({action:'ticket',token:u.token}).then(function(r){
+      if(r.ok){var go=url+(url.indexOf('?')<0?'?':'&')+'t='+encodeURIComponent(r.ticket);if(w)w.location.href=go;else location.href=go}
+      else{if(w)w.close();alert(r.error||'관리자만 들어갈 수 있습니다');if(/로그인/.test(r.error||''))A.logout()}
+    }).catch(function(){if(w)w.close();alert('로그인 서버에 연결하지 못했습니다')});
+  };
+  /* 페이지를 열 때 관리자 여부를 서버에서 다시 확인 (관리자로 새로 등록돼도 다시 로그인할 필요 없음) */
+  (function(){
+    var u=A.user();if(!u||!A.ready()||new URLSearchParams(location.search).get('code'))return;
+    A.api({action:'me',token:u.token}).then(function(r){
+      if(!r.ok){if(/로그인/.test(r.error||''))localStorage.removeItem(KEY);return}
+      var adm=!!r.admin;
+      if(adm!==!!u.admin||r.name!==u.name){u.admin=adm;u.name=r.name;localStorage.setItem(KEY,JSON.stringify(u))}
+      var b=document.body;if(b)b.classList.toggle('isadm',adm);else document.addEventListener('DOMContentLoaded',function(){document.body.classList.toggle('isadm',adm)});
+    }).catch(function(){});
+  })();
   /* 카카오에서 돌아왔을 때 (?code=...&state=...) */
   var q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state')||'/';
   if(code&&window.API_URL){

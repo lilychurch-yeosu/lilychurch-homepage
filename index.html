@@ -207,7 +207,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 .subban>div{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.subban i{transition:none}}
 </style>
-<script src="sheet-config.js?v=20261216b"></script><script src="auth.js"></script>
+<script src="sheet-config.js?v=20261216b"></script><script src="auth.js?v=20261216c"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -359,7 +359,7 @@ const body={
  news:'<div class="list">'+nl+'</div>',
  mokjang:'<p class="verse">"목장은 가정에서 모여 밥을 나누고 삶을 나누는 작은 교회입니다"</p>'+(MOK||'<p>목장 소개를 준비하고 있습니다.</p>'),
  mokdata:board('목장자료실'),
- admin:'<div class="admp"><p class="nt">이 화면은 목사님과 재정 담당 등 맡은 분들을 위한 곳입니다. 각 관리 화면은 허락된 구글 계정으로만 열립니다.</p><div class="staff">'+ADMIN.map(x=>`<a href="${x[3]}" target="_blank" rel="noopener">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('')+'</div></div>',
+ admin:'<div class="admp"><p class="nt">이 화면은 목사님과 재정 담당 등 맡은 분들을 위한 곳입니다. 각 관리 화면은 허락된 구글 계정으로만 열립니다.</p><div class="staff">'+ADMIN.map(x=>`<a href="${x[3]}" target="_blank" rel="noopener" onclick="if(window.LilyAuth&&LilyAuth.user()){event.preventDefault();LilyAuth.openAdmin(this.href)}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('')+'</div></div>',
  events:'<div id="evc"><p>행사 달력을 불러오는 중입니다…</p></div>',
  jubo:'<div id="jb"><p>주보를 불러오는 중입니다…</p></div>',
  testimony:board('신앙간증'),
