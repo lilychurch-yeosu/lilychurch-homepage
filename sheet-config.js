@@ -5,3 +5,5 @@ window.SHEET_ID='';
 window.KAKAO_JS_KEY='e9a42b6459b3eb274ed77821e28e55dc';
 /* 앱스스크립트 서버 주소(배포 후 받는 .../exec 주소). 비워 두면 로그인 버튼이 '준비 중'으로 나옵니다. */
 window.API_URL='';
+/* 갤러리 앱스스크립트 주소(배포 후 받는 .../exec 주소). 비워 두면 '준비 중'으로 나옵니다. */
+window.GALLERY_URL='';
