@@ -39,7 +39,7 @@
       if(!r.ok){if(/로그인/.test(r.error||''))localStorage.removeItem(KEY);return}
       var apps=r.apps||[],adm=apps.length>0;
       if(!!r.admin!==!!u.admin||r.name!==u.name||String(apps)!==String(u.apps||[])){u.admin=!!r.admin;u.name=r.name;u.apps=apps;localStorage.setItem(KEY,JSON.stringify(u))}
-      function upd(){document.body.classList.toggle('isadm',adm);if(window.onAdminApps)window.onAdminApps(apps)}
+      function upd(){document.body.classList.toggle('isadm',adm);document.querySelectorAll('.unm,.dlog span').forEach(function(x){x.textContent=r.name+'님'});if(window.onAdminApps)window.onAdminApps(apps)}
       if(document.body)upd();else document.addEventListener('DOMContentLoaded',upd);
     }).catch(function(){});
   })();
