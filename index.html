@@ -897,7 +897,7 @@ nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
   ['lgO','dlO'].forEach(function(id){var x=document.getElementById(id);if(x)x.onclick=out});
   if(dl){var ad=document.createElement('a');ad.className='dx2 dadm';ad.href='#admin';ad.textContent='관리자';dl.appendChild(ad)}
   function setAdm(v){document.body.classList.toggle('isadm',!!v)}
-  if(u){setAdm(u.admin);
+  if(u){setAdm(LilyAuth.apps().length);
   } else setAdm(false);
 })();
 </script>
