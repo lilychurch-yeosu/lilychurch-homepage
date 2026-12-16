@@ -174,7 +174,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
  <article><div class="crumb" id="crumb"></div><div class="title" id="subT"></div><div id="subB"></div></article>
 </div></div>
 </main>
-<nav class="mbar"><a href="#worship" id="mb1">예배시간</a><a href="#sunday" id="mb2">설교</a><a href="#directions" id="mb3">오시는길</a><a href="https://lilych.hcrm360.net/360lilych.asp" id="mb4">목장일지</a></nav>
+<nav class="mbar"><a href="#worship" id="mb1">예배시간</a><a href="#sunday" id="mb2">설교</a><a href="#directions" id="mb3">오시는길</a><a href="https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec" id="mb4">목장일지</a></nav>
 
 <footer><div class="wrap">
  <b>여수백합교회 LILY CHURCH</b>
@@ -208,15 +208,15 @@ const menu=[
  {id:'school',t:'교회학교',subs:[['schoolinfo','교회학교 안내']]},
  {id:'share',t:'나눔터',subs:[['news','교회소식'],['photo','사진첩']]}
 ];
-const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['성경필사','/pilsa/'],['목장일지','https://lilych.hcrm360.net/360lilych.asp'],['헌금관리','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec']];
-document.getElementById('staff').innerHTML=[['목장일지','목자님 · 가정교회360에서 쓰기','note',ext.find(e=>e[0]==='목장일지')[1]],['헌금관리','장로님 · 재정 담당 전용','won',ext.find(e=>e[0]==='헌금관리')[1]]].map(x=>`<a href="${x[3]}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('');
+const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['성경필사','/pilsa/'],['목장일지','https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec'],['헌금관리','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec']];
+document.getElementById('staff').innerHTML=[['목장일지','목자님 · 우리 교회 목장일지','note',ext.find(e=>e[0]==='목장일지')[1]],['헌금관리','장로님 · 재정 담당 전용','won',ext.find(e=>e[0]==='헌금관리')[1]]].map(x=>`<a href="${x[3]}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('');
 
 document.getElementById('nav').innerHTML=menu.map(m=>`<a href="#${m.subs[0][0]}" data-m="${m.id}">${m.t}</a>`).join('')+ext.map((e,i)=>`<a class="ext${i?' lead':''}" href="${e[1]}">${e[0]}</a>`).join('');
 
 const heroItems=[['교회안내','church','about','greeting'],['말씀','hands','word','sunday'],['목회자코너','book','pastor','column'],['가정교회','home','house','housechurch'],['교회학교','kids','school','schoolinfo']];
 document.getElementById('hero').innerHTML=heroItems.map(h=>`<a href="#${h[3]}" style="background:#3a2a1f url(img/${h[2]}.jpg) center/cover"><div><span>${h[0]}</span>${svg(h[1])}</div></a>`).join('');
 
-const quick=[['가정교회','home','housechurch'],['예배시간','clock','worship'],['찾아오시는길','pin','directions'],['목장일지','note','https://lilych.hcrm360.net/360lilych.asp']];
+const quick=[['가정교회','home','housechurch'],['예배시간','clock','worship'],['찾아오시는길','pin','directions'],['목장일지','note','https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec']];
 [['mb1','clock'],['mb2','play'],['mb3','pin'],['mb4','home']].forEach(x=>{const e=document.getElementById(x[0]);e.innerHTML=svg(x[1])+e.innerHTML});
 document.getElementById('quick').innerHTML=quick.map(q=>`<a href="${q[2].startsWith('http')?q[2]:'#'+q[2]}">${svg(q[1])}<span>${q[0]}</span></a>`).join('');
 
