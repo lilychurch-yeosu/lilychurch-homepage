@@ -251,7 +251,6 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
    <p>(59703) 문수동, 백합교회당<br>전화 061-652-4884</p>
    <a class="btn" href="#directions">자세히 보기</a></div>
  </div></section>
- <section class="band"><div class="wrap"><h2><small>FOR LEADERS</small>목자·재정 담당 바로가기</h2><div class="staff" id="staff"></div></div></section>
 </div>
 
 <div class="page" id="p-sub"><div class="subban"><i class="on" style="background-image:url(img/hero-c.jpg)"></i><i style="background-image:url(img/hero-f.jpg)"></i><i style="background-image:url(img/hero-j.jpg)"></i><div><p class="e">LILY CHURCH</p><p class="k">영혼구원하여 제자 만드는 교회</p></div></div><div class="wrap sub">
@@ -264,7 +263,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 <footer><div class="wrap">
  <b>여수백합교회 LILY CHURCH</b>
  (59703) 전라남도 여수시 문수5길 12 (문수동, 백합교회당) · TEL 061-652-4884<br>
- copyright © 백합교회 All rights reserved. · 사진: Unsplash
+ copyright © 백합교회 All rights reserved. · 사진: Unsplash · <a class="fadm" href="#admin">관리자</a>
 </div></footer>
 
 <script>
@@ -291,12 +290,13 @@ const menu=[
  {id:'pastor',t:'목회자코너',subs:[['column','목양칼럼']]},
  {id:'house',t:'가정교회',subs:[['housechurch','가정교회란'],['mokjang','목장소개'],['mokdata','목장자료실'],['mokjangilji','목장일지','https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec']]},
  {id:'school',t:'교회학교',subs:[['schoolinfo','교회학교 안내']]},
- {id:'share',t:'나눔터',subs:[['events','교회 행사'],['news','교회소식'],['jubo','교회주보'],['testimony','신앙간증'],['photo','백합갤러리'],['free','자유게시판'],['data','자료실']]}
+ {id:'share',t:'나눔터',subs:[['events','교회 행사'],['news','교회소식'],['jubo','교회주보'],['testimony','신앙간증'],['photo','백합갤러리'],['free','자유게시판'],['data','자료실']]},
+ {id:'admin',t:'관리자',subs:[['admin','관리자']]}
 ];
-const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['목장일지','https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec'],['성경필사','/pilsa/'],['헌금관리','https://script.google.com/macros/s/AKfycbwdHG1z_hrKxY7OnRmUvUqOlajMGAj-9aVGGiZgmen17jmKLo8_w3IKAmCarmMpX2Q7/exec']];
-document.getElementById('staff').innerHTML=[['목장일지','목자님 · 우리 교회 목장일지','note',ext.find(e=>e[0]==='목장일지')[1]],['헌금관리','장로님 · 재정 담당 전용','won',ext.find(e=>e[0]==='헌금관리')[1]],['목장일지 관리','목사님 · 관리자용','church','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec']].map(x=>`<a href="${x[3]}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('');
+const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['목장일지','https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec'],['성경필사','/pilsa/']];
+const ADMIN=[['헌금관리','장로님 · 재정 담당','won','https://script.google.com/macros/s/AKfycbwdHG1z_hrKxY7OnRmUvUqOlajMGAj-9aVGGiZgmen17jmKLo8_w3IKAmCarmMpX2Q7/exec'],['목장일지 관리','목사님 · 관리자','church','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec']];
 
-document.getElementById('nav').innerHTML=menu.map(m=>`<a href="#${m.subs[0][0]}" data-m="${m.id}">${m.t}</a>`).join('')+ext.map((e,i)=>`<a class="ext${i?' lead':''}" href="${e[1]}">${e[0]}</a>`).join('');
+document.getElementById('nav').innerHTML=menu.map(m=>`<a href="#${m.subs[0][0]}" data-m="${m.id}"${m.id==='admin'?' class="adm"':''}>${m.t}</a>`).join('')+ext.map((e,i)=>`<a class="ext${i?' lead':''}" href="${e[1]}">${e[0]}</a>`).join('');
 
 const heroItems=[['교회안내','church','about','greeting'],['말씀','hands','word','sunday'],['목회자코너','book','pastor','column'],['가정교회','home','house','housechurch'],['교회학교','kids','school','schoolinfo']];
 document.getElementById('hero').innerHTML=heroItems.map(h=>`<a href="#${h[3]}" style="background:#3a2a1f url(img/${h[2]}.jpg) center/cover"><div><span>${h[0]}</span>${svg(h[1])}</div></a>`).join('');
@@ -339,6 +339,7 @@ const body={
  news:'<div class="list">'+nl+'</div>',
  mokjang:'<p class="verse">"목장은 가정에서 모여 밥을 나누고 삶을 나누는 작은 교회입니다"</p>'+(MOK||'<p>목장 소개를 준비하고 있습니다.</p>'),
  mokdata:board('목장자료실'),
+ admin:'<div class="admp"><p class="nt">이 화면은 목사님과 재정 담당 등 맡은 분들을 위한 곳입니다. 각 관리 화면은 허락된 구글 계정으로만 열립니다.</p><div class="staff">'+ADMIN.map(x=>`<a href="${x[3]}" target="_blank" rel="noopener">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('')+'</div></div>',
  events:'<div id="evc"><p>행사 달력을 불러오는 중입니다…</p></div>',
  jubo:'<div id="jb"><p>주보를 불러오는 중입니다…</p></div>',
  testimony:board('신앙간증'),
@@ -630,6 +631,11 @@ window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='colum
 .evl ul{padding:0;margin:0}.evl time{flex:none;width:118px;color:var(--br2);font-weight:700}
 .evl small{display:block;color:#666;font-size:15px;margin-top:3px}
 @media(max-width:760px){.cal>div{min-height:58px;padding:3px;font-size:12px}.cal .ev{font-size:0;height:6px;padding:0;border-radius:3px}.evl time{width:92px;font-size:15px}}
+
+/* 관리자 탭 12-16 */
+nav .adm{display:none}body.isadm nav .adm{display:inline-block}
+footer .fadm{color:inherit;opacity:.55;font-size:13px}
+.admp .staff{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
 </style>
 <script>
 /* ===== 교회 행사 달력: events.json (시트 '행사' 탭이 있으면 그 내용이 우선) ===== */
@@ -668,6 +674,10 @@ window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='colum
   window.onSub=function(h){if(prev)prev(h);if(h==='events'){if(!cur){var n=new Date();cur=new Date(n.getFullYear(),n.getMonth(),1)}draw()}};
   fetch('events.json').then(function(r){return r.json()}).then(function(L){if(!window._sheetEv)setEvents(L)}).catch(function(){});
 })();
+</script>
+<script>
+/* 관리자: 카카오 로그인한 관리자(ADMIN_KAKAO_IDS)에게만 위쪽 메뉴에 '관리자' 탭이 보입니다 */
+(function(){try{var u=window.LilyAuth&&LilyAuth.user();if(u&&u.admin)document.body.classList.add('isadm')}catch(e){}})();
 </script>
 </body>
 </html>
