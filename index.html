@@ -339,7 +339,7 @@ const body={
  mokjang:'<p class="verse">"목장은 가정에서 모여 밥을 나누고 삶을 나누는 작은 교회입니다"</p>'+(MOK||'<p>목장 소개를 준비하고 있습니다.</p>'),
  mokdata:board('목장자료실'),
  notice:board('공지사항'),
- jubo:'<div class="empty"><p class="big">교회주보</p><p>주보를 차례로 올리고 있습니다.</p></div>',
+ jubo:'<div id="jb"><p>주보를 불러오는 중입니다…</p></div>',
  testimony:board('신앙간증'),
  free:board('자유게시판'),
  data:board('자료실')
@@ -515,5 +515,41 @@ window.openPopup=function(POPUP){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  setInterval(function(){L[n].classList.remove('on');n=(n+1)%L.length;L[n].classList.add('on')},6000);})();
 </script>
+
+<script>
+/* 교회주보: 2019~2026년 주보 이미지(헌금명단 가림) */
+(function(){
+ var prev=window.onSub,L=null;
+ function draw(y,d){
+  var el=document.getElementById('jb');if(!el||!L)return;
+  var ys=[];L.forEach(function(x){var k=x.slice(0,4);if(ys.indexOf(k)<0)ys.push(k)});
+  y=y||ys[0];var ds=L.filter(function(x){return x.slice(0,4)==y});d=d||ds[0];
+  var f=function(x){var p=x.split('-');return +p[1]+'월 '+(+p[2])+'일'};
+  el.innerHTML='<div class="jy">'+ys.map(function(k){return '<button'+(k==y?' class="on"':'')+' data-y="'+k+'">'+k+'</button>'}).join('')+'</div>'
+   +'<div class="jd">'+ds.map(function(x){return '<button'+(x==d?' class="on"':'')+' data-d="'+x+'">'+f(x)+'</button>'}).join('')+'</div>'
+   +'<h3 class="jt">'+d.slice(0,4)+'년 '+f(d)+' 주보</h3>'
+   +'<p class="jn">헌금명단은 가리고 올렸습니다. 사진을 누르면 크게 볼 수 있습니다.</p>'
+   +'<a href="img/jubo/'+d+'-1.jpg" target="_blank"><img loading="lazy" src="img/jubo/'+d+'-1.jpg" alt="'+d+' 주보 앞면"></a>'
+   +'<a href="img/jubo/'+d+'-2.jpg" target="_blank"><img loading="lazy" src="img/jubo/'+d+'-2.jpg" alt="'+d+' 주보 뒷면"></a>';
+  el.querySelectorAll('[data-y]').forEach(function(b){b.onclick=function(){draw(b.dataset.y)}});
+  el.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){draw(y,b.dataset.d)}});
+ }
+ window.onSub=function(h){
+  if(prev)prev(h);
+  if(h!=='jubo')return;
+  if(L)return draw();
+  fetch('jubo.json').then(function(r){return r.json()}).then(function(a){L=a;draw()}).catch(function(){var el=document.getElementById('jb');if(el)el.innerHTML='<p>주보 목록을 불러오지 못했습니다.</p>'});
+ };
+ if(location.hash.slice(1)==='jubo')window.onSub('jubo');
+})();
+</script>
+<style>
+#jb .jy,#jb .jd{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#jb button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:16px;cursor:pointer}
+#jb .jy button{font-weight:700;font-size:17px}
+#jb button.on{background:var(--br);border-color:var(--br);color:#fff}
+#jb .jt{margin:18px 0 4px}#jb .jn{color:#7a6a5a;margin:0 0 12px}
+#jb img{display:block;width:100%;border:1px solid var(--line);border-radius:8px;margin:0 0 14px}
+</style>
 </body>
 </html>
