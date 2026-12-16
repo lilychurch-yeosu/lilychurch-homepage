@@ -45,7 +45,9 @@
   })();
   /* 카카오에서 돌아왔을 때 (?code=...&state=...) */
   var q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state')||'/';
-  if(code&&window.API_URL){
+  if(code&&window.API_URL&&sessionStorage.getItem('lily_code')!==code){
+    sessionStorage.setItem('lily_code',code);
+    history.replaceState(null,'',location.pathname+location.hash);
     if(!/^\/[A-Za-z0-9_\-\/#.]*$/.test(st))st='/';
     A.api({action:'login',code:code}).then(function(r){
       if(r.ok)localStorage.setItem(KEY,JSON.stringify({token:r.token,name:r.name,admin:!!r.admin,apps:r.apps||[]}));
