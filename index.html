@@ -225,6 +225,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
    <p class="btns"><a href="https://www.youtube.com/@%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C/streams" target="_blank" rel="noopener">생방송</a><a href="#news">교회소식</a></p>
    <div class="cards"><a href="https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec" target="_blank" rel="noopener">목장일지</a><a href="pilsa/">성경필사</a><a href="#jubo">교회주보</a><a href="#housechurch">가정교회</a><a href="#greeting">처음 오신 분</a></div>
   </div></div>
+ <div class="nbar"><div class="wrap"><b>공지</b><div id="nbar"><a href="#notice">성탄감사예배 안내 (12월 25일 금요일)</a></div><a class="more" href="#notice">전체보기</a></div></div>
  <div class="wstrip"><div class="wrap"><span>예배시간</span><span>주일연합예배<b>오전 10:50</b></span><span>주일학교<b>오전 9:30</b></span><span>수요예배<b>저녁 7:30</b></span><span>새벽예배<b>월~금 5:00</b></span></div></div>
  <div class="wrap"><div class="bigbtn">
   <a class="yt" href="https://www.youtube.com/watch?v=QqbF2nGMFEY"><span>주일설교 다시보기<small>여수백합교회 유튜브</small></span><i class="ic"></i></a>
@@ -432,7 +433,9 @@ window.openPopup=function(POPUP){
   function pop(P){if(popDone)return;popDone=true;window.openPopup(P)}
   if(!ID||!window.fetch){pop(POPUP);return}
   var timer=setTimeout(function(){pop(POPUP)},3000);
-  Promise.all(['교회소식','팝업','목양칼럼','예배시간','섬기는분들'].map(tab)).then(function(d){
+  Promise.all(['교회소식','팝업','목양칼럼','예배시간','섬기는분들','공지사항'].map(tab)).then(function(d){
+    var nt=(d[5]||[]).filter(function(x){return x['제목']});
+    if(nt.length&&window.renderNotices){window._sheetNotice=1;renderNotices(nt.map(function(x){return {d:x['날짜'],t:x['제목'],c:x['내용']||'',top:/^(예|o|중요|y)/i.test(x['중요']||'')?1:0}}))}
     var S=window.SITE, news=d[0].filter(function(x){return x['제목']}),
         pp=d[1][0], cols=d[2].filter(function(x){return x['제목']&&x['내용']}),
         wor=d[3].filter(function(x){return x['예배']}), stf=d[4].filter(function(x){return x['이름']});
@@ -601,6 +604,38 @@ window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='colum
 .slist{list-style:none;margin:0;padding:0}.slist li{display:grid;grid-template-columns:100px 1fr auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:17px}.slist time{color:#888}.slist span{color:#7a6a5a;font-size:15px}
 @media(max-width:600px){.slist li{grid-template-columns:1fr}.slist span{font-size:14px}}
 .sml{list-style:none;margin:0;padding:0}.sml li{padding:14px 4px;border-bottom:1px solid var(--line)}.sml time{color:#888;font-size:15px;margin-right:10px}.sml b{font-size:18px;color:var(--br2)}.sml span{display:inline-block;margin-left:10px;color:#7a6a5a;font-size:15px}.sml p{margin:6px 0 0;font-size:17px;line-height:1.75}
+
+/* 공지사항 12-16 */
+.nbar{background:#fff7e8;border-bottom:1px solid #ecdcc0}
+.nbar .wrap{display:flex;align-items:center;gap:14px;padding:12px 20px;font-size:17px}
+.nbar b{background:var(--br2);color:#fff;border-radius:6px;padding:3px 10px;font-size:15px;flex:none}
+#nbar{flex:1;min-width:0;display:flex;gap:22px;overflow:hidden}
+#nbar a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a2a1e;font-weight:600}
+#nbar a+a{color:#5a4a3e;font-weight:500}
+.nbar .more{flex:none;color:var(--br2);font-size:15px}
+@media(max-width:760px){#nbar a+a{display:none}.nbar .wrap{font-size:16px}}
+.ntc details{border-bottom:1px solid #eee;padding:14px 4px}
+.ntc summary{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:18px;font-weight:600;list-style:none}
+.ntc summary::-webkit-details-marker{display:none}
+.ntc summary span{flex:1}.ntc summary time{color:#888;font-size:14px;font-weight:400}
+.ntc .tg{background:#c0392b;color:#fff;border-radius:5px;padding:1px 8px;font-size:13px}
+.ntc p{margin:12px 0 4px;line-height:1.8;font-size:17px}
+.ntc .vw{position:relative;padding-top:56.25%;margin-top:10px}.ntc .vw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px}
 </style>
+<script>
+/* ===== 공지사항: notices.json (시트 '공지사항' 탭이 있으면 그 내용이 우선) ===== */
+(function(){
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  window.renderNotices=function(L){
+    if(!L||!L.length)return;
+    L=L.slice().sort(function(a,b){return (b.top||0)-(a.top||0)||(b.d>a.d?1:b.d<a.d?-1:0)});
+    var bar=document.getElementById('nbar');
+    if(bar)bar.innerHTML=L.slice(0,3).map(function(n){return '<a href="#notice">'+esc(n.t)+'</a>'}).join('');
+    var h='<div class="ntc">'+L.map(function(n,i){return '<details'+(i==0?' open':'')+'><summary>'+(n.top?'<em class="tg">중요</em>':'')+'<span>'+esc(n.t)+'</span><time>'+esc(n.d)+'</time></summary><p>'+esc(n.c).replace(/\n/g,'<br>')+'</p>'+(n.v?'<div class="vw"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(n.v)+'" allowfullscreen loading="lazy" title="영상"></iframe></div>':'')+'</details>'}).join('')+'</div>';
+    if(window.SITE){window.SITE.body.notice=h;if(location.hash=='#notice')window.SITE.show()}
+  };
+  fetch('notices.json').then(function(r){return r.json()}).then(function(L){if(!window._sheetNotice)renderNotices(L)}).catch(function(){});
+})();
+</script>
 </body>
 </html>
