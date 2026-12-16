@@ -588,7 +588,7 @@ window.openPopup=function(POPUP){
  function years(keys){var ys=[];keys.forEach(function(d){var k=d.slice(0,4);if(ys.indexOf(k)<0)ys.push(k)});return ys.sort().reverse()}
  function news(y){get('news').then(function(N){
   var el=document.getElementById('subB');if(!el)return;var ds=Object.keys(N).sort().reverse(),ys=years(ds);y=y||ys[0];
-  el.innerHTML='<div id="nb" class="xb"><p class="jn">주보에 실린 교회소식을 주일마다 모았습니다. 성도님 개인 소식은 싣지 않았습니다.</p></div>';
+  el.innerHTML='<div id="nb" class="xb"></div>';
   var b=document.getElementById('nb');b.appendChild(tabs(ys,y,news));
   var h='<div class="colm">'+ds.filter(function(d){return d.slice(0,4)==y}).map(function(d,i){return '<details'+(i==0?' open':'')+'><summary><span>'+kd(d)+' 교회소식</span><time>'+d.replace(/-/g,'.')+'</time></summary><ul class="nl">'+N[d].map(function(it){return '<li>'+(it.h?'<b>'+esc(it.h)+'</b> ':'')+esc(it.t)+'</li>'}).join('')+'</ul></details>'}).join('')+'</div>';
   b.insertAdjacentHTML('beforeend',h);
