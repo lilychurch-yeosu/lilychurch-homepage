@@ -579,7 +579,15 @@ window.openPopup=function(POPUP){
   var ys=years(S.map(function(x){return x.d}));
   el.insertAdjacentHTML('beforeend','<div id="sb" class="xb"><h3 class="jt">주보에 실린 지난 설교 (2019~2026)</h3><p class="jn">제목을 누르면 유튜브에서 그 설교를 찾아 줍니다.</p>'+ys.map(function(y){return '<details class="sy"><summary>'+y+'년 ('+S.filter(function(x){return x.d.slice(0,4)==y}).length+'편)</summary><ul class="slist">'+S.filter(function(x){return x.d.slice(0,4)==y}).map(function(x){return '<li><time>'+x.d.replace(/-/g,'.')+'</time><a target="_blank" rel="noopener" href="https://www.youtube.com/@%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C/search?query='+encodeURIComponent(x.t)+'">'+esc(x.t)+'</a><span>'+esc(x.p)+'</span></li>'}).join('')+'</ul></details>'}).join('')+'</div>');
  })}
- window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='column')cols();else if(h==='sunday')serm();};
+ function summ(){get('summaries').then(function(M){
+  var el=document.getElementById('subB');if(!el||document.getElementById('sumb'))return;
+  var ks=Object.keys(M).sort().reverse(),ys=years(ks);
+  var yt='https://www.youtube.com/@%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C/search?query=';
+  var box=document.createElement('div');box.id='sumb';box.className='xb';
+  box.innerHTML='<h3 class="jt">설교 요약</h3><p class="jn">주일 설교의 핵심을 두세 문장으로 정리했습니다. 제목을 누르면 유튜브에서 영상을 찾아 줍니다.</p>'+ys.map(function(y,i){return '<details class="sy"'+(i?'':' open')+'><summary>'+y+'년 ('+ks.filter(function(k){return k.slice(0,4)==y}).length+'편)</summary><ul class="sml">'+ks.filter(function(k){return k.slice(0,4)==y}).map(function(k){var e=M[k];return '<li><time>'+k.replace(/-/g,'.')+'</time><a href="'+yt+encodeURIComponent(e.t)+'" target="_blank" rel="noopener"><b>'+e.t+'</b></a>'+(e.p?'<span>'+e.p+'</span>':'')+'<p>'+e.s+'</p></li>'}).join('')+'</ul></details>'}).join('');
+  var hs=[].filter.call(el.querySelectorAll('h3'),function(h){return h.textContent.indexOf('지난 설교 목록')===0})[0];if(hs)el.insertBefore(box,hs);else{var sb=document.getElementById('sb');if(sb)el.insertBefore(box,sb);else el.appendChild(box);}
+ })}
+window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='column')cols();else if(h==='sunday'){summ();serm();}};
  var h0=location.hash.slice(1);if(h0==='news'||h0==='column'||h0==='sunday')window.onSub(h0);
  get('news').then(function(N){var el=document.getElementById('news');if(!el)return;el.innerHTML=Object.keys(N).sort().reverse().slice(0,4).map(function(d){return '<a href="#news"><span>'+kd(d)+' 교회소식</span><time>'+d.slice(2).replace(/-/g,'.')+'</time></a>'}).join('')}).catch(function(){});
 })();
@@ -592,6 +600,7 @@ window.openPopup=function(POPUP){
 .sy summary{font-size:18px;font-weight:700;padding:14px 4px;cursor:pointer;border-bottom:1px solid var(--line)}
 .slist{list-style:none;margin:0;padding:0}.slist li{display:grid;grid-template-columns:100px 1fr auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:17px}.slist time{color:#888}.slist span{color:#7a6a5a;font-size:15px}
 @media(max-width:600px){.slist li{grid-template-columns:1fr}.slist span{font-size:14px}}
+.sml{list-style:none;margin:0;padding:0}.sml li{padding:14px 4px;border-bottom:1px solid var(--line)}.sml time{color:#888;font-size:15px;margin-right:10px}.sml b{font-size:18px;color:var(--br2)}.sml span{display:inline-block;margin-left:10px;color:#7a6a5a;font-size:15px}.sml p{margin:6px 0 0;font-size:17px;line-height:1.75}
 </style>
 </body>
 </html>
