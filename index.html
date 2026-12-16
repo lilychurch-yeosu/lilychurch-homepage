@@ -496,11 +496,10 @@ window.openPopup=function(POPUP){
     if(!B[h]||!window.LilyAuth||!LilyAuth.ready())return;
     var box=document.getElementById('subB'),u=LilyAuth.user();
     var canWrite=u&&(!ADMIN_ONLY[h]||u.admin);
-    box.innerHTML='<div class="bwrap"><div class="bbar">'+(u?'<span>'+esc(u.name)+'님</span> <button class="bl" id="bOut">로그아웃</button>':'<button class="kbtn" id="bIn">카카오로 로그인</button>')+'</div>'+
+    box.innerHTML='<div class="bwrap">'+(u?'':'<div class="bbar"><button class="kbtn" id="bIn">카카오로 로그인</button></div>')+
       (canWrite?'<form class="bform" id="bF"><input id="bT" maxlength="100" placeholder="제목" required><textarea id="bB" rows="5" maxlength="5000" placeholder="내용" required></textarea><button class="btn">글 올리기</button><span id="bM"></span></form>':'')+
       '<div class="colm" id="bL"><p class="nt">글을 불러오는 중입니다…</p></div></div>';
     if(!u)document.getElementById('bIn').onclick=function(){LilyAuth.login('/#'+h)};
-    else document.getElementById('bOut').onclick=LilyAuth.logout;
     function list(again){LilyAuth.get('action=posts&board='+h).then(function(r){
       var L=document.getElementById('bL');if(!L)return;
       if(!r.ok||!r.list.length){L.innerHTML='<div class="empty"><p class="big">'+B[h]+'</p><p>아직 올라온 글이 없습니다.</p></div>';return}
