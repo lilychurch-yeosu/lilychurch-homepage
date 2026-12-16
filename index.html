@@ -595,7 +595,7 @@ window.openPopup=function(POPUP){
  })}
  function cols(y){get('columns').then(function(L){
   var el=document.getElementById('subB');if(!el)return;var ys=years(L.map(function(c){return c.d}));y=y||ys[0];
-  el.innerHTML='<div id="cb" class="xb"><p class="jn">홍광래 목사의 목양칼럼(목회자 코너)을 주보에서 모았습니다. 모두 '+L.length+'편입니다.</p></div>';
+  el.innerHTML='<div id="cb" class="xb"></div>';
   var b=document.getElementById('cb');b.appendChild(tabs(ys,y,cols));
   b.insertAdjacentHTML('beforeend','<div class="colm">'+L.filter(function(c){return c.d.slice(0,4)==y}).map(function(c){return '<details><summary><span>'+esc(c.t)+'</span><time>'+c.d.replace(/-/g,'.')+'</time></summary>'+c.b.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+(c.n?'<p class="cn">'+esc(c.n)+'</p>':'')+'</details>'}).join('')+'</div>');
  })}
