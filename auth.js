@@ -3,6 +3,7 @@
   var REDIRECT='https://lilychurch.or.kr/';
   var KEY='lily_auth';
   var A=window.LilyAuth={
+    apps:function(){var u=A.user();return u?(u.apps||(u.admin?['finance','mokjang']:[])):[]},
     user:function(){try{var u=JSON.parse(localStorage.getItem(KEY));return u&&u.token?u:null}catch(e){return null}},
     ready:function(){return !!(window.API_URL&&window.KAKAO_JS_KEY)},
     logout:function(){localStorage.removeItem(KEY);location.reload()},
@@ -22,11 +23,11 @@
     }
   };
   /* 관리 화면(헌금관리 등) 열기: 로그인 서버에서 10분짜리 관리자 확인증을 받아 주소 뒤에 붙여 엽니다 */
-  A.openAdmin=function(url){
+  A.openAdmin=function(url,app){
     var u=A.user();
     if(!u||!A.ready()){A.login('/#admin');return}
     var w=window.open('about:blank','_blank');
-    A.api({action:'ticket',token:u.token}).then(function(r){
+    A.api({action:'ticket',token:u.token,app:app}).then(function(r){
       if(r.ok){var go=url+(url.indexOf('?')<0?'?':'&')+'t='+encodeURIComponent(r.ticket);if(w)w.location.href=go;else location.href=go}
       else{if(w)w.close();alert(r.error||'관리자만 들어갈 수 있습니다');if(/로그인/.test(r.error||''))A.logout()}
     }).catch(function(){if(w)w.close();alert('로그인 서버에 연결하지 못했습니다')});
@@ -36,9 +37,10 @@
     var u=A.user();if(!u||!A.ready()||new URLSearchParams(location.search).get('code'))return;
     A.api({action:'me',token:u.token}).then(function(r){
       if(!r.ok){if(/로그인/.test(r.error||''))localStorage.removeItem(KEY);return}
-      var adm=!!r.admin;
-      if(adm!==!!u.admin||r.name!==u.name){u.admin=adm;u.name=r.name;localStorage.setItem(KEY,JSON.stringify(u))}
-      var b=document.body;if(b)b.classList.toggle('isadm',adm);else document.addEventListener('DOMContentLoaded',function(){document.body.classList.toggle('isadm',adm)});
+      var apps=r.apps||[],adm=apps.length>0;
+      if(!!r.admin!==!!u.admin||r.name!==u.name||String(apps)!==String(u.apps||[])){u.admin=!!r.admin;u.name=r.name;u.apps=apps;localStorage.setItem(KEY,JSON.stringify(u))}
+      function upd(){document.body.classList.toggle('isadm',adm);if(window.onAdminApps)window.onAdminApps(apps)}
+      if(document.body)upd();else document.addEventListener('DOMContentLoaded',upd);
     }).catch(function(){});
   })();
   /* 카카오에서 돌아왔을 때 (?code=...&state=...) */
@@ -46,7 +48,7 @@
   if(code&&window.API_URL){
     if(!/^\/[A-Za-z0-9_\-\/#.]*$/.test(st))st='/';
     A.api({action:'login',code:code}).then(function(r){
-      if(r.ok)localStorage.setItem(KEY,JSON.stringify({token:r.token,name:r.name,admin:!!r.admin}));
+      if(r.ok)localStorage.setItem(KEY,JSON.stringify({token:r.token,name:r.name,admin:!!r.admin,apps:r.apps||[]}));
       else alert(r.error||'로그인하지 못했습니다');
       location.replace(st);
     }).catch(function(){alert('로그인 서버에 연결하지 못했습니다');location.replace(st)});
