@@ -322,6 +322,7 @@ function show(){
  scrollTo(0,0);
 }
 addEventListener('hashchange',show);show();
+window.SITE={body:body,show:show};
 }
 </script>
 <div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="box"><div class="vid" id="popV"></div><div class="tx"><h3 id="popT"></h3><p id="popX"></p></div><div class="bt"><button id="popD">오늘 하루 보지 않기</button><button id="popC">닫기</button></div></div></div>
@@ -335,8 +336,8 @@ const POPUP={
   text:'여수백합교회가 성탄절에 여러분을 초대합니다. 영상을 보시고 함께 기쁨을 나눠요.',
   youtube:'G8AFlDruiN8'
 };
-(function(){
-  if(!POPUP.on)return;
+window.openPopup=function(POPUP){
+  if(!POPUP||!POPUP.on)return;
   var key='popHide',today=new Date().toISOString().slice(0,10);
   try{if(localStorage.getItem(key)===today)return}catch(e){}
   var el=document.getElementById('pop');
@@ -350,7 +351,7 @@ const POPUP={
   el.onclick=function(e){if(e.target===el)close()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
   el.classList.add('show');
-})();
+};
 /* 첫 화면 사진 6초마다 천천히 바뀌기 */
 (function(){
   var n=0,t;
@@ -359,6 +360,65 @@ const POPUP={
   function start(){clearInterval(t);t=setInterval(function(){go(n+1)},6000)}
   document.addEventListener('click',function(e){var d=e.target.closest('.one .dots b');if(!d)return;go([].indexOf.call(d.parentNode.children,d));start()});
   start();
+})();
+</script>
+
+<script src="sheet-config.js"></script>
+<script>
+/* ===== 구글 시트 관리판 =====
+   sheet-config.js 의 SHEET_ID 에 구글 시트 주소를 넣으면, 시트 내용이 홈페이지에 나타납니다.
+   시트를 못 읽거나 비어 있으면 원래 홈페이지 내용이 그대로 보입니다. */
+(function(){
+  var ID=(window.SHEET_ID||'').trim();
+  var m=ID.match(/\/d\/([A-Za-z0-9_-]{20,})/); if(m)ID=m[1];
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function br(t){return esc(t).replace(/\r?\n/g,'<br>')}
+  function csv(t){var r=[],row=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);r.push(row);row=[];f=''}
+    else f+=c}
+    if(f!==''||row.length){row.push(f);r.push(row)}
+    return r.filter(function(x){return x.some(function(v){return v.trim()!==''})})}
+  function tab(name){
+    var u='https://docs.google.com/spreadsheets/d/'+ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(name);
+    return fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      var rows=csv(t);if(rows.length<2)return [];
+      var h=rows[0].map(function(x){return x.trim()});
+      return rows.slice(1).map(function(r){var o={};h.forEach(function(k,i){o[k]=(r[i]||'').trim()});return o});
+    }).catch(function(){return []});
+  }
+  function yt(u){u=u||'';var m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u)?u:'')}
+  var popDone=false;
+  function pop(P){if(popDone)return;popDone=true;window.openPopup(P)}
+  if(!ID||!window.fetch){pop(POPUP);return}
+  var timer=setTimeout(function(){pop(POPUP)},3000);
+  Promise.all(['교회소식','팝업','목양칼럼','예배시간','섬기는분들'].map(tab)).then(function(d){
+    var S=window.SITE, news=d[0].filter(function(x){return x['제목']}),
+        pp=d[1][0], cols=d[2].filter(function(x){return x['제목']&&x['내용']}),
+        wor=d[3].filter(function(x){return x['예배']}), stf=d[4].filter(function(x){return x['이름']});
+    if(news.length){
+      var home=news.slice(0,4).map(function(n){return '<a href="#news"><span>'+esc(n['제목'])+'</span><time>'+esc(n['날짜'])+'</time></a>'}).join('');
+      var el=document.getElementById('news');if(el)el.innerHTML=home;
+      S.body.news='<div class="colm">'+news.map(function(n){return '<details><summary><span>'+esc(n['제목'])+'</span><time>'+esc(n['날짜'])+'</time></summary><p>'+br(n['내용']||'')+'</p></details>'}).join('')+'</div>';
+    }
+    if(cols.length){
+      var add=cols.map(function(c){return '<details><summary><span>'+esc(c['제목'])+'</span><time>'+esc(c['날짜'])+'</time></summary>'+(c['글쓴이']?'<p><b>'+esc(c['글쓴이'])+'</b></p>':'')+'<p>'+br(c['내용'])+'</p></details>'}).join('');
+      S.body.column=S.body.column.replace('<div class="colm">','<div class="colm">'+add);
+    }
+    if(wor.length){
+      S.body.worship='<table><thead><tr><th>구분</th><th>시간</th><th>장소</th></tr></thead><tbody>'+wor.map(function(w){return '<tr><td>'+esc(w['예배'])+'</td><td>'+esc(w['시간'])+'</td><td>'+esc(w['장소'])+'</td></tr>'}).join('')+'</tbody></table>';
+    }
+    if(stf.length){
+      S.body.staff='<div class="staffc">'+stf.map(function(x){return '<div><b>'+esc(x['직분'])+'</b><span>'+esc(x['이름'])+'</span></div>'}).join('')+'</div>';
+    }
+    S.show();
+    clearTimeout(timer);
+    if(pp&&pp['제목']){
+      var on=!/^(아니오|아니요|x|no|n|끄기|숨기기)$/i.test(pp['보이기']||'예');
+      pop({on:on,title:pp['제목'],text:pp['내용']||'',youtube:yt(pp['유튜브'])});
+    } else pop(POPUP);
+  });
 })();
 </script>
 </body>
