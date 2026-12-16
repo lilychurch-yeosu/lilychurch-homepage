@@ -209,7 +209,7 @@ const menu=[
  {id:'share',t:'나눔터',subs:[['news','교회소식'],['photo','사진첩']]}
 ];
 const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['성경필사','/pilsa/'],['목장일지','https://lilych.hcrm360.net/360lilych.asp'],['헌금관리','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec']];
-document.getElementById('staff').innerHTML=[['목장일지','목자님 · 가정교회360에서 쓰기','note',ext[1][1]],['헌금관리','장로님 · 재정 담당 전용','won',ext[2][1]]].map(x=>`<a href="${x[3]}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('');
+document.getElementById('staff').innerHTML=[['목장일지','목자님 · 가정교회360에서 쓰기','note',ext.find(e=>e[0]==='목장일지')[1]],['헌금관리','장로님 · 재정 담당 전용','won',ext.find(e=>e[0]==='헌금관리')[1]]].map(x=>`<a href="${x[3]}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('');
 
 document.getElementById('nav').innerHTML=menu.map(m=>`<a href="#${m.subs[0][0]}" data-m="${m.id}">${m.t}</a>`).join('')+ext.map((e,i)=>`<a class="ext${i?' lead':''}" href="${e[1]}">${e[0]}</a>`).join('');
 
