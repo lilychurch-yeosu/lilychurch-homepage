@@ -709,7 +709,8 @@ footer .fadm{color:inherit;opacity:.55;font-size:13px}
  .dft a{color:#fff;opacity:.85}
  body.dopen{overflow:hidden}
  /* 첫 화면 */
- #p-home>*:not(.hero2):not(.mhome):not(#hero){display:none!important}
+ #p-home>*:not(.hero2):not(.mhome):not(#hero):not(.motto){display:none!important}
+ .motto{padding:36px 22px!important}.motto p{font-size:17px}
  .one.hero2{min-height:calc(100svh - 66px)!important}
  .hero2 .cards{display:none}
  .mhome{display:block;padding-bottom:30px}
@@ -749,6 +750,8 @@ footer .fadm{color:inherit;opacity:.55;font-size:13px}
  .mcontact b{font-size:20px}.mcontact a{color:var(--br2);font-weight:700}
 }
 @media(max-width:760px){.mtog{order:-1;margin-left:0!important;margin-right:4px}}
+body{word-break:keep-all;overflow-wrap:break-word}
+.motto h1{font-size:clamp(26px,6.4vw,48px)}
 </style>
 <script>
 /* ===== 교회 행사 달력: events.json (시트 '행사' 탭이 있으면 그 내용이 우선) ===== */
