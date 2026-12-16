@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>성경 필사 · 여수백합교회</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--br:#8b6347;--br2:#6e4b33;--soft:#f6f1ec;--line:#e4dcd4;--ok:#2f7d4f;--ng:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:#222;background:#fff;font-size:18px;line-height:1.6}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+.note{background:#fff3c4;text-align:center;font-size:14px;padding:6px}
+header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+.lk{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:end}.lk .cr{grid-row:1/3;height:52px}.lk small{font-weight:900;font-size:13px;color:#44524f;letter-spacing:.3em}.lk .nm{height:32px}.lk .en{grid-column:1/3;display:flex;justify-content:space-between;font-style:normal;font-weight:700;font-size:12px;color:#44524f}.lk .en i{font-style:normal}
+.tabs{display:flex;gap:8px}.tabs button{font:inherit;font-size:17px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}
+.tabs button.on{background:var(--br2);color:#fff;border-color:var(--br2)}
+.hero{margin:22px 0;border-radius:22px;background:linear-gradient(90deg,#4a3324,#8b6347);color:#fff;padding:36px clamp(22px,5vw,52px)}
+.hero h1{margin:0 0 6px;font-size:clamp(30px,5vw,44px)}.hero p{margin:0;opacity:.92}
+.card{border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0;background:#fff}
+.card h2{margin:0 0 14px;font-size:24px}
+label{display:block;font-weight:700;margin:10px 0 6px}
+input,textarea,select{font:inherit;font-size:20px;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus,textarea:focus{outline:none;border-color:var(--br)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{display:inline-block;font:inherit;font-size:20px;font-weight:700;border:0;border-radius:12px;padding:14px 28px;background:var(--br2);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--br2)}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}.seg button{font:inherit;font-size:18px;border:0;background:transparent;padding:8px 20px;border-radius:999px;cursor:pointer}.seg .on{background:#fff;color:var(--br2);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.ref{font-size:17px;color:var(--br2);font-weight:700;margin:16px 0 4px}
+.verse{font-size:26px;line-height:1.7;background:var(--soft);border-radius:12px;padding:18px 20px;letter-spacing:.02em}
+.verse .o{color:var(--ok)}.verse .x{color:var(--ng);text-decoration:underline}
+textarea{min-height:120px;font-size:24px;margin-top:12px}
+.bar{height:16px;background:var(--soft);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--br)}
+.prog{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:17px}
+.big{font-size:44px;font-weight:900;color:var(--br2);line-height:1}
+.msg{margin-top:12px;font-weight:700;color:var(--ok);min-height:1.6em}
+table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}
+.hide{display:none}
+.kakao{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:21px;font-weight:700;background:#FEE500;color:#191600;border:0;border-radius:12px;padding:16px 34px;cursor:pointer}.tip{font-size:15px;color:#6b5a4e}
+@media(max-width:640px){.row{grid-template-columns:1fr}.tabs{display:none}.verse{font-size:22px}}
+</style></head><body>
+<div class="note">말씀 필사는 준비 중입니다. 지금은 견본 구절로 미리 써 보실 수 있습니다.</div>
+<header><div class="wrap"><span class="lk"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></span>
+<nav class="tabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin">목사님 관리 화면</button></nav></div></header>
+<main class="wrap">
+
+<!-- 1. 들어가기 -->
+<section id="login">
+ <div class="hero"><h1>말씀 필사</h1><p>하루 한 구절씩, 손으로 따라 쓰며 말씀을 새깁니다.</p></div>
+ <div class="card" style="text-align:center"><h2>들어가기</h2>
+  <p style="margin:0 0 18px">카카오톡으로 한 번만 가입하시면, 다음부터는 버튼 하나로 들어오십니다.</p>
+  <button class="kakao" id="go"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
+  <input id="nm" type="hidden" value="홍길동"><input id="bd" type="hidden" value="kakao">
+  <p class="tip" style="margin-top:14px">카카오에서 받는 정보는 이름(별명)뿐입니다. 견본에서는 '홍길동'으로 들어갑니다.</p></div>
+</section>
+
+<!-- 2. 나의 필사 -->
+<section id="me" class="hide">
+ <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><p>오늘도 한 구절 함께 써 볼까요?</p></div>
+ <div class="card"><h2>오늘의 구절</h2>
+  <div class="seg" role="tablist"><button class="on" data-t="krv">개역개정</button><button data-t="new">새번역</button></div>
+  <div class="ref" id="ref">창세기 1장 1절</div>
+  <div class="verse" id="verse"></div>
+  <textarea id="typ" placeholder="위 구절을 그대로 따라 써 보세요" spellcheck="false"></textarea>
+  <p style="margin-top:14px"><button class="btn" id="save">저장하기</button> <button class="btn ghost" id="next">다음 구절</button></p>
+  <div class="msg" id="msg"></div>
+ </div>
+ <div class="card"><h2>나의 진행률</h2>
+  <div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><div><div class="big" id="tot">0절</div><div class="tip">지금까지 쓴 구절</div></div><div><div class="big" id="pct">0%</div><div class="tip">성경 전체 대비</div></div></div>
+  <div id="books"></div>
+ </div>
+</section>
+
+<!-- 3. 목사님 관리 화면 -->
+<section id="admin" class="hide">
+ <div class="hero"><h1>필사 현황</h1><p>성도님별 진행률을 한눈에 봅니다. (견본 자료)</p></div>
+ <div class="card"><h2>성도님별 진행률</h2>
+  <table><thead><tr><th>이름</th><th>번역</th><th>쓴 구절</th><th>진행률</th><th>마지막 필사</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="tip">실제 화면에서는 구글 시트에 저장된 기록을 불러오고, 목사님만 볼 수 있게 비밀번호로 막아 둡니다.</p></div>
+</section>
+</main>
+<script>
+// 견본 본문: 첫 구절만 (실제 본문은 사용 허락 후 구글 시트에서 불러옴)
+const TXT={krv:[["창세기 1장 1절","태초에 하나님이 천지를 창조하시니라"]],
+           new:[["창세기 1장 1절","태초에 하나님이 하늘과 땅을 창조하셨다."]]};
+const TOTAL=31102; // 성경 전체 절 수
+let tr='krv',idx=0;
+const $=id=>document.getElementById(id);
+const key=()=>'pilsa_'+$('nm').value.trim()+'_'+$('bd').value.trim();
+const load=()=>{try{return JSON.parse(localStorage.getItem(key()))||{n:0,books:{}}}catch(e){return{n:0,books:{}}}};
+function show(v){['login','me','admin'].forEach(s=>$(s).classList.toggle('hide',s!==v));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='login'&&b.dataset.v==='me')));}
+function render(){const [r,t]=TXT[tr][idx];$('ref').textContent=r;
+ const u=$('typ').value;$('verse').innerHTML=[...t].map((c,i)=>i<u.length?`<span class="${u[i]===c?'o':'x'}">${c}</span>`:c).join('');}
+function stats(){const d=load();$('tot').textContent=d.n.toLocaleString()+'절';$('pct').textContent=(d.n/TOTAL*100).toFixed(2)+'%';
+ const b=[['창세기',1533],['출애굽기',1213],['시편',2461],['마태복음',1071]];
+ $('books').innerHTML=b.map(([nm,all])=>{const k=d.books[nm]||0,p=Math.min(100,k/all*100);return`<div class="prog"><span>${nm}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p.toFixed(1)}%</b></div>`}).join('');}
+$('go').onclick=()=>{$('who').textContent=$('nm').value.trim();show('me');render();stats();};
+function alertBox(m){let e=document.querySelector('#login .tip');e.textContent=m;e.style.color='#c0392b';}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tr=b.dataset.t;$('typ').value='';render();});
+$('typ').oninput=render;
+$('save').onclick=()=>{const t=TXT[tr][idx][1],u=$('typ').value.trim();
+ if(u!==t){$('msg').style.color='#c0392b';$('msg').textContent='빨간 글자를 고친 뒤 저장해 주세요.';return}
+ const d=load();d.n++;d.books['창세기']=(d.books['창세기']||0)+1;d.last=new Date().toISOString();localStorage.setItem(key(),JSON.stringify(d));
+ $('msg').style.color='';$('msg').textContent='저장했습니다. 잘하셨습니다!';stats();};
+$('next').onclick=()=>{$('typ').value='';$('msg').textContent='견본에는 한 구절만 있습니다. 실제 화면에서는 다음 구절이 이어집니다.';render();};
+// 관리 화면 견본 (실명 대신 예시)
+const sample=[['성도 가','개역개정',412,'12월 15일'],['성도 나','새번역',1290,'12월 16일'],['성도 다','개역개정',87,'12월 10일'],['성도 라','개역개정',2033,'12월 16일']];
+$('tb').innerHTML=sample.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2].toLocaleString()}절</td><td><div class="bar" style="max-width:160px;display:inline-block;width:100%;vertical-align:middle"><i style="width:${(s[2]/TOTAL*100*10).toFixed(1)}%"></i></div> ${(s[2]/TOTAL*100).toFixed(1)}%</td><td>${s[3]}</td></tr>`).join('');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin')show('admin');else show($('who').textContent?'me':'login')});
+</script></body></html>

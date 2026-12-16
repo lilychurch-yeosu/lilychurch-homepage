@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여수백합교회 LILY CHURCH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:light-dark(#fff,#1b1714);--ink:light-dark(#222,#f1ebe5);--soft:light-dark(#f6f1ec,#26201b);--line:light-dark(#e4dcd4,#3a322b);--br:#8b6347;--br2:light-dark(#6e4b33,#c99a76);--blue:#1d7fd1;--green:#6cb33f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.note{background:#ffe9a8;color:#4a3a00;font-size:14px;text-align:center;padding:6px 12px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;min-height:92px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;padding:10px 0}
+.logo img{height:68px;width:auto}
+.logo .wm{height:44px;display:block}
+.lk{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:8px;align-items:end}
+.lk .cr{grid-row:1/3;height:67px;width:auto;align-self:end}
+.lk small{grid-column:2;font-size:17px!important;font-weight:900!important;color:#44524f!important;letter-spacing:.04em!important;margin:0 0 4px!important;line-height:1.1!important}
+.lk .nm{grid-column:2;height:44px;width:auto}
+.lk .en{grid-column:1/3}
+.lk small,.lk .en{display:flex!important;justify-content:space-between;letter-spacing:0!important}
+.lk i{font-style:normal}
+.lk .en{font-size:14px;font-weight:700}
+.logo .en{display:block;font-style:normal;font-size:12.5px;letter-spacing:.08em;color:#44524f;margin-top:6px;line-height:1.2}
+.logo .en b{display:inline;font-size:14px;font-weight:700;color:#44524f;letter-spacing:.3em}
+.logo small{display:block;font-size:16px;line-height:1.2;color:#44524f;font-weight:500;letter-spacing:.06em;margin-bottom:6px;font-size:14px}
+.logo b{display:block;font-size:34px;line-height:1.15;color:#7a5236;font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-left:auto;font-weight:500;font-size:17px}
+nav a{padding:10px 0;border-bottom:3px solid transparent}
+nav a:hover,nav a.on{border-color:var(--br);color:var(--br2)}
+nav .lead{color:var(--br2);font-weight:700}
+nav .ext{color:light-dark(#777,#aaa);font-weight:400}
+.hero{display:flex;height:min(72vh,620px);overflow-x:auto;scroll-snap-type:x mandatory}
+.hero a{flex:1 0 200px;scroll-snap-align:start;position:relative;display:grid;place-items:center;color:#fff;text-align:center;border-right:1px solid rgba(255,255,255,.5);transition:flex .4s}
+.hero a:hover{flex-grow:1.6}
+.hero a span{font-size:30px;font-weight:400;display:block}
+.hero svg{width:44px;height:44px;margin-top:10px;stroke:#fff;fill:none;stroke-width:1.6}
+.hero a::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.hero span{text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.staff{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.staff a{display:flex;align-items:center;gap:16px;background:var(--br);color:#fff;border-radius:12px;padding:22px 24px;font-size:24px;font-weight:700}
+.staff a small{display:block;font-size:16px;font-weight:400;opacity:.9}
+.staff svg{width:48px;height:48px;flex:none;stroke:#fff;fill:none;stroke-width:1.6}
+.staff a:hover{filter:brightness(1.1)}
+.hero a>div{position:relative;z-index:1}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px auto 0;position:relative;z-index:2}
+.quick a{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 8px;text-align:center;font-weight:500;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.quick a:hover{border-color:var(--br);color:var(--br2)}
+.quick svg{display:block;margin:0 auto 6px;width:34px;height:34px;stroke:var(--br);fill:none;stroke-width:1.7}
+.motto{text-align:center;padding:64px 20px 40px}
+.motto h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 14px;font-weight:500}
+.motto p{max-width:720px;margin:0 auto;color:light-dark(#555,#bbb)}
+section{padding:48px 0}
+.band{background:var(--soft)}
+h2{font-size:30px;margin:0 0 20px;font-weight:700}
+h2 small{display:block;font-size:15px;color:var(--br2);font-weight:500}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+table{width:100%;border-collapse:collapse;background:var(--bg)}
+th{background:var(--br);color:#fff;font-weight:500;padding:12px}
+td{border-bottom:1px solid var(--line);padding:14px 12px;text-align:center}
+td:first-child{font-weight:700}
+.sermon{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.thumb{aspect-ratio:16/9;background:linear-gradient(160deg,#f3efe9,#e2d6c9);display:grid;place-items:center;color:#1f2a44;text-align:center}
+.thumb b{font-size:clamp(26px,4vw,40px)}
+.play{width:68px;height:48px;border-radius:12px;background:#e62117;display:grid;place-items:center;margin:10px auto 0}
+.play::after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.sermon .cap{padding:14px 18px}
+.sermon .cap b{font-size:20px;display:block}
+.list a{display:flex;justify-content:space-between;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.list a:hover{color:var(--br2)}
+.list time{color:light-dark(#888,#999);flex:none;font-size:16px}
+.big{font-size:24px;font-weight:700;color:var(--br2)}
+.page{display:none}.page.on{display:block}
+.sub{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;padding:48px 0}
+.side h3{background:var(--br);color:#fff;text-align:center;margin:0;padding:18px;font-weight:500}
+.side a{display:block;padding:10px 10px}
+.side a.on{color:var(--br2);font-weight:700}
+.crumb{font-size:14px;color:#888}
+.title{font-size:34px;font-weight:700;margin:0 0 24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.greet p{margin:0 0 6px}
+.greet .lead{font-size:26px;font-weight:500;margin-bottom:28px;line-height:1.45}
+.map{aspect-ratio:16/8;background:var(--soft);border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:20px}
+.btn{display:inline-block;background:var(--br);color:#fff;border-radius:8px;padding:12px 22px;font-weight:500;margin-top:12px}
+footer{background:#3a2a1f;color:#e9ddd2;padding:36px 0;font-size:16px}
+footer b{display:block;color:#fff;margin-bottom:6px}
+@media(max-width:760px){.sub{grid-template-columns:1fr;gap:20px}.hero{height:420px}.hero a{flex-basis:46%}nav{font-size:16px;gap:2px 16px}.logo img{height:56px}.lk .cr{height:57px}.lk .nm{height:36px}.lk small{font-size:15px!important}.logo b{font-size:30px}header{position:static}}
+@media(prefers-reduced-motion:reduce){.hero a{transition:none}}
+
+/* 예배시간 띠 (수영로 참고) */
+.wstrip{background:var(--br2);color:#fff}
+.wstrip .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;padding:14px 20px;font-size:18px}
+.wstrip span{padding:2px 18px;border-left:1px solid rgba(255,255,255,.35);white-space:nowrap}
+.wstrip span:first-child{border-left:0;font-weight:700}
+.wstrip b{font-weight:800;margin-left:6px}
+/* 유튜브 큰 버튼 (영락 참고) */
+.bigbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:28px auto 0}
+.bigbtn a{display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:14px;padding:26px 28px;font-size:24px;font-weight:700;line-height:1.3}
+.bigbtn .yt{background:#fdeedd;color:#3a2a1f}
+.bigbtn .pr{background:#f3efe9;color:#3a2a1f}
+.bigbtn small{display:block;font-size:16px;font-weight:400;color:#6b5a4e}
+.bigbtn .ic{flex:none;width:64px;height:44px;border-radius:12px;background:#e62117;display:grid;place-items:center}
+.bigbtn .ic::after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.bigbtn .pr .ic{background:var(--br)}
+.bigbtn .pr .ic::after{content:'→';border:0;margin:0;color:#fff;font-size:28px;font-weight:700;font-style:normal;line-height:1}
+/* 휴대폰 아래 고정 바로가기 (영락·새문안 참고) */
+.mbar{display:none}
+@media(max-width:760px){.mbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--br2);box-shadow:0 -4px 14px rgba(0,0,0,.15)}
+.mbar a{color:#fff;text-align:center;padding:10px 2px 12px;font-size:15px;font-weight:500}
+.mbar svg{display:block;margin:0 auto 3px;width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8}
+body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 10px}}
+
+.one{margin:24px 0 0;border-radius:22px;min-height:min(62vh,520px);background:#3a2a1f center/cover;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+.one::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,26,16,.78),rgba(40,26,16,.15) 70%)}
+.one .in{position:relative;color:#fff;padding:clamp(28px,6vw,64px)}
+.one .k{margin:0;font-size:17px;opacity:.9}.one h2{font-size:clamp(34px,6vw,60px);margin:6px 0 4px;font-weight:700}.one .v{margin:0 0 22px;font-size:18px;opacity:.95}
+.one a{display:inline-block;border-radius:999px;padding:12px 26px;font-size:18px;font-weight:700;margin:0 10px 10px 0}
+.one .b1{background:#fff;color:#3a2a1f}.one .b2{border:1.5px solid #fff;color:#fff}
+.wstrip{margin-top:24px}
+.quick{grid-template-columns:repeat(4,1fr)!important;gap:18px!important}
+.quick a{border:0!important;box-shadow:none!important;background:transparent!important;font-size:19px!important;font-weight:700!important}
+.quick svg{width:60px!important;height:60px!important;padding:14px;border-radius:50%;background:#f3ece4;box-sizing:border-box;margin-bottom:10px!important}
+.quick span{display:block}
+@media(max-width:600px){.quick{grid-template-columns:repeat(2,1fr)!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="#home"><span class="lk"><img class="cr" src="img/cross.png" alt=""><small><i>대</i><i>한</i><i>예</i><i>수</i><i>교</i><i>장</i><i>로</i><i>회</i></small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></span></a>
+ <nav id="nav"></nav>
+</div></header>
+
+<main>
+<div class="page" id="p-home">
+ <div id="hero" hidden></div>
+ <div class="wrap"><div class="one" style="background-image:url(img/word.jpg)">
+  <div class="in"><p class="k">이번 주 말씀 · 2026.12.13</p><h2>그리스도의 향기?</h2><p class="v">고린도후서 2장 14-17절 · 홍광래 목사</p>
+  <p><a class="b1" href="https://www.youtube.com/watch?v=QqbF2nGMFEY">설교 보기</a><a class="b2" href="#greeting">처음 오셨나요?</a></p></div></div></div>
+ <div class="wstrip"><div class="wrap"><span>예배시간</span><span>주일연합예배<b>오전 10:50</b></span><span>주일학교<b>오전 9:30</b></span><span>수요예배<b>저녁 7:30</b></span><span>새벽예배<b>월~금 5:00</b></span></div></div>
+ <div class="wrap"><div class="bigbtn">
+  <a class="yt" href="https://www.youtube.com/watch?v=QqbF2nGMFEY"><span>주일설교 다시보기<small>여수백합교회 유튜브</small></span><i class="ic"></i></a>
+  <a class="pr" href="#greeting"><span>처음 오셨나요?<small>백합교회를 소개합니다</small></span><i class="ic"></i></a>
+  <a class="pr" href="/pilsa/"><span>말씀 필사<small>하루 한 구절, 따라 쓰기</small></span><i class="ic"></i></a>
+ </div><div class="quick" id="quick"></div></div>
+ <div class="motto">
+  <h1>영혼구원하여 제자만드는 교회</h1>
+  <p>그러므로 너희는 가서, 모든 민족을 제자로 삼아서, 아버지와 아들과 성령의 이름으로 세례를 주고, 내가 너희에게 명령한 모든 것을 그들에게 가르쳐 지키게 하여라. (마 28:19-20)</p>
+ </div>
+ <section class="band"><div class="wrap cols">
+  <div><h2><small>WORSHIP SERVICE</small>예배 안내</h2><div id="wtable"></div></div>
+  <div><h2><small>SERMON</small>최근 주일설교</h2>
+   <a class="sermon" href="https://www.youtube.com/watch?v=QqbF2nGMFEY">
+    <div class="thumb"><div><b>그리스도의 향기?</b><div class="play"></div></div></div>
+    <div class="cap"><b>그리스도의 향기?</b>홍광래 목사 · 고린도후서 2장 14-17절 · 2026.12.13</div>
+   </a></div>
+ </div></section>
+ <section><div class="wrap cols">
+  <div><h2><small>NEWS</small>교회소식</h2><div class="list" id="news"></div></div>
+  <div><h2><small>CONTACT</small>찾아오시는 길</h2>
+   <p class="big">전라남도 여수시 문수5길 12</p>
+   <p>(59703) 문수동, 백합교회당<br>전화 061-652-4884</p>
+   <a class="btn" href="#directions">자세히 보기</a></div>
+ </div></section>
+ <section class="band"><div class="wrap"><h2><small>FOR LEADERS</small>목자·재정 담당 바로가기</h2><div class="staff" id="staff"></div></div></section>
+</div>
+
+<div class="page" id="p-sub"><div class="wrap sub">
+ <aside class="side"><h3 id="sideT"></h3><div id="sideL"></div></aside>
+ <article><div class="crumb" id="crumb"></div><div class="title" id="subT"></div><div id="subB"></div></article>
+</div></div>
+</main>
+<nav class="mbar"><a href="#worship" id="mb1">예배시간</a><a href="#sunday" id="mb2">설교</a><a href="#directions" id="mb3">오시는길</a><a href="https://lilych.hcrm360.net/360lilych.asp" id="mb4">목장일지</a></nav>
+
+<footer><div class="wrap">
+ <b>여수백합교회 LILY CHURCH</b>
+ (59703) 전라남도 여수시 문수5길 12 (문수동, 백합교회당) · TEL 061-652-4884<br>
+ copyright © 백합교회 All rights reserved. · 사진: Unsplash
+</div></footer>
+
+<script>
+{
+const ic={
+ book:'<path d="M4 6c4-1 7 0 8 2 1-2 4-3 8-2v12c-4-1-7 0-8 2-1-2-4-3-8-2z"/><path d="M12 8v12"/>',
+ hands:'<path d="M12 4 9 12v6l3 2M12 4l3 8v6l-3 2"/><path d="M9 18H5M15 18h4"/>',
+ sprout:'<path d="M12 21V11"/><path d="M12 11C12 7 9 5 5 5c0 4 3 6 7 6zM12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/>',
+ home:'<path d="M3 11 12 4l9 7"/><path d="M6 10v10h12V10"/><path d="M12 12v6M10 14h4"/>',
+ kids:'<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M4 20v-5a4 4 0 0 1 8 0v5M12 20v-5a4 4 0 0 1 8 0v5"/>',
+ church:'<path d="M12 2v5M10 4h4"/><path d="M6 21V12l6-5 6 5v9z"/><path d="M10 21v-4h4v4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ pin:'<path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ play:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+ note:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ won:'<circle cx="12" cy="12" r="9"/><path d="m7 8 2 8 3-6 3 6 2-8M6 11h12"/>',
+ fire:'<path d="M12 21c-4 0-6-3-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 2-2 2-3 2 2 2 5 2 7 0 3-2 6-6 6z"/>'
+};
+const svg=k=>'<svg viewBox="0 0 24 24">'+ic[k]+'</svg>';
+
+const menu=[
+ {id:'about',t:'교회안내',subs:[['greeting','인사말'],['history','교회연혁'],['staff','섬기는 분들'],['worship','예배안내'],['directions','오시는길']]},
+ {id:'word',t:'말씀',subs:[['sunday','주일설교'],['revival','부흥회']]},
+ {id:'pastor',t:'목회자코너',subs:[['column','목양칼럼']]},
+ {id:'house',t:'가정교회',subs:[['housechurch','가정교회 소개']]},
+ {id:'school',t:'교회학교',subs:[['schoolinfo','교회학교 안내']]},
+ {id:'share',t:'나눔터',subs:[['news','교회소식'],['photo','사진첩']]}
+];
+const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['성경필사','/pilsa/'],['목장일지','https://lilych.hcrm360.net/360lilych.asp'],['헌금관리','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec']];
+document.getElementById('staff').innerHTML=[['목장일지','목자님 · 가정교회360에서 쓰기','note',ext[1][1]],['헌금관리','장로님 · 재정 담당 전용','won',ext[2][1]]].map(x=>`<a href="${x[3]}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('');
+
+document.getElementById('nav').innerHTML=menu.map(m=>`<a href="#${m.subs[0][0]}" data-m="${m.id}">${m.t}</a>`).join('')+ext.map((e,i)=>`<a class="ext${i?' lead':''}" href="${e[1]}">${e[0]}</a>`).join('');
+
+const heroItems=[['교회안내','church','about','greeting'],['말씀','hands','word','sunday'],['목회자코너','book','pastor','column'],['가정교회','home','house','housechurch'],['교회학교','kids','school','schoolinfo']];
+document.getElementById('hero').innerHTML=heroItems.map(h=>`<a href="#${h[3]}" style="background:#3a2a1f url(img/${h[2]}.jpg) center/cover"><div><span>${h[0]}</span>${svg(h[1])}</div></a>`).join('');
+
+const quick=[['가정교회','home','housechurch'],['예배시간','clock','worship'],['찾아오시는길','pin','directions'],['목장일지','note','https://lilych.hcrm360.net/360lilych.asp']];
+[['mb1','clock'],['mb2','play'],['mb3','pin'],['mb4','home']].forEach(x=>{const e=document.getElementById(x[0]);e.innerHTML=svg(x[1])+e.innerHTML});
+document.getElementById('quick').innerHTML=quick.map(q=>`<a href="${q[2].startsWith('http')?q[2]:'#'+q[2]}">${svg(q[1])}<span>${q[0]}</span></a>`).join('');
+
+const worship=[['주일연합예배','주일 오전 10:50','본당'],['주일밤 삶공부','주일 저녁 7:00','해당실'],['수요예배','수요일 저녁 7:30','본당'],['새벽예배','월~금 오전 5:00','본당'],['주일학교예배','주일 오전 9:30','본당']];
+const wt='<table><thead><tr><th>구분</th><th>시간</th><th>장소</th></tr></thead><tbody>'+worship.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]}</td></tr>`).join('')+'</tbody></table>';
+document.getElementById('wtable').innerHTML=wt;
+
+const news=[['2025년 2월 9일 교회소식','25.02.12'],['2025년 2월 2일 교회소식','25.02.12'],['2025년 1월 26일 교회소식','25.02.12'],['2025년 1월 19일 교회소식','25.02.12']];
+const nl=news.map(n=>`<a href="#news"><span>${n[0]}</span><time>${n[1]}</time></a>`).join('');
+document.getElementById('news').innerHTML=nl;
+
+const greet=`<div class="greet"><p class="lead">사람이 원하는 교회가 아닌<br>하나님께서 원하시는 교회를 세우고 싶습니다.</p>
+<p>저는 제가 세우고 싶은 교회의 그림을 그리지 않고 하나님께서 원하시는 교회를 세우고 싶었습니다. 어떤 교회가 하나님이 원하시는 교회일까? 고민하던 중 하나님께서 이 땅 가운데 세워가시기를 소원하셨던 교회가 있다는 것을 깨달았습니다. 그 교회는 바로 우리 교회가 세워가고자 하는 가정교회입니다.</p>
+<p>가정교회는 오순절 날 성령님이 오셔서 처음 세우신 초대교회의 원형을 본받아 사도행전적인 교회를 꿈꾸며 나아가는 교회 공동체를 말합니다. 가정교회는 성령께서 주신 은사를 따라 리더십이 발휘되는 곳입니다. 주님이 주신 은사를 따라 서로를 세워주기 때문에 사랑과 교제가 풍성하고, 가족으로 살아가기 때문에 늘 은혜와 기쁨이 넘쳐나는 곳입니다.</p>
+<p>가정교회는 예수 그리스도 안에서 한 가족으로 살아가는 곳입니다. 무엇보다 영혼구원과 선교를 우선순위에 두고 모이기 때문에 성경적입니다. 저는 이런 성경적인 교회를 세우고 싶습니다. 영혼구원하여 제자 만드는 교회, 성경적인 교회를 꿈꾸며 오늘도 한 걸음을 걸어가고 있습니다.</p>
+<p style="margin-top:20px;font-weight:700">담임목사 홍광래</p></div>`;
+
+const later='<p>지금 홈페이지의 글을 그대로 옮겨 올 자리입니다.</p>';
+const body={
+ greeting:greet,
+ history:later, staff:later, column:later, housechurch:later, photo:later,
+ worship:wt,
+ directions:`<div class="map"><div><p class="big">전라남도 여수시 문수5길 12</p><p>(59703) 문수동, 백합교회당 · 전화 061-652-4884</p><a class="btn" href="https://map.naver.com/p/search/%EC%97%AC%EC%88%98%EC%8B%9C%20%EB%AC%B8%EC%88%985%EA%B8%B8%2012">네이버 지도에서 보기</a></div></div>`,
+ sunday:`<a class="sermon" href="https://www.youtube.com/watch?v=QqbF2nGMFEY"><div class="thumb"><div><b>그리스도의 향기?</b><div class="play"></div></div></div><div class="cap"><b>그리스도의 향기?</b>홍광래 목사 · 고린도후서 2장 14-17절 · 2026.12.13</div></a><p style="margin-top:16px">실제 사이트에서는 유튜브 채널에 올린 설교가 이 목록에 저절로 쌓입니다.</p>`,
+ revival:`<div class="list"><a href="https://www.lilychurch.co.kr/main/sub.html?pageCode=8&Mode=view&num=22&vodType=3"><span>낭만의 시대 · 갈라디아서 4장 7절</span></a></div>`,
+ schoolinfo:'<table><thead><tr><th>구분</th><th>시간</th><th>장소</th></tr></thead><tbody><tr><td>주일학교예배</td><td>주일 오전 9:30</td><td>본당</td></tr></tbody></table>',
+ news:'<div class="list">'+nl+'</div>'
+};
+
+function show(){
+ const h=location.hash.slice(1)||'home';
+ const m=menu.find(x=>x.subs.some(s=>s[0]===h));
+ document.getElementById('p-home').classList.toggle('on',!m);
+ document.getElementById('p-sub').classList.toggle('on',!!m);
+ document.querySelectorAll('#nav a[data-m]').forEach(a=>a.classList.toggle('on',!!m&&a.dataset.m===m.id));
+ if(!m) return;
+ const s=m.subs.find(x=>x[0]===h);
+ document.getElementById('sideT').textContent=m.t;
+ document.getElementById('sideL').innerHTML=m.subs.map(x=>`<a href="#${x[0]}" class="${x[0]===h?'on':''}">${x[1]}</a>`).join('');
+ document.getElementById('crumb').textContent='홈 > '+m.t+' > '+s[1];
+ document.getElementById('subT').textContent=s[1];
+ document.getElementById('subB').innerHTML=body[h]||later;
+ scrollTo(0,0);
+}
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
