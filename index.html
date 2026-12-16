@@ -359,7 +359,7 @@ const body={
  news:'<div class="list">'+nl+'</div>',
  mokjang:'<p class="verse">"목장은 가정에서 모여 밥을 나누고 삶을 나누는 작은 교회입니다"</p>'+(MOK||'<p>목장 소개를 준비하고 있습니다.</p>'),
  mokdata:board('목장자료실'),
- admin:'<div class="admp"><p class="nt">이 화면은 목사님과 재정 담당 등 맡은 분들을 위한 곳입니다. 각 관리 화면은 허락된 구글 계정으로만 열립니다.</p><div class="staff">'+ADMIN.map(x=>`<a href="${x[3]}" target="_blank" rel="noopener" onclick="if(window.LilyAuth&&LilyAuth.user()){event.preventDefault();LilyAuth.openAdmin(this.href)}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('')+'</div></div>',
+ admin:'<p class="nt noadm">관리자로 로그인하신 분만 볼 수 있습니다.</p><div class="admp"><p class="nt">이 화면은 목사님과 재정 담당 등 맡은 분들을 위한 곳입니다. 각 관리 화면은 허락된 구글 계정으로만 열립니다.</p><div class="staff">'+ADMIN.map(x=>`<a href="${x[3]}" target="_blank" rel="noopener" onclick="if(window.LilyAuth&&LilyAuth.user()){event.preventDefault();LilyAuth.openAdmin(this.href)}">${svg(x[2])}<span>${x[0]}<small>${x[1]}</small></span></a>`).join('')+'</div></div>',
  events:'<div id="evc"><p>행사 달력을 불러오는 중입니다…</p></div>',
  jubo:'<div id="jb"><p>주보를 불러오는 중입니다…</p></div>',
  testimony:board('신앙간증'),
@@ -655,7 +655,8 @@ window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='colum
 
 /* 관리자 탭 12-16 */
 nav .adm{display:none}body.isadm nav .adm{display:inline-block}
-footer .fadm{color:inherit;opacity:.55;font-size:13px}
+footer .fadm{color:inherit;opacity:.55;font-size:13px;display:none}body.isadm footer .fadm{display:inline}
+.dadm{display:none!important}.admp{display:none}body.isadm .admp{display:block}body.isadm .noadm{display:none}body.isadm .dadm{display:block!important}
 .admp .staff{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
 
 /* 휴대폰 화면 정리 12-16 */
@@ -767,6 +768,14 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .glb button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:50px;height:50px;font-size:24px;cursor:pointer}
 .glb .gx{top:16px;right:16px}.glb .gp{left:12px;top:50%}.glb .gn{right:12px;top:50%}
 @media(max-width:760px){.galbum{grid-template-columns:1fr 1fr;gap:10px}.galbum b{font-size:16px;padding:10px 10px 0}.gph2{grid-template-columns:repeat(3,1fr);gap:4px}}
+
+/* 로그인 메뉴 12-16 */
+nav .lgn{color:#3a2a1e;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 14px!important;margin-left:4px;cursor:pointer;background:#fff7e3}
+nav .lgn.out{background:#fff;font-weight:500}
+nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
+.dlog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#3a2e26;border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:18px}
+.dlog button{border:0;border-radius:999px;padding:9px 16px;font-size:16px;font-weight:700;cursor:pointer;background:#fee500;color:#191600}
+.dlog button.out{background:#fff;color:#2a211b}
 </style>
 <script>
 /* ===== 교회 행사 달력: events.json (시트 '행사' 탭이 있으면 그 내용이 우선) ===== */
@@ -862,6 +871,30 @@ body{word-break:keep-all;overflow-wrap:break-word}
     fetch(u).then(function(r){return r.json()}).then(function(r){data=r.ok?r.albums:[];list()}).catch(function(){data=[];list()})}
   var prev=window.onSub;window.onSub=function(h){if(prev)prev(h);if(h==='photo')load()};
   if(location.hash==='#photo')setTimeout(load,0);
+})();
+</script>
+<script>
+/* 로그인 / 로그아웃 (위쪽 메뉴 + 휴대폰 서랍 메뉴) */
+(function(){
+  if(!window.LilyAuth)return;
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var u=LilyAuth.user(),back=function(){return location.pathname+location.hash};
+  var nav=document.getElementById('nav');
+  if(nav){var w=document.createElement('span');w.style.display='contents';
+    w.innerHTML=u?'<span class="unm">'+esc(u.name)+'님</span><a class="lgn out" href="#" id="lgO">로그아웃</a>':'<a class="lgn" href="#" id="lgI">로그인</a>';
+    nav.appendChild(w)}
+  var dl=document.getElementById('dlist');
+  if(dl){var d=document.createElement('div');d.className='dlog';
+    d.innerHTML=u?'<span>'+esc(u.name)+'님</span><button class="out" id="dlO">로그아웃</button>':'<span>성도님, 환영합니다</span><button id="dlI">카카오 로그인</button>';
+    dl.parentNode.insertBefore(d,dl)}
+  function inn(e){e.preventDefault();LilyAuth.login(back())}
+  function out(e){e.preventDefault();LilyAuth.logout()}
+  ['lgI','dlI'].forEach(function(id){var x=document.getElementById(id);if(x)x.onclick=inn});
+  ['lgO','dlO'].forEach(function(id){var x=document.getElementById(id);if(x)x.onclick=out});
+  if(dl){var ad=document.createElement('a');ad.className='dx2 dadm';ad.href='#admin';ad.textContent='관리자';dl.appendChild(ad)}
+  function setAdm(v){document.body.classList.toggle('isadm',!!v)}
+  if(u){setAdm(u.admin);
+  } else setAdm(false);
 })();
 </script>
 </body>
