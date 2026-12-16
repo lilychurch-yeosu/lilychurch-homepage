@@ -183,7 +183,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 @media(max-width:760px){.tribox{grid-template-columns:1fr}}
 
 /* 하위 페이지 배너·탭 12-16 */
-.subban{height:260px;background:linear-gradient(rgba(40,25,15,.45),rgba(40,25,15,.45)),url(img/word.jpg) center/cover;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.subban{height:260px;position:relative;overflow:hidden;background:#3a2a1e;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
 .subban .e{font-size:30px;font-weight:700;letter-spacing:.06em;margin:0 0 6px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .subban .k{font-size:26px;margin:0;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .side a{border-bottom:1px solid var(--line)}
@@ -200,6 +200,12 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
  .side a{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:8px 14px;white-space:nowrap;font-size:15px}
  .side a.on{background:var(--br);color:#fff;border-color:var(--br)}.side a.on::after{content:none}
 }
+
+.subban i{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transition:opacity 1.8s ease}
+.subban i.on{opacity:1}
+.subban::after{content:'';position:absolute;inset:0;background:rgba(40,25,15,.45)}
+.subban>div{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.subban i{transition:none}}
 </style>
 <script src="sheet-config.js"></script><script src="auth.js"></script>
 </head>
@@ -243,7 +249,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
  <section class="band"><div class="wrap"><h2><small>FOR LEADERS</small>목자·재정 담당 바로가기</h2><div class="staff" id="staff"></div></div></section>
 </div>
 
-<div class="page" id="p-sub"><div class="subban"><div><p class="e">LILY CHURCH</p><p class="k">영혼구원하여 제자 만드는 교회</p></div></div><div class="wrap sub">
+<div class="page" id="p-sub"><div class="subban"><i class="on" style="background-image:url(img/word.jpg)"></i><i class="" style="background-image:url(img/about.jpg)"></i><i class="" style="background-image:url(img/house.jpg)"></i><i class="" style="background-image:url(img/school.jpg)"></i><i class="" style="background-image:url(img/pastor.jpg)"></i><div><p class="e">LILY CHURCH</p><p class="k">영혼구원하여 제자 만드는 교회</p></div></div><div class="wrap sub">
  <aside class="side"><h3 id="sideT"></h3><div id="sideL"></div></aside>
  <article><div class="crumb" id="crumb"></div><div class="title" id="subT"></div><div id="subB"></div></article>
 </div></div>
@@ -481,5 +487,11 @@ window.openPopup=function(POPUP){
 })();
 </script>
 <style>.bbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 14px}.kbtn{background:#FEE500;color:#191600;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}.bl{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}.bform{display:grid;gap:8px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:12px}.bform input,.bform textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}.bform .btn{justify-self:start}</style>
+
+<script>
+(function(){var L=document.querySelectorAll('.subban i'),n=0;if(L.length<2)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ setInterval(function(){L[n].classList.remove('on');n=(n+1)%L.length;L[n].classList.add('on')},6000);})();
+</script>
 </body>
 </html>
