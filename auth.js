@@ -49,10 +49,12 @@
     sessionStorage.setItem('lily_code',code);
     history.replaceState(null,'',location.pathname+location.hash);
     if(!/^\/[A-Za-z0-9_\-\/#.]*$/.test(st))st='/';
+    /* 같은 페이지(주소 # 뒤만 다름)로 돌아가면 브라우저가 새로 고치지 않으므로 직접 새로 고칩니다 */
+    var go=function(t){var p=t.split('#')[0]||'/';location.replace(t);if(p===location.pathname)location.reload()};
     A.api({action:'login',code:code}).then(function(r){
       if(r.ok)localStorage.setItem(KEY,JSON.stringify({token:r.token,name:r.name,admin:!!r.admin,apps:r.apps||[]}));
       else alert(r.error||'로그인하지 못했습니다');
-      location.replace(st);
-    }).catch(function(){alert('로그인 서버에 연결하지 못했습니다');location.replace(st)});
+      go(st);
+    }).catch(function(){alert('로그인 서버에 연결하지 못했습니다');go(st)});
   }
 })();
