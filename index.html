@@ -127,6 +127,30 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 .quick svg{width:60px!important;height:60px!important;padding:14px;border-radius:50%;background:#f3ece4;box-sizing:border-box;margin-bottom:10px!important}
 .quick span{display:block}
 @media(max-width:600px){.quick{grid-template-columns:repeat(2,1fr)!important}}
+
+/* 머리글 2안(단정하게) 12-16 */
+.lk{column-gap:6px!important}
+.logo .lk .cr{height:44px!important}
+.logo .lk .nm{height:28px!important}
+.lk small{font-size:12px!important;font-weight:600!important;margin:0 0 3px!important}
+.lk .en{font-size:10px!important;color:#8a8f8e!important;margin-top:3px}
+/* 첫 화면 사진 천천히 바뀌기 */
+.one .sl{position:absolute;inset:0;z-index:0}
+.one .sl i{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity 1.8s ease}
+.one .sl i.on{opacity:1}
+.one::before{z-index:1}.one .in{z-index:2}
+.one .dots{position:absolute;right:22px;bottom:18px;z-index:2;display:flex;gap:8px}
+.one .dots b{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer}
+.one .dots b.on{background:#fff}
+@media(prefers-reduced-motion:reduce){.one .sl i{transition:none}}
+/* 팝업 공지 */
+.pop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.pop.show{display:flex}
+.pop .box{background:#fff;border-radius:16px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.pop .vid{position:relative;padding-top:56.25%;background:#000}.pop .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pop .tx{padding:18px 20px 8px}.pop h3{margin:0 0 6px;font-size:22px;color:#5b3a24}.pop p{margin:0;font-size:17px;line-height:1.6;color:#333}
+.pop .bt{display:flex;border-top:1px solid #eee;margin-top:14px}.pop .bt button{flex:1;padding:15px 8px;font-size:16px;border:0;background:#fff;cursor:pointer;font-family:inherit}
+.pop .bt button+button{border-left:1px solid #eee;font-weight:700;color:#5b3a24}
 </style>
 </head>
 <body>
@@ -138,7 +162,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 <main>
 <div class="page" id="p-home">
  <div id="hero" hidden></div>
- <div class="wrap"><div class="one" style="background-image:url(img/word.jpg)">
+ <div class="wrap"><div class="one" style="background-image:url(img/word.jpg)"><div class="sl"><i class="on" style="background-image:url(img/word.jpg)"></i><i style="background-image:url(img/about.jpg)"></i><i style="background-image:url(img/house.jpg)"></i></div><div class="dots"><b class="on"></b><b></b><b></b></div>
   <div class="in"><p class="k">이번 주 말씀 · 2026.12.13</p><h2>그리스도의 향기?</h2><p class="v">고린도후서 2장 14-17절 · 홍광래 목사</p>
   <p><a class="b1" href="https://www.youtube.com/watch?v=QqbF2nGMFEY">설교 보기</a><a class="b2" href="#greeting">처음 오셨나요?</a></p></div></div></div>
  <div class="wstrip"><div class="wrap"><span>예배시간</span><span>주일연합예배<b>오전 10:50</b></span><span>주일학교<b>오전 9:30</b></span><span>수요예배<b>저녁 7:30</b></span><span>새벽예배<b>월~금 5:00</b></span></div></div>
@@ -263,6 +287,43 @@ function show(){
 }
 addEventListener('hashchange',show);show();
 }
+</script>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="box"><div class="vid" id="popV"></div><div class="tx"><h3 id="popT"></h3><p id="popX"></p></div><div class="bt"><button id="popD">오늘 하루 보지 않기</button><button id="popC">닫기</button></div></div></div>
+<script>
+/* ===== 팝업 공지: 여기 내용만 바꾸면 됩니다 =====
+   on: true(보이기) / false(숨기기)
+   youtube: 유튜브 영상 주소 끝 글자(없으면 '')  */
+const POPUP={
+  on:true,
+  title:'2026 성탄 초대',
+  text:'여수백합교회가 성탄절에 여러분을 초대합니다. 영상을 보시고 함께 기쁨을 나눠요.',
+  youtube:'G8AFlDruiN8'
+};
+(function(){
+  if(!POPUP.on)return;
+  var key='popHide',today=new Date().toISOString().slice(0,10);
+  try{if(localStorage.getItem(key)===today)return}catch(e){}
+  var el=document.getElementById('pop');
+  document.getElementById('popT').textContent=POPUP.title;
+  document.getElementById('popX').textContent=POPUP.text;
+  if(POPUP.youtube)document.getElementById('popV').innerHTML='<iframe src="https://www.youtube.com/embed/'+POPUP.youtube+'" title="'+POPUP.title+'" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  else document.getElementById('popV').remove();
+  function close(){el.classList.remove('show');document.getElementById('popV').innerHTML=''}
+  document.getElementById('popC').onclick=close;
+  document.getElementById('popD').onclick=function(){try{localStorage.setItem(key,today)}catch(e){}close()};
+  el.onclick=function(e){if(e.target===el)close()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  el.classList.add('show');
+})();
+/* 첫 화면 사진 6초마다 천천히 바뀌기 */
+(function(){
+  var n=0,t;
+  function go(k){var sl=document.querySelectorAll('.one .sl i'),d=document.querySelectorAll('.one .dots b');if(!sl.length)return;
+    sl[n].classList.remove('on');d[n]&&d[n].classList.remove('on');n=(k+sl.length)%sl.length;sl[n].classList.add('on');d[n]&&d[n].classList.add('on')}
+  function start(){clearInterval(t);t=setInterval(function(){go(n+1)},6000)}
+  document.addEventListener('click',function(e){var d=e.target.closest('.one .dots b');if(!d)return;go([].indexOf.call(d.parentNode.children,d));start()});
+  start();
+})();
 </script>
 </body>
 </html>
