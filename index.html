@@ -221,7 +221,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 .subban>div{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.subban i{transition:none}}
 </style>
-<script src="sheet-config.js?v=20261216b"></script><script src="auth.js?v=20261216i"></script>
+<script src="sheet-config.js?v=20261217a"></script><script src="auth.js?v=20261216i"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -252,7 +252,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
    <a href="#worship"><i class="ti">{svg_clock}</i>예배시간</a>
   </div></section>
   <section class="ms"><h2>이달의 행사<a href="#events">달력 ›</a></h2><ul class="mev" id="mev"><li>행사를 불러오는 중입니다…</li></ul></section>
-  <section class="ms mbig"><a href="https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec" target="_blank" rel="noopener">목장일지 쓰기<small>목자님 · 우리 교회 목장일지</small></a><a href="pilsa/">성경필사<small>하루 한 구절, 따라 쓰기</small></a><a href="#housechurch" class="lt">가정교회 소개<small>목장 · 주일연합예배 · 삶공부</small></a></section>
+  <section class="ms mbig"><a href="https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec" target="_blank" rel="noopener">목장일지 쓰기<small>목자님 · 우리 교회 목장일지</small></a><a href="pilsa/">성경필사<small>하루 한 구절, 따라 쓰기</small></a><a href="#" id="selfchk" style="display:none" onclick="event.preventDefault();if(window.LilyAuth&&window.MEMBERS_URL)LilyAuth.openAdmin(window.MEMBERS_URL,'members')">예배 출석 체크<small>카카오 로그인 후 본인 출석</small></a><a href="#housechurch" class="lt">가정교회 소개<small>목장 · 주일연합예배 · 삶공부</small></a></section>
   <section class="ms mword"><h2>목양칼럼<a href="#column">더보기 ›</a></h2>
    <div class="car" id="mcol"><a class="mc" href="#column"><b>목양칼럼을 불러오는 중입니다</b></a></div>
    <div class="carb"><button data-c="mcol" data-d="-1" aria-label="이전">‹</button><button data-c="mcol" data-d="1" aria-label="다음">›</button></div></section>
@@ -327,7 +327,7 @@ const menu=[
  {id:'admin',t:'관리자',subs:[['admin','관리자']]}
 ];
 const ext=[['가정교회사역원','https://housechurchministries.org/html/main/main.php'],['목장일지','https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec'],['성경필사','/pilsa/']];
-const ADMIN=[['헌금관리','장로님 · 재정 담당','won','https://script.google.com/macros/s/AKfycbzkBsFPP9ygx9C75ossHq9lLXbXfkaaDFzBemXlf1kkDdCaIkxLYRXAuIbUl40dVnU/exec','finance'],['목장일지 관리','목사님 · 관리자','church','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec','mokjang']];
+const ADMIN=[['헌금관리','장로님 · 재정 담당','won','https://script.google.com/macros/s/AKfycbzkBsFPP9ygx9C75ossHq9lLXbXfkaaDFzBemXlf1kkDdCaIkxLYRXAuIbUl40dVnU/exec','finance'],['목장일지 관리','목사님 · 관리자','church','https://script.google.com/macros/s/AKfycbxKavej-EdH3H87Ao4gYH3UI9vhQG45VYAHPAsWOUoNb-hqPqXFzi1pqBblXG3aTIjt/exec','mokjang']].concat(window.MEMBERS_URL?[['성도관리','목사님 · 교역자 · 목자','hands',window.MEMBERS_URL,'members']]:[]);
 window.MENU=menu;window.EXT=ext;
 
 document.getElementById('nav').innerHTML=menu.map(m=>`<a href="#${m.subs[0][0]}" data-m="${m.id}"${m.id==='admin'?' class="adm"':''}>${m.t}</a>`).join('')+ext.map((e,i)=>`<a class="ext${i?' lead':''}" href="${e[1]}">${e[0]}</a>`).join('');
@@ -832,6 +832,7 @@ nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
 /* 관리자: 카카오 로그인한 관리자(ADMIN_KAKAO_IDS)에게만 위쪽 메뉴에 '관리자' 탭이 보입니다 */
 (function(){try{var ap=window.LilyAuth?LilyAuth.apps():[];if(ap.length)document.body.classList.add('isadm');
  /* 역할에 맞는 관리 버튼만: 재정 담당(장로님)은 헌금관리만 보입니다. 로그인 안 했으면 모두 보이되 각 화면에서 막힙니다 */
+ if(window.MEMBERS_URL){var sc=document.getElementById('selfchk');if(sc)sc.style.display=""}
  window.onAdminApps=function(apps){var u=LilyAuth.user();document.querySelectorAll('.admp [data-app]').forEach(function(a){a.style.display=(!u||apps.indexOf(a.dataset.app)>=0)?'':'none'})};
  new MutationObserver(function(){if(document.querySelector('.admp [data-app]'))window.onAdminApps(LilyAuth.apps())}).observe(document.body,{childList:true,subtree:true});
 }catch(e){}})();
