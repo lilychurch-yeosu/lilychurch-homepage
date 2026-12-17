@@ -176,7 +176,7 @@ function stats(){let dd=0;if(LEN[D.course]){for(let i=0;i<LEN[D.course];i++)if(d
 /* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
 function chap(b,c){const k=tr+b+'-'+c;if(TX[k])return Promise.resolve(TX[k]);
  if(!(LilyAuth.ready()&&ME()))return Promise.reject('로그인이 필요합니다');
- return LilyAuth.api({action:'chapter',token:ME().token,ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v})}
+ return LilyAuth.api({action:'chapter',token:ME().token,ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v})}
 function verses(s){return Promise.all(s.map(x=>chap(x[0],x[1]))).then(ch=>{const out=[];s.forEach((x,i)=>ch[i].forEach((t,j)=>{const v=j+1;if(x[2]&&v<x[2])return;if(x[3]&&v>x[3])return;out.push({b:x[0],c:x[1],v,t})}));return out})}
 function open(r){cur=r;cur.vs=null;vi=(D.pos&&D.pos[r.k])||0;$('wT').textContent=r.l;panel('work');$('typ').value='';$('msg').textContent='';$('verse').textContent='본문을 불러오는 중입니다…';$('full').innerHTML='';
  verses(r.s).then(v=>{if(cur!==r)return;cur.vs=v;if(vi>=v.length)vi=0;$('full').innerHTML=v.map((x,i)=>(i&&x.v===1?'<br><br><b>'+esc(P.books[x.b-1])+' '+x.c+'장</b><br>':'')+'<sup>'+x.v+'</sup>'+esc(x.t)).join(' ');render()}).catch(e=>{$('verse').textContent=String(e)})}
