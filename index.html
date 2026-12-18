@@ -837,7 +837,7 @@ nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
 /* 관리자: 카카오 로그인한 관리자(ADMIN_KAKAO_IDS)에게만 위쪽 메뉴에 '관리자' 탭이 보입니다 */
 (function(){try{var ap=window.LilyAuth?LilyAuth.apps():[];if(ap.length)document.body.classList.add('isadm');
  /* 역할에 맞는 관리 버튼만: 재정 담당(장로님)은 헌금관리만 보입니다. 로그인 안 했으면 모두 보이되 각 화면에서 막힙니다 */
- if(window.MEMBERS_URL){var sc=document.getElementById('selfchk');if(sc)sc.style.display=""}
+ if(window.MEMBERS_URL&&window.SELF_CHECK){var sc=document.getElementById('selfchk');if(sc)sc.style.display=""}
  window.onAdminApps=function(apps){var u=LilyAuth.user();document.querySelectorAll('.admp [data-app]').forEach(function(a){a.style.display=(!u||apps.indexOf(a.dataset.app)>=0)?'':'none'})};
  new MutationObserver(function(){if(document.querySelector('.admp [data-app]'))window.onAdminApps(LilyAuth.apps())}).observe(document.body,{childList:true,subtree:true});
 }catch(e){}})();

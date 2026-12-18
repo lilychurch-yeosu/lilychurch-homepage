@@ -9,3 +9,5 @@ window.API_URL='https://script.google.com/macros/s/AKfycbzoL2z5KzB82BGDUBfsk7Uqj
 window.GALLERY_URL='';
 /* 성도관리 앱스스크립트 주소(배포 후 받는 .../exec 주소). 비워 두면 성도관리·출석 체크 버튼이 보이지 않습니다. */
 window.MEMBERS_URL='https://script.google.com/macros/s/AKfycbw_ASGKkQd5RIa4HLJitYSh28yw5nStF3WOmlZXEYEYoKY_QBY9eWRNdy4MfuJtInaD/exec';
+/* 휴대폰 첫 화면 '예배 출석 체크' 버튼(성도 본인 출석). true 로 바꾸면 보입니다. */
+window.SELF_CHECK=false;
