@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{color-scheme:light;--b:#7a5236;--bl:#f3e6d8;--line:#e6d9cb;--mut:#6b625b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:#faf7f3;color:#2b2420;font-size:17px;line-height:1.55}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1100px;margin:0 auto;padding:12px 16px 0;display:flex;align-items:baseline;gap:10px}
+.top h1{font-size:21px;margin:0;color:var(--b)}.top small{color:var(--mut)}
+nav{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px 0}
+nav button{border:0;background:none;padding:10px 14px;font-size:17px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--b);border-color:var(--b)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--b)}
+.big{font-size:34px;font-weight:800;color:var(--b)}
+.mut{color:var(--mut);font-size:15px}
+ul.l{list-style:none;margin:0;padding:0}ul.l li{padding:6px 0;border-bottom:1px dashed var(--line)}ul.l li:last-child{border:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #cdbba8;border-radius:8px;background:#fff}
+textarea{width:100%;min-height:90px}
+.btn{font:inherit;font-weight:700;padding:9px 16px;border-radius:9px;border:1px solid var(--b);background:var(--b);color:#fff;cursor:pointer}
+.btn.w{background:#fff;color:var(--b)}.btn.s{padding:5px 10px;font-size:15px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--bl);position:sticky;top:0}
+tr.click{cursor:pointer}tr.click:hover{background:#fdf8f2}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;background:var(--bl);font-size:14px;margin-right:4px}
+.tag.red{background:#fde2e2;color:#9b1c1c}.tag.grn{background:#dcf3e2;color:#1d6b3a}
+.grp{margin:0 0 14px}.grp h3{display:flex;justify-content:space-between;align-items:center}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.chk label{display:flex;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff}
+.chk label.on{background:#e9f6ec;border-color:#86c79a}
+.chk input{width:20px;height:20px}
+dialog{border:0;border-radius:16px;padding:0;max-width:640px;width:94vw;box-shadow:0 10px 40px #0004}
+dialog form{padding:20px}
+.f{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.f label{display:flex;flex-direction:column;font-size:15px;color:var(--mut);gap:3px}
+.f label.full{grid-column:1/-1}
+.f input,.f select{width:100%}
+.act{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2420;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:20}
+#load{padding:40px;text-align:center;color:var(--mut)}
+.lock{font-size:14px;color:#9b1c1c}
+@media(max-width:600px){.f{grid-template-columns:1fr}th.hm,td.hm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>백합교회 성도관리</h1><small id="who"></small></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"><div id="load">불러오는 중…</div></main>
+<div id="toast"></div>
+
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+
+<script>
+var BOOT=<?!= boot ?>;
+</script>
+<script>
+/* ===== 서버 호출 (구글 앱스스크립트) ===== */
+function run(fn){
+  var args=[].slice.call(arguments,1);
+  return new Promise(function(ok,no){
+    google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){toast('오류: '+(e&&e.message||e));no(e);})[fn].apply(null,[BOOT.token].concat(args));
+  });
+}
+var D=null, TAB='home';
+var ALLTABS=[['home','홈'],['members','성도'],['att','출석'],['new','새가족'],['visit','심방·상담'],['groups','목장']];
+var ROLETABS={admin:['home','members','att','new','visit','groups'],staff:['home','members','att','new','groups'],leader:['home','att'],self:['self']};
+var TABS=[];
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},2500)}
+function active(m){return m['상태']==='출석'||m['상태']==='새가족'}
+function byId(id){return D.members.filter(function(m){return m.ID===id})[0]}
+function lastSunday(){var d=new Date();d.setDate(d.getDate()-d.getDay());return fmtDate(d)}
+function fmtDate(d){var t=new Date(d.getTime()-d.getTimezoneOffset()*60000);return t.toISOString().slice(0,10)}
+
+function load(){return run('loadAll').then(function(d){D=d;
+  var allow=ROLETABS[d.me.role]||[];TABS=ALLTABS.filter(function(t){return allow.indexOf(t[0])>=0});
+  if(d.me.role==='self'){TABS=[['self','출석 체크']];TAB='self'}
+  if(!TABS.some(function(t){return t[0]===TAB}))TAB=TABS[0][0];
+  $('#who').textContent=d.me.name+' · '+d.me.roleName+(d.me.groups&&d.me.groups.length?' ('+d.me.groups.join(', ')+' 목장)':'');
+  render()})}
+function nav(){
+  $('#nav').innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===TAB?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('');
+  $('#nav').querySelectorAll('button').forEach(function(b){b.onclick=function(){TAB=b.dataset.t;render()}});
+}
+function render(){nav();({home:home,members:members,att:att,new:newc,visit:visit,groups:groups,self:selfc})[TAB]()}
+
+/* ===== 홈: 한눈에 보기 ===== */
+function home(){
+  var act=D.members.filter(active);
+  var sun=D.attendance.filter(function(a){return a['예배']==='주일연합예배'});
+  var dates=[...new Set(sun.map(function(a){return a['날짜']}))].sort().reverse();
+  var lastCnt=dates[0]?sun.filter(function(a){return a['날짜']===dates[0]}).length:0;
+  // 최근 기록된 주일 3번을 모두 빠진 성도
+  var last3=dates.slice(0,3), absent=[];
+  if(last3.length===3){
+    absent=act.filter(function(m){return !sun.some(function(a){return a.ID===m.ID&&last3.indexOf(a['날짜'])>=0})});
+  }
+  var mon=('0'+(new Date().getMonth()+1)).slice(-2);
+  var bday=act.filter(function(m){return (m['생년월일']||'').slice(5,7)===mon})
+    .sort(function(a,b){return a['생년월일'].slice(8)<b['생년월일'].slice(8)?-1:1});
+  var nc=D.newcomers.filter(function(n){return !(n['1주']&&n['2주']&&n['3주']&&n['4주'])});
+  var todo=D.visits.filter(function(v){return v['다음할일']&&!v['완료']});
+  // 지난 주일 목장별 출석·결석
+  var gnames=D.groups.map(function(g){return g['목장']}).concat(['']).filter(function(g){return act.some(function(m){return (m['목장']||'')===g})});
+  var byG=dates[0]?'<div class="card" style="margin-top:14px"><h3>'+dates[0]+' 주일 목장별 출석 · 결석</h3><table><tr><th>목장</th><th>출석</th><th>결석 (이름)</th></tr>'+
+    gnames.map(function(g){var ms=act.filter(function(m){return (m['목장']||'')===g});
+      var pres=ms.filter(function(m){return sun.some(function(a){return a.ID===m.ID&&a['날짜']===dates[0]})});
+      var abs=ms.filter(function(m){return pres.indexOf(m)<0});
+      return '<tr><td><b>'+(g?esc(g):'미배정')+'</b></td><td>'+pres.length+' / '+ms.length+'</td><td>'+(abs.length?abs.map(function(m){return esc(m['이름'])}).join(', '):'<span class="tag grn">모두 출석</span>')+'</td></tr>'}).join('')+'</table></div>':'';
+  var adm=D.me.role==='admin', stf=adm||D.me.role==='staff';
+  $('#main').innerHTML='<div class="grid">'+
+   '<div class="card"><h3>등록 성도</h3><div class="big">'+act.length+'명</div><div class="mut">목장 '+D.groups.length+'개 · 전체 교적 '+D.members.length+'명</div></div>'+
+   '<div class="card"><h3>지난 주일 출석</h3><div class="big">'+lastCnt+'명</div><div class="mut">'+(dates[0]||'아직 출석 기록 없음')+'</div></div>'+
+   '<div class="card"><h3>3주 연속 결석</h3>'+(last3.length<3?'<p class="mut">주일 출석을 3번 이상 기록하면 보입니다.</p>':
+      absent.length?'<ul class="l">'+absent.map(function(m){return '<li>'+esc(m['이름'])+' <span class="mut">'+esc(m['목장'])+' '+esc(m['휴대폰'])+'</span></li>'}).join('')+'</ul>':'<p class="mut">없습니다. 감사합니다!</p>')+'</div>'+
+   '<div class="card"><h3>'+(+mon)+'월 생일</h3>'+(bday.length?'<ul class="l">'+bday.map(function(m){return '<li>'+esc(m['생년월일'].slice(5))+' '+esc(m['이름'])+(m['음력']?' <span class="tag">음력</span>':'')+'</li>'}).join('')+'</ul>':'<p class="mut">없습니다.</p>')+'</div>'+
+   (stf?'<div class="card"><h3>새가족 양육 중</h3>'+(nc.length?'<ul class="l">'+nc.map(function(n){var k=['1주','2주','3주','4주'].filter(function(w){return n[w]}).length;return '<li>'+esc(n['이름'])+' <span class="tag">'+k+'/4주</span> <span class="mut">'+esc(n['등록일'])+'</span></li>'}).join('')+'</ul>':'<p class="mut">없습니다.</p>')+'</div>':'')+
+   (adm?'<div class="card"><h3>심방 후 할 일</h3>'+(todo.length?'<ul class="l">'+todo.slice(0,8).map(function(v){return '<li>'+esc(v['이름'])+': '+esc(v['다음할일'])+'</li>'}).join('')+'</ul>':'<p class="mut">없습니다.</p>')+'</div>':'')+
+  '</div>'+byG+(D.members.length||!stf?'':'<div class="card" style="margin-top:14px"><h3>처음 시작하기</h3><p>① <b>목장</b> 탭에서 목장을 만들고 ② <b>성도</b> 탭에서 성도를 추가합니다. 기존 교적 엑셀이 있으면 구글 시트의 <b>성도</b> 탭에 칸을 맞춰 붙여 넣어도 됩니다(ID 칸은 비워 두면 저장할 때 채워집니다).</p></div>');
+}
+
+/* ===== 성도 ===== */
+var MQ={q:'',g:'',s:'활동'};
+function members(){
+  var gs=D.groups.map(function(g){return g['목장']});
+  $('#main').innerHTML='<div class="bar"><input id="q" placeholder="이름·전화 검색" value="'+esc(MQ.q)+'">'+
+    '<select id="g"><option value="">모든 목장</option>'+gs.map(function(g){return '<option'+(MQ.g===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'<option value="-"'+(MQ.g==='-'?' selected':'')+'>목장 없음</option></select>'+
+    '<select id="s">'+['활동','전체'].concat(D.status).map(function(s){return '<option'+(MQ.s===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+
+    '<button class="btn" id="add">＋ 성도 추가</button><span class="mut" id="cnt"></span></div><div id="list"></div>';
+  ['q','g','s'].forEach(function(k){$('#'+k).oninput=function(){MQ[k]=this.value;list()}});
+  $('#add').onclick=function(){memberForm({})};
+  list();
+  function list(){
+    var r=D.members.filter(function(m){
+      if(MQ.s==='활동'&&!active(m))return false;
+      if(MQ.s!=='활동'&&MQ.s!=='전체'&&m['상태']!==MQ.s)return false;
+      if(MQ.g==='-'&&m['목장'])return false;
+      if(MQ.g&&MQ.g!=='-'&&m['목장']!==MQ.g)return false;
+      if(MQ.q&&(m['이름']+m['휴대폰']+m['가족']).indexOf(MQ.q)<0)return false;
+      return true;
+    }).sort(function(a,b){return a['이름'].localeCompare(b['이름'],'ko')});
+    $('#cnt').textContent=r.length+'명';
+    $('#list').innerHTML=r.length?'<table><tr><th>이름</th><th>목장</th><th>직분</th><th>휴대폰</th><th class="hm">가족</th><th class="hm">상태</th></tr>'+
+      r.map(function(m){return '<tr class="click" data-id="'+esc(m.ID)+'"><td><b>'+esc(m['이름'])+'</b></td><td>'+esc(m['목장'])+'</td><td>'+esc(m['직분'])+'</td><td>'+esc(m['휴대폰'])+'</td><td class="hm">'+esc(m['가족'])+'</td><td class="hm"><span class="tag'+(m['상태']==='새가족'?' grn':m['상태']==='장기결석'?' red':'')+'">'+esc(m['상태'])+'</span></td></tr>'}).join('')+'</table>':'<p class="mut">해당하는 성도가 없습니다.</p>';
+    $('#list').querySelectorAll('tr.click').forEach(function(tr){tr.onclick=function(){memberForm(byId(tr.dataset.id))}});
+  }
+}
+function memberForm(m){
+  var gs=D.groups.map(function(g){return g['목장']});
+  var att=D.attendance.filter(function(a){return a.ID===m.ID&&a['예배']==='주일연합예배'}).map(function(a){return a['날짜']}).sort().reverse();
+  var vs=D.visits.filter(function(v){return v.ID===m.ID});
+  var sel=function(k,opts){return '<select name="'+k+'">'+opts.map(function(o){return '<option'+((m[k]||'')===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'};
+  var inp=function(k,ph,type){return '<input name="'+k+'" value="'+esc(m[k])+'" placeholder="'+(ph||'')+'"'+(type?' type="'+type+'"':'')+'>'};
+  $('#dform').innerHTML='<h2 style="margin:0 0 12px;color:var(--b)">'+(m.ID?esc(m['이름'])+' 성도':'새 성도 추가')+'</h2><div class="f">'+
+   '<label>이름 *'+inp('이름')+'</label><label>성별'+sel('성별',['','남','여'])+'</label>'+
+   '<label>생년월일'+inp('생년월일','','date')+'</label><label>생일 음력?'+sel('음력',['','음력'])+'</label>'+
+   '<label>휴대폰'+inp('휴대폰','010-0000-0000','tel')+'</label><label>직분'+sel('직분',['','성도','집사','안수집사','권사','장로','목자','목녀','전도사','목사'])+'</label>'+
+   '<label>목장'+sel('목장',[''].concat(gs))+'</label><label>상태'+sel('상태',D.status)+'</label>'+
+   '<label>등록일'+inp('등록일','','date')+'</label><label>세례'+sel('세례',['','유아세례','입교','학습','세례'])+'</label>'+
+   '<label class="full">가족 (같은 가족은 같은 이름으로, 예: 김OO 가정)'+inp('가족')+'</label>'+
+   '<label class="full">주소'+inp('주소')+'</label>'+
+   (D.me.role==='admin'?'<label class="full">카카오 회원번호 (본인 출석 체크용, 홈페이지 회원 시트에서 확인)'+inp('카카오')+'</label>':'')+
+   '<label class="full">메모 <span class="lock">상담·건강·가정사는 여기 말고 심방·상담 기록에</span>'+inp('메모')+'</label></div>'+
+   (m.ID?'<p class="mut" style="margin:12px 0 0">최근 주일 출석: '+(att.slice(0,6).join(', ')||'기록 없음')+'<br>심방·상담: '+vs.length+'회'+(vs[0]?' (최근 '+esc(vs[0]['날짜'])+')':'')+'</p>':'')+
+   '<div class="act"><button class="btn w" value="cancel">닫기</button>'+(m.ID?'<button class="btn w" type="button" id="tovisit">심방 기록</button>':'')+'<button class="btn" type="button" id="save">저장</button></div>';
+  var dlg=$('#dlg');dlg.showModal();
+  if($('#tovisit'))$('#tovisit').onclick=function(){dlg.close();TAB='visit';VQ.pre=m.ID;render()};
+  $('#save').onclick=function(){
+    var o=Object.assign({},m);
+    new FormData($('#dform')).forEach(function(v,k){o[k]=v.trim()});
+    if(!o['이름']){toast('이름을 적어 주세요');return}
+    this.disabled=true;
+    run('saveMember',o).then(function(id){o.ID=id;
+      var i=D.members.findIndex(function(x){return x.ID===id});if(i>=0)D.members[i]=o;else D.members.push(o);
+      if(o['상태']==='새가족'&&!D.newcomers.some(function(n){return n.ID===id}))D.newcomers.push({ID:id,'이름':o['이름'],'등록일':o['등록일']||D.today,'목장배정':o['목장']});
+      dlg.close();toast('저장했습니다');render();});
+  };
+}
+
+/* ===== 출석 ===== */
+var AQ={d:null,k:'주일연합예배'};
+function att(){
+  if(!AQ.d)AQ.d=lastSunday();
+  var have=D.attendance.filter(function(a){return a['날짜']===AQ.d&&a['예배']===AQ.k}).map(function(a){return a.ID});
+  var act=D.members.filter(active).sort(function(a,b){return a['이름'].localeCompare(b['이름'],'ko')});
+  var gs=D.groups.map(function(g){return g['목장']});
+  var groupsList=gs.concat(['']).filter(function(g){return act.some(function(m){return (m['목장']||'')===g})});
+  $('#main').innerHTML='<div class="bar"><input type="date" id="d" value="'+AQ.d+'"><select id="k">'+D.worship.map(function(w){return '<option'+(AQ.k===w?' selected':'')+'>'+w+'</option>'}).join('')+'</select>'+
+    '<span class="mut">'+(have.length?'저장된 기록 '+have.length+'명':'아직 기록 없음')+'</span></div>'+
+    groupsList.map(function(g){var ms=act.filter(function(m){return (m['목장']||'')===g});
+      return '<div class="card grp"><h3><span>'+(g?esc(g)+' 목장':'목장 미배정')+' <span class="mut">'+ms.length+'명</span></span><button class="btn w s" type="button" data-all="'+esc(g)+'">모두 체크</button></h3><div class="chk">'+
+      ms.map(function(m){var on=have.indexOf(m.ID)>=0;return '<label class="'+(on?'on':'')+'" data-g="'+esc(g)+'"><input type="checkbox" value="'+esc(m.ID)+'"'+(on?' checked':'')+'>'+esc(m['이름'])+'</label>'}).join('')+'</div></div>'}).join('')+
+    (act.length?'<div style="position:sticky;bottom:10px;text-align:right"><button class="btn" id="save">출석 저장 (<span id="n">'+have.length+'</span>명)</button></div>':'<p class="mut">먼저 성도를 등록해 주세요.</p>');
+  $('#d').onchange=function(){AQ.d=this.value;att()};
+  $('#k').onchange=function(){AQ.k=this.value;att()};
+  var upd=function(){var c=$('#main').querySelectorAll('.chk input:checked').length;if($('#n'))$('#n').textContent=c};
+  $('#main').querySelectorAll('.chk input').forEach(function(i){i.onchange=function(){i.parentNode.classList.toggle('on',i.checked);upd()}});
+  $('#main').querySelectorAll('[data-all]').forEach(function(b){b.onclick=function(){
+    var box=b.closest('.grp').querySelectorAll('input');var all=[].every.call(box,function(i){return i.checked});
+    box.forEach(function(i){i.checked=!all;i.parentNode.classList.toggle('on',!all)});upd();}});
+  if($('#save'))$('#save').onclick=function(){
+    var ids=[].map.call($('#main').querySelectorAll('.chk input:checked'),function(i){return i.value});
+    this.disabled=true;
+    run('saveAttendance',AQ.d,AQ.k,ids).then(function(){
+      D.attendance=D.attendance.filter(function(a){return !(a['날짜']===AQ.d&&a['예배']===AQ.k)})
+        .concat(ids.map(function(id){var m=byId(id);return {'날짜':AQ.d,'예배':AQ.k,ID:id,'이름':m['이름'],'목장':m['목장']}}));
+      toast(AQ.d+' '+AQ.k+' '+ids.length+'명 저장');att();});
+  };
+}
+
+/* ===== 새가족 ===== */
+function newc(){
+  var gs=D.groups.map(function(g){return g['목장']});
+  var r=D.newcomers.slice().sort(function(a,b){return a['등록일']<b['등록일']?1:-1});
+  $('#main').innerHTML='<p class="mut">성도 탭에서 상태를 <b>새가족</b>으로 저장하면 여기에 자동으로 올라옵니다. 주차를 체크하고 저장을 누르세요.</p>'+
+   (r.length?'<table><tr><th>이름</th><th>등록일</th><th>인도자</th><th>1주</th><th>2주</th><th>3주</th><th>4주</th><th>목장</th><th class="hm">메모</th><th></th></tr>'+
+   r.map(function(n,i){return '<tr data-i="'+i+'"><td><b>'+esc(n['이름'])+'</b></td><td>'+esc(n['등록일'])+'</td><td><input name="인도자" value="'+esc(n['인도자'])+'" size="6"></td>'+
+     ['1주','2주','3주','4주'].map(function(w){return '<td><input type="checkbox" name="'+w+'"'+(n[w]?' checked':'')+' style="width:22px;height:22px"></td>'}).join('')+
+     '<td><select name="목장배정"><option></option>'+gs.map(function(g){return '<option'+(n['목장배정']===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select></td>'+
+     '<td class="hm"><input name="메모" value="'+esc(n['메모'])+'"></td><td><button class="btn s" type="button">저장</button></td></tr>'}).join('')+'</table>':'<p class="mut">새가족이 없습니다.</p>');
+  $('#main').querySelectorAll('tr[data-i] button').forEach(function(b){b.onclick=function(){
+    var tr=b.closest('tr'),n=Object.assign({},r[+tr.dataset.i]);
+    tr.querySelectorAll('input,select').forEach(function(e){n[e.name]=e.type==='checkbox'?(e.checked?D.today:''):e.value.trim()});
+    // 이미 체크돼 있던 주차는 처음 날짜를 그대로 둠
+    ['1주','2주','3주','4주'].forEach(function(w){if(n[w]&&r[+tr.dataset.i][w])n[w]=r[+tr.dataset.i][w]});
+    b.disabled=true;
+    run('saveNewcomer',n).then(function(){var j=D.newcomers.findIndex(function(x){return x.ID===n.ID});D.newcomers[j]=n;toast(n['이름']+' 저장');newc()});
+  }});
+}
+
+/* ===== 심방·상담 ===== */
+var VQ={q:'',pre:''};
+function visit(){
+  var act=D.members.slice().sort(function(a,b){return a['이름'].localeCompare(b['이름'],'ko')});
+  var r=D.visits.filter(function(v){return !VQ.q||(v['이름']+v['내용']+v['기도제목']).indexOf(VQ.q)>=0});
+  $('#main').innerHTML='<div class="card" style="margin-bottom:16px"><h3>새 기록</h3><form id="vf" class="f">'+
+   '<label>성도 *<select name="ID"><option value="">고르세요</option>'+act.map(function(m){return '<option value="'+esc(m.ID)+'"'+(VQ.pre===m.ID?' selected':'')+'>'+esc(m['이름'])+(m['목장']?' ('+esc(m['목장'])+')':'')+'</option>'}).join('')+'</select></label>'+
+   '<label>날짜<input type="date" name="날짜" value="'+D.today+'"></label>'+
+   '<label>구분<select name="구분"><option>심방</option><option>상담</option><option>전화</option><option>병원</option><option>기타</option></select></label>'+
+   '<label>다음 할 일<input name="다음할일" placeholder="예: 다음 주 전화"></label>'+
+   '<label class="full">내용 <span class="lock">비공개 · 이 시트 밖으로 옮기지 마세요</span><textarea name="내용"></textarea></label>'+
+   '<label class="full">기도제목<input name="기도제목"></label></form>'+
+   '<div class="act"><button class="btn" id="vsave">기록 저장</button></div></div>'+
+   '<div class="bar"><input id="vq" placeholder="이름·내용 검색" value="'+esc(VQ.q)+'"><span class="mut">'+r.length+'건</span></div>'+
+   (r.length?'<table><tr><th>날짜</th><th>이름</th><th>구분</th><th>내용</th><th class="hm">기도제목</th><th>할 일</th></tr>'+
+    r.slice(0,200).map(function(v){return '<tr><td>'+esc(v['날짜'])+'</td><td><b>'+esc(v['이름'])+'</b></td><td>'+esc(v['구분'])+'</td><td style="white-space:pre-wrap">'+esc(v['내용'])+'</td><td class="hm">'+esc(v['기도제목'])+'</td><td>'+
+      (v['다음할일']?esc(v['다음할일'])+(v['완료']?' <span class="tag grn">완료</span>':' <button class="btn w s" data-done="'+esc(v['번호'])+'">완료</button>'):'')+'</td></tr>'}).join('')+'</table>':'<p class="mut">기록이 없습니다.</p>');
+  VQ.pre='';
+  $('#vq').oninput=function(){VQ.q=this.value;var p=this.selectionStart;visit();var e=$('#vq');e.focus();e.setSelectionRange(p,p)};
+  $('#vsave').onclick=function(){
+    var o={};new FormData($('#vf')).forEach(function(v,k){o[k]=v.trim()});
+    if(!o.ID){toast('성도를 골라 주세요');return}
+    if(!o['내용']&&!o['기도제목']){toast('내용을 적어 주세요');return}
+    o['이름']=byId(o.ID)['이름'];this.disabled=true;
+    run('saveVisit',o).then(function(no){o['번호']=no;D.visits.unshift(o);toast('기록했습니다');visit()});
+  };
+  $('#main').querySelectorAll('[data-done]').forEach(function(b){b.onclick=function(){
+    var v=Object.assign({},D.visits.filter(function(x){return x['번호']===b.dataset.done})[0]);v['완료']=D.today;b.disabled=true;
+    run('saveVisit',v).then(function(){var j=D.visits.findIndex(function(x){return x['번호']===v['번호']});D.visits[j]=v;visit()});
+  }});
+}
+
+/* ===== 목장 ===== */
+function groups(){
+  $('#main').innerHTML='<div class="bar"><button class="btn" id="gadd">＋ 목장 추가</button></div><div class="grid">'+
+   D.groups.map(function(g,i){var ms=D.members.filter(function(m){return active(m)&&m['목장']===g['목장']});
+     return '<div class="card"><h3>'+esc(g['목장'])+' 목장 <span class="mut">'+ms.length+'명</span></h3><p class="mut" style="margin:0 0 6px">목자 '+esc(g['목자']||'-')+' · 목녀 '+esc(g['목녀']||'-')+(g['모임']?' · '+esc(g['모임']):'')+'</p>'+
+     '<p style="margin:0 0 8px">'+ms.map(function(m){return esc(m['이름'])}).join(', ')+'</p><button class="btn w s" data-g="'+i+'">고치기</button></div>'}).join('')+'</div>'+
+   (D.groups.length?'':'<p class="mut">목장을 먼저 만들어 주세요.</p>');
+  $('#gadd').onclick=function(){groupForm({})};
+  $('#main').querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){groupForm(D.groups[+b.dataset.g])}});
+}
+function groupForm(g){
+  var isNew=!g['목장'];
+  $('#dform').innerHTML='<h2 style="margin:0 0 12px;color:var(--b)">'+(isNew?'새 목장':esc(g['목장'])+' 목장')+'</h2><div class="f">'+
+   '<label>목장 이름 *<input name="목장" value="'+esc(g['목장'])+'"'+(isNew?'':' readonly')+'></label>'+
+   '<label>모임 (예: 금 저녁 7시)<input name="모임" value="'+esc(g['모임'])+'"></label>'+
+   '<label>목자<input name="목자" value="'+esc(g['목자'])+'"></label><label>목녀<input name="목녀" value="'+esc(g['목녀'])+'"></label>'+
+   '<label class="full">메모<input name="메모" value="'+esc(g['메모'])+'"></label></div>'+
+   '<p class="mut">목원은 성도 탭에서 각 성도의 목장을 고르면 들어갑니다.</p>'+
+   '<div class="act"><button class="btn w" value="cancel">닫기</button><button class="btn" type="button" id="gsave">저장</button></div>';
+  var dlg=$('#dlg');dlg.showModal();
+  $('#gsave').onclick=function(){
+    var o={};new FormData($('#dform')).forEach(function(v,k){o[k]=v.trim()});
+    if(!o['목장']){toast('목장 이름을 적어 주세요');return}
+    if(isNew&&D.groups.some(function(x){return x['목장']===o['목장']})){toast('같은 이름의 목장이 있습니다');return}
+    this.disabled=true;
+    run('saveGroup',o).then(function(){var j=D.groups.findIndex(function(x){return x['목장']===o['목장']});if(j>=0)D.groups[j]=o;else D.groups.push(o);dlg.close();toast('저장했습니다');groups()});
+  };
+}
+
+/* ===== 성도 본인 출석 ===== */
+function selfc(){
+  var me=D.members[0]||{};
+  var mine=D.attendance.slice().sort(function(a,b){return a['날짜']<b['날짜']?1:-1});
+  var done=function(k){return mine.some(function(a){return a['날짜']===D.today&&a['예배']===k})};
+  var dow=new Date(D.today+'T12:00:00').getDay();
+  var kinds=D.worship.filter(function(k){return k==='목장모임'||(k==='주일연합예배'&&dow===0)||(k==='수요예배'&&dow===3)});
+  $('#main').innerHTML='<div class="card" style="max-width:520px;margin:0 auto;text-align:center"><h3 style="font-size:22px">'+esc(me['이름']||D.me.name)+' 성도님, 반갑습니다</h3><p class="mut">'+D.today+'</p>'+
+    kinds.map(function(k){return done(k)?'<p><span class="tag grn" style="font-size:18px;padding:8px 16px">'+k+' 출석 완료</span></p>':'<p><button class="btn" style="width:100%;font-size:20px;padding:14px" data-k="'+k+'">오늘 '+k+' 출석했어요</button></p>'}).join('')+
+    '<p class="mut" style="margin-top:18px">최근 출석: '+(mine.slice(0,6).map(function(a){return a['날짜'].slice(5)+' '+a['예배'].replace('예배','')}).join(', ')||'아직 없음')+'</p></div>';
+  $('#main').querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){b.disabled=true;
+    run('checkInSelf',b.dataset.k).then(function(d){D.attendance.push({'날짜':d,'예배':b.dataset.k,ID:me.ID,'이름':me['이름'],'목장':me['목장'],'체크':'본인'});toast('출석했습니다. 감사합니다!');selfc()})}});
+}
+
+load();
+</script>
+</body>
+</html>
