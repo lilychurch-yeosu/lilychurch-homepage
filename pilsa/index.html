@@ -35,83 +35,195 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;
 .hide{display:none}
 .kakao{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:21px;font-weight:700;background:#FEE500;color:#191600;border:0;border-radius:12px;padding:16px 34px;cursor:pointer}.tip{font-size:15px;color:#6b5a4e}
 @media(max-width:640px){.row{grid-template-columns:1fr}.tabs{display:none}.verse{font-size:22px}}
+
+.crs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.crs button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:18px;cursor:pointer}
+.crs button b{display:block;font-size:22px;color:var(--br2)}.crs button span{font-size:15px;color:#6b5a4e}
+.crs button:hover,.crs button.on{border-color:var(--br);background:var(--soft)}
+.dayh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dayh .nav button{font:inherit;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.rds{display:grid;gap:10px;margin-top:14px}
+.rd{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:14px 18px;cursor:pointer;background:#fff;font:inherit;text-align:left;width:100%}
+.rd:hover{border-color:var(--br)}.rd b{font-size:21px}
+.chip{font-size:14px;border-radius:999px;padding:3px 10px;background:var(--soft);color:#8a7a6e;margin-left:6px;white-space:nowrap}
+.chip.ok{background:#e3f1e8;color:var(--ok);font-weight:700}
+.vt{font-size:15px;color:#6b5a4e;margin-top:6px}
+.rec{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.rec .btn.on{background:var(--ng)}
+.rec audio{width:100%;margin-top:10px}
+.full{max-height:50vh;overflow:auto;background:var(--soft);border-radius:12px;padding:16px 20px;font-size:21px;line-height:1.9;margin-top:12px}
+.full sup{color:var(--br);font-size:13px;margin-right:4px}
+.cp{font-size:14px;color:#6b5a4e;text-align:center;padding:18px 0 40px;border-top:1px solid var(--line);margin-top:24px}
+.lnk{font:inherit;font-size:15px;background:none;border:0;color:var(--br2);text-decoration:underline;cursor:pointer;padding:0}
+select{font-size:19px}
+@media(max-width:760px){.crs{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.tabs{display:flex;gap:4px}.tabs button{font-size:13px;padding:6px 10px;white-space:nowrap}header .wrap{padding:10px 14px}.lk .cr{height:38px}.lk .nm{height:22px}.lk small{font-size:9.5px;letter-spacing:.15em;white-space:nowrap}.lk .en{font-size:9px}}
 </style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20261216i"></script>
 </head><body>
-<div class="note">말씀 필사는 준비 중입니다. 지금은 견본 구절로 미리 써 보실 수 있습니다.</div>
 <header><div class="wrap"><span class="lk"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></span>
-<nav class="tabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin">목사님 관리 화면</button></nav></div></header>
+<nav class="tabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
 <main class="wrap">
 
-<!-- 1. 들어가기 -->
 <section id="login">
- <div class="hero"><h1>말씀 필사</h1><p>하루 한 구절씩, 손으로 따라 쓰며 말씀을 새깁니다.</p></div>
+ <div class="hero"><h1>말씀 필사</h1><p>날마다 정해진 분량을 따라 쓰고, 소리 내어 읽습니다.</p></div>
  <div class="card" style="text-align:center"><h2>들어가기</h2>
   <p style="margin:0 0 18px">카카오톡으로 한 번만 가입하시면, 다음부터는 버튼 하나로 들어오십니다.</p>
   <button class="kakao" id="go"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
-  <input id="nm" type="hidden" value="홍길동"><input id="bd" type="hidden" value="kakao">
-  <p class="tip" style="margin-top:14px">카카오에서 받는 정보는 이름(별명)뿐입니다.</p></div>
+  <p class="tip" style="margin-top:14px">성경 본문은 로그인한 성도님께만 보입니다.</p></div>
 </section>
 
-<!-- 2. 나의 필사 -->
 <section id="me" class="hide">
- <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><p>오늘도 한 구절 함께 써 볼까요?</p></div>
- <div class="card"><h2>오늘의 구절</h2>
-  <div class="seg" role="tablist"><button class="on" data-t="krv">개역개정</button><button data-t="new">새번역</button></div>
-  <div class="ref" id="ref">창세기 1장 1절</div>
-  <div class="verse" id="verse"></div>
-  <textarea id="typ" placeholder="위 구절을 그대로 따라 써 보세요" spellcheck="false"></textarea>
-  <p style="margin-top:14px"><button class="btn" id="save">저장하기</button> <button class="btn ghost" id="next">다음 구절</button></p>
-  <div class="msg" id="msg"></div>
+ <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p></div>
+
+ <div class="card" id="pick"><h2>필사 방법 고르기</h2>
+  <div class="crs">
+   <button data-c="6m"><b>6개월 코스</b><span>창세기부터 차례로<br>하루 6~7장 · 소리 내어 읽기 위주 추천</span></button>
+   <button data-c="1y"><b>1년 코스</b><span>맥체인 성경읽기표<br>하루 4본문</span></button>
+   <button data-c="2y"><b>2년 코스</b><span>맥체인을 2년에 나눠<br>하루 2본문</span></button>
+   <button data-c="3y"><b>3년 코스</b><span>창세기부터 차례로<br>하루 1~2장</span></button>
+   <button data-c="free"><b>자유 필사</b><span>원하는 책·장을<br>골라서</span></button>
+  </div>
+  <p class="tip" style="margin-top:12px">처음 고른 날이 1일째입니다. 다른 코스로 바꿨다가 돌아와도 그동안의 기록은 그대로 남습니다.</p>
  </div>
- <div class="card"><h2>나의 진행률</h2>
-  <div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><div><div class="big" id="tot">0절</div><div class="tip">지금까지 쓴 구절</div></div><div><div class="big" id="pct">0%</div><div class="tip">성경 전체 대비</div></div></div>
-  <div id="books"></div>
+
+ <div class="card hide" id="today">
+  <div class="dayh"><h2 id="dayT" style="margin:0"></h2><div class="nav"><button id="prevD">◀ 이전 날</button> <button id="todayD">오늘</button> <button id="nextD">다음 날 ▶</button></div></div>
+  <div class="vt" id="dayS"></div>
+  <div class="rds" id="rds"></div>
+  <p style="margin:14px 0 0"><button class="lnk" id="chg">코스 바꾸기</button> · <button class="lnk" id="toFree">자유 필사로</button></p>
+ </div>
+
+ <div class="card hide" id="free"><h2>자유 필사</h2>
+  <div class="row"><div><label for="fb">책</label><select id="fb"></select></div><div><label for="fc">장</label><select id="fc"></select></div></div>
+  <p style="margin-top:14px"><button class="btn" id="fopen">이 장 펼치기</button> <button class="lnk" id="chg2">코스로 돌아가기</button></p>
+ </div>
+
+ <div class="card hide" id="work">
+  <div class="dayh"><h2 id="wT" style="margin:0"></h2><div class="seg" role="tablist"><button class="on" data-t="krv">개역개정</button><button data-t="new">새번역</button></div></div>
+  <div class="ref" id="ref"></div>
+  <div class="verse" id="verse">본문을 불러오는 중입니다…</div>
+  <textarea id="typ" placeholder="위 구절을 그대로 따라 써 보세요. 띄어쓰기와 문장부호는 틀려도 괜찮습니다." spellcheck="false" autocomplete="off"></textarea>
+  <div class="dayh" style="margin-top:12px"><span class="vt" id="vpos"></span>
+   <span><button class="btn ghost" id="pv">이전 절</button> <button class="btn ghost" id="nv">건너뛰기</button></span></div>
+  <div class="msg" id="msg"></div>
+  <div class="rec">
+   <h2 style="font-size:21px;margin:0 0 6px">소리 내어 읽기</h2>
+   <p class="tip" style="margin:0 0 10px">녹음을 누르고 아래 본문을 소리 내어 읽으세요. 녹음은 이 휴대폰(컴퓨터)에만 남고 서버로 보내지 않습니다.</p>
+   <button class="btn" id="recB">● 녹음 시작</button> <button class="btn ghost" id="readB">다 읽었어요</button>
+   <audio id="aud" controls class="hide"></audio> <a id="dl" class="lnk hide" download>녹음 파일 저장하기</a>
+   <div class="full" id="full"></div>
+  </div>
+  <p style="margin:16px 0 0"><button class="lnk" id="back">← 목록으로</button></p>
+ </div>
+
+ <div class="card" id="pr"><h2>나의 진행</h2>
+  <div style="display:flex;gap:34px;flex-wrap:wrap">
+   <div><div class="big" id="pD">0일</div><div class="tip">마친 날</div></div>
+   <div><div class="big" id="pP">0%</div><div class="tip">코스 진행률</div></div>
+   <div><div class="big" id="pV">0절</div><div class="tip">따라 쓴 구절</div></div>
+   <div><div class="big" id="pR">0본문</div><div class="tip">소리 내어 읽은 본문</div></div>
+  </div>
+  <div class="bar" style="margin-top:16px"><i id="pB" style="width:0"></i></div>
  </div>
 </section>
 
-<!-- 3. 목사님 관리 화면 -->
 <section id="admin" class="hide">
- <div class="hero"><h1>필사 현황</h1><p>성도님별 진행률을 한눈에 봅니다. (견본 자료)</p></div>
- <div class="card"><h2>성도님별 진행률</h2>
-  <table><thead><tr><th>이름</th><th>번역</th><th>쓴 구절</th><th>진행률</th><th>마지막 필사</th></tr></thead><tbody id="tb"></tbody></table>
-  <p class="tip">실제 화면에서는 구글 시트에 저장된 기록을 불러오고, 목사님만 볼 수 있게 비밀번호로 막아 둡니다.</p></div>
+ <div class="hero"><h1>필사 현황</h1><p>성도님별 진행을 한눈에 봅니다.</p></div>
+ <div class="card"><h2>성도님별 진행</h2>
+  <table><thead><tr><th>이름</th><th>코스</th><th>마친 날</th><th>쓴 구절</th><th>마지막 필사</th></tr></thead><tbody id="tb"><tr><td colspan="5">불러오는 중…</td></tr></tbody></table></div>
 </section>
+
+<div class="cp">성경 본문: 개역개정·새번역 · 이 본문의 저작권은 (재)대한성서공회에 있으며, 사용 허락을 받아 실었습니다.<br>성경읽기표: 맥체인 성경읽기표(로버트 머리 맥체인, 1842)</div>
 </main>
 <script>
-// 견본 본문: 첫 구절만 (실제 본문은 사용 허락 후 구글 시트에서 불러옴)
-const TXT={krv:[["창세기 1장 1절","태초에 하나님이 천지를 창조하시니라"]],
-           new:[["창세기 1장 1절","태초에 하나님이 하늘과 땅을 창조하셨다."]]};
-const TOTAL=31102; // 성경 전체 절 수
-let tr='krv',idx=0;
 const $=id=>document.getElementById(id);
 const ME=()=>window.LilyAuth&&LilyAuth.user();
-const key=()=>'pilsa_'+((ME()||{}).name||'guest');
-const load=()=>{try{return JSON.parse(localStorage.getItem(key()))||{n:0,books:{}}}catch(e){return{n:0,books:{}}}};
+const CN={'6m':'6개월 코스','1y':'1년 코스','2y':'2년 코스','3y':'3년 코스',free:'자유 필사'};
+const LEN={'6m':183,'1y':365,'2y':730,'3y':1095};
+let P=null,D=null,tr='krv',day=0,cur=null,vi=0,mr=null,chunks=[];
+const TX={};
+const key=()=>'pilsa2_'+((ME()||{}).name||'guest');
+const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0});
+function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){return blank()}}
+let st=null;function save(){localStorage.setItem(key(),JSON.stringify(D));clearTimeout(st);st=setTimeout(()=>{if(LilyAuth.ready()&&ME())LilyAuth.api({action:'saveProgress',token:ME().token,ver:tr,data:D}).catch(()=>{})},1500)}
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function todayIdx(){const s=D.st[D.course];if(!s)return 0;const a=new Date(s+'T00:00:00'),b=new Date(ymd(new Date())+'T00:00:00');return Math.max(0,Math.round((b-a)/864e5))}
+/* 3년 코스: 1189장을 1095일에 차례로 */
+let SEQ=null;function seq(){if(SEQ)return SEQ;SEQ=[];P.vc.forEach((b,i)=>b.forEach((_,c)=>SEQ.push([i+1,c+1])));return SEQ}
+function lab(s){const a=s[0],z=s[s.length-1],n=P.books[a[0]-1];if(a[0]!==z[0])return n+' '+a[1]+' ~ '+P.books[z[0]-1]+' '+z[1];return a[1]===z[1]?n+' '+a[1]:n+' '+a[1]+'-'+z[1]}
+function readings(i){const c=D.course;
+ if(c==='1y')return P.mcc[i%365].map((r,k)=>({k:c+i+'-'+k,l:r[0],s:r[1]}));
+ if(c==='2y'){const y=i<365?0:1,m=P.mcc[i%365];return m.slice(y*2,y*2+2).map((r,k)=>({k:c+i+'-'+(y*2+k),l:r[0],s:r[1]}))}
+ if(c==='3y'||c==='6m'){const N=LEN[c],S=seq(),a=Math.floor(i*S.length/N),z=Math.floor((i+1)*S.length/N),s=S.slice(a,z).map(x=>[x[0],x[1],0,0]);return [{k:c+i+'-0',l:lab(s),s:s}]}
+ return []}
+function dayDone(i){return readings(i).every(r=>D.r[r.k])}
 function show(v){['login','me','admin'].forEach(s=>$(s).classList.toggle('hide',s!==v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='login'&&b.dataset.v==='me')));}
-function render(){const [r,t]=TXT[tr][idx];$('ref').textContent=r;
- const u=$('typ').value;$('verse').innerHTML=[...t].map((c,i)=>i<u.length?`<span class="${u[i]===c?'o':'x'}">${c}</span>`:c).join('');}
-function stats(){const d=load();$('tot').textContent=d.n.toLocaleString()+'절';$('pct').textContent=(d.n/TOTAL*100).toFixed(2)+'%';
- const b=[['창세기',1533],['출애굽기',1213],['시편',2461],['마태복음',1071]];
- $('books').innerHTML=b.map(([nm,all])=>{const k=d.books[nm]||0,p=Math.min(100,k/all*100);return`<div class="prog"><span>${nm}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p.toFixed(1)}%</b></div>`}).join('');}
-function enter(){const u=ME();$('who').textContent=u.name;show('me');render();stats();
- if(LilyAuth.ready())LilyAuth.api({action:'progress',token:u.token}).then(r=>{if(r.ok&&r.data&&r.data.n>=load().n){localStorage.setItem(key(),JSON.stringify(Object.assign({n:0,books:{}},r.data)));stats();}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout();}).catch(()=>{});}
-$('go').onclick=()=>{if(ME())enter();else LilyAuth.login('/pilsa/');};
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='login'&&b.dataset.v==='me')))}
+function panel(p){['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));window.scrollTo(0,0)}
+function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
+ if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
+ $('heroP').textContent=CN[D.course]+' · 오늘도 말씀 앞에 앉습니다.';drawDay();panel('today')}
+function drawDay(){const n=LEN[D.course],t=todayIdx();day=Math.max(0,Math.min(n-1,day));
+ $('dayT').textContent=(day+1)+'일째'+(day===t?' (오늘)':'');
+ const d=new Date(D.st[D.course]+'T00:00:00');d.setDate(d.getDate()+day);
+ $('dayS').textContent=CN[D.course]+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 분량'+(day<t&&!dayDone(day)?' · 아직 못 마친 날입니다':'');
+ $('rds').innerHTML=readings(day).map(r=>{const v=D.r[r.k]||0;return `<button class="rd" data-k="${r.k}"><b>${esc(r.l)}</b><span><span class="chip ${v&1?'ok':''}">${v&1?'✓ ':''}씀</span><span class="chip ${v&2?'ok':''}">${v&2?'✓ ':''}읽음</span></span></button>`}).join('');
+ document.querySelectorAll('.rd').forEach(b=>b.onclick=()=>open(readings(day).find(r=>r.k===b.dataset.k)));stats()}
+function stats(){let dd=0;if(LEN[D.course]){for(let i=0;i<LEN[D.course];i++)if(dayDone(i))dd++}
+ D.days=dd;$('pD').textContent=dd+'일';const p=LEN[D.course]?dd/LEN[D.course]*100:0;$('pP').textContent=(D.course==='free'?'-':p.toFixed(1)+'%');$('pB').style.width=p+'%';
+ $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=Object.values(D.r).concat(Object.values(D.f)).filter(v=>v&2).length+'본문'}
+/* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
+function chap(b,c){const k=tr+b+'-'+c;if(TX[k])return Promise.resolve(TX[k]);
+ if(!(LilyAuth.ready()&&ME()))return Promise.reject('로그인이 필요합니다');
+ return LilyAuth.api({action:'chapter',token:ME().token,ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v})}
+function verses(s){return Promise.all(s.map(x=>chap(x[0],x[1]))).then(ch=>{const out=[];s.forEach((x,i)=>ch[i].forEach((t,j)=>{const v=j+1;if(x[2]&&v<x[2])return;if(x[3]&&v>x[3])return;out.push({b:x[0],c:x[1],v,t})}));return out})}
+function open(r){cur=r;cur.vs=null;vi=(D.pos&&D.pos[r.k])||0;$('wT').textContent=r.l;panel('work');$('typ').value='';$('msg').textContent='';$('verse').textContent='본문을 불러오는 중입니다…';$('full').innerHTML='';
+ verses(r.s).then(v=>{if(cur!==r)return;cur.vs=v;if(vi>=v.length)vi=0;$('full').innerHTML=v.map((x,i)=>(i&&x.v===1?'<br><br><b>'+esc(P.books[x.b-1])+' '+x.c+'장</b><br>':'')+'<sup>'+x.v+'</sup>'+esc(x.t)).join(' ');render()}).catch(e=>{$('verse').textContent=String(e)})}
+const core=t=>t.replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'');
+function render(){if(!cur||!cur.vs)return;const x=cur.vs[vi],u=core($('typ').value);let j=0,h='';
+ for(const ch of x.t){if(!core(ch)){h+=esc(ch);continue}h+=j<u.length?`<span class="${u[j]===ch?'o':'x'}">${esc(ch)}</span>`:esc(ch);j++}
+ $('verse').innerHTML=h;$('ref').textContent=P.books[x.b-1]+' '+x.c+'장 '+x.v+'절';$('vpos').textContent=(vi+1)+' / '+cur.vs.length+'절'}
+function mark(bit){const box=cur.k[0]==='f'?D.f:D.r;box[cur.k]=(box[cur.k]||0)|bit;save();stats()}
+function nextV(typed){if(typed){D.n=(D.n||0)+1}D.pos=D.pos||{};
+ if(vi+1>=cur.vs.length){D.pos[cur.k]=0;if(typed){mark(1);D.ch=(D.ch||0)+1}save();$('msg').style.color='';$('msg').textContent='이 본문을 다 쓰셨습니다. 수고하셨습니다!';$('typ').value='';return}
+ vi++;D.pos[cur.k]=vi;save();$('typ').value='';$('msg').textContent='';render();$('typ').focus()}
+$('typ').oninput=()=>{render();if(!cur||!cur.vs||cur.lock)return;const t=core(cur.vs[vi].t),u=core($('typ').value);
+ if(u.length>=t.length){if(u===t){if(cur.lock)return;cur.lock=1;$('msg').style.color='';$('msg').textContent='잘 쓰셨습니다!';setTimeout(()=>{cur.lock=0;nextV(true)},500)}else{$('msg').style.color='#c0392b';$('msg').textContent='빨간 글자를 고쳐 주세요.'}}};
+$('nv').onclick=()=>cur&&cur.vs&&nextV(false);
+$('pv').onclick=()=>{if(cur&&cur.vs&&vi>0){vi--;$('typ').value='';render()}};
+$('back').onclick=()=>{stopRec();home()};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tr=b.dataset.t;D.ver=tr;save();if(cur)open(cur)});
+/* 녹음 */
+function stopRec(){if(mr&&mr.state==='recording')mr.stop()}
+$('recB').onclick=()=>{if(mr&&mr.state==='recording'){mr.stop();return}
+ if(!(navigator.mediaDevices&&window.MediaRecorder)){$('msg').style.color='#c0392b';$('msg').textContent='이 기기에서는 녹음이 되지 않습니다. 소리 내어 읽고 "다 읽었어요"를 눌러 주세요.';return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{chunks=[];mr=new MediaRecorder(s);mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'}),u=URL.createObjectURL(b);$('aud').src=u;$('aud').classList.remove('hide');
+   $('dl').href=u;$('dl').download=(cur?cur.l:'말씀')+' 낭독.'+(/mp4/.test(b.type)?'m4a':'webm');$('dl').classList.remove('hide');$('recB').textContent='● 다시 녹음';$('recB').classList.remove('on')};
+  mr.start();$('recB').textContent='■ 녹음 멈추기';$('recB').classList.add('on');$('aud').classList.add('hide')}).catch(()=>{$('msg').style.color='#c0392b';$('msg').textContent='마이크 사용을 허락해 주셔야 녹음할 수 있습니다.'})};
+$('readB').onclick=()=>{if(!cur)return;stopRec();mark(2);$('msg').style.color='';$('msg').textContent='읽음으로 표시했습니다. 아멘!'};
+/* 코스 */
+document.querySelectorAll('.crs button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;
+ if(c==='free'){if(!LEN[D.course])D.course='free';save();fillFree();$('chg2').classList.toggle('hide',!LEN[D.course]);return panel('free')}
+ if(!D.st[c])D.st[c]=ymd(new Date());D.course=c;day=todayIdx();save();home()});
+$('chg').onclick=()=>panel('pick');
+$('chg2').onclick=()=>LEN[D.course]?home():panel('pick');
+$('toFree').onclick=()=>{fillFree();$('chg2').classList.remove('hide');panel('free')};
+$('prevD').onclick=()=>{day--;drawDay()};$('nextD').onclick=()=>{day++;drawDay()};$('todayD').onclick=()=>{day=todayIdx();drawDay()};
+function fillFree(){if($('fb').options.length)return;$('fb').innerHTML=P.books.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');$('fb').onchange=fc;fc()}
+function fc(){const b=+$('fb').value;$('fc').innerHTML=P.vc[b-1].map((_,i)=>{const v=D.f['f'+b+'-'+(i+1)]||0;return `<option value="${i+1}">${i+1}장${v?' ('+(v&1?'씀':'')+(v==3?'·':'')+(v&2?'읽음':'')+')':''}</option>`}).join('')}
+$('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open({k:'f'+b+'-'+c,l:P.books[b-1]+' '+c+'장',s:[[b,c,0,0]]})};
+/* 들어가기 */
+function enter(){const u=ME();$('who').textContent=u.name;show('me');D=load();tr=D.ver||'krv';
+ document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
+ fetch('plan.json?v=20261217').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
+  if(LilyAuth.ready())LilyAuth.api({action:'progress',token:u.token}).then(r=>{if(r.ok&&r.data&&r.data.st&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length){D=Object.assign(blank(),r.data);localStorage.setItem(key(),JSON.stringify(D));day=todayIdx();home();stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{})});
+ if(window.LilyAuth&&LilyAuth.apps&&LilyAuth.apps().length)$('admTab').classList.remove('hide')}
+$('go').onclick=()=>{if(ME())enter();else LilyAuth.login('/pilsa/')};
 if(ME())enter();
-function alertBox(m){let e=document.querySelector('#login .tip');e.textContent=m;e.style.color='#c0392b';}
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tr=b.dataset.t;$('typ').value='';render();});
-$('typ').oninput=render;
-$('save').onclick=()=>{const t=TXT[tr][idx][1],u=$('typ').value.trim();
- if(u!==t){$('msg').style.color='#c0392b';$('msg').textContent='빨간 글자를 고친 뒤 저장해 주세요.';return}
- const d=load();d.n++;d.books['창세기']=(d.books['창세기']||0)+1;d.last=new Date().toISOString();localStorage.setItem(key(),JSON.stringify(d));
- if(LilyAuth.ready()&&ME())LilyAuth.api({action:'saveProgress',token:ME().token,ver:tr,data:d}).catch(()=>{});
- $('msg').style.color='';$('msg').textContent='저장했습니다. 잘하셨습니다!';stats();};
-$('next').onclick=()=>{$('typ').value='';$('msg').textContent='견본에는 한 구절만 있습니다. 실제 화면에서는 다음 구절이 이어집니다.';render();};
-// 관리 화면 견본 (실명 대신 예시)
-const sample=[['성도 가','개역개정',412,'12월 15일'],['성도 나','새번역',1290,'12월 16일'],['성도 다','개역개정',87,'12월 10일'],['성도 라','개역개정',2033,'12월 16일']];
-$('tb').innerHTML=sample.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2].toLocaleString()}절</td><td><div class="bar" style="max-width:160px;display:inline-block;width:100%;vertical-align:middle"><i style="width:${(s[2]/TOTAL*100*10).toFixed(1)}%"></i></div> ${(s[2]/TOTAL*100).toFixed(1)}%</td><td>${s[3]}</td></tr>`).join('');
-function adminLoad(){const u=ME();if(!(u&&u.admin&&LilyAuth.ready()))return;
- LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok)return;document.querySelector('#admin .hero p').textContent='성도님별 진행률을 한눈에 봅니다.';
-  $('tb').innerHTML=r.list.map(s=>`<tr><td>${String(s.name).replace(/[<>&]/g,'')}</td><td>${s.ver==='new'?'새번역':'개역개정'}</td><td>${(s.n||0).toLocaleString()}절</td><td>${((s.n||0)/TOTAL*100).toFixed(1)}%</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>';});}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad();}else show($('who').textContent?'me':'login')});
+function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;
+ LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
+  $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad()}else show(ME()?'me':'login')});
 </script></body></html>
