@@ -8,4 +8,4 @@ window.API_URL='https://script.google.com/macros/s/AKfycbzoL2z5KzB82BGDUBfsk7Uqj
 /* 갤러리 앱스스크립트 주소(배포 후 받는 .../exec 주소). 비워 두면 '준비 중'으로 나옵니다. */
 window.GALLERY_URL='';
 /* 성도관리 앱스스크립트 주소(배포 후 받는 .../exec 주소). 비워 두면 성도관리·출석 체크 버튼이 보이지 않습니다. */
-window.MEMBERS_URL='';
+window.MEMBERS_URL='https://script.google.com/macros/s/AKfycbw_ASGKkQd5RIa4HLJitYSh28yw5nStF3WOmlZXEYEYoKY_QBY9eWRNdy4MfuJtInaD/exec';
