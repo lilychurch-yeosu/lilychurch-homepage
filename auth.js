@@ -42,7 +42,7 @@
           sessionStorage.setItem('lily_keep',document.getElementById('lilyKeep').checked?'1':'0');o.remove();A._asked=1;A.login(back)};
         return;
       }
-      function go(){Kakao.Auth.authorize({redirectUri:REDIRECT,state:back||location.pathname+location.hash,prompt:'select_account'})}
+      function go(){Kakao.Auth.authorize({redirectUri:REDIRECT,state:back||location.pathname+location.search+location.hash,prompt:'select_account'})}
       if(window.Kakao&&Kakao.isInitialized())return go();
       var s=document.createElement('script');s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';s.crossOrigin='anonymous';
       s.onload=function(){Kakao.init(window.KAKAO_JS_KEY);go()};

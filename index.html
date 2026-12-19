@@ -300,6 +300,11 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 </div></footer>
 
 <script>
+/* 깔끔한 주소(#없이): /greeting 처럼 보이게. 직접 열면 404.html이 /?p=greeting 으로 보내 줌 */
+(function(){var q=new URLSearchParams(location.search),p=q.get('p');if(p&&/^[a-z0-9_-]+$/i.test(p)){q.delete('p');var r=q.toString();history.replaceState(null,'','/'+p+(r?'?'+r:'')+location.hash)}})();
+window.curPage=function(){if(location.hash.length>1)return location.hash.slice(1);var p=location.pathname.replace(/^\/+|\/+$/g,'');return(!p||p==='index.html')?'home':p};
+</script>
+<script>
 {
 const ic={
  book:'<path d="M4 6c4-1 7 0 8 2 1-2 4-3 8-2v12c-4-1-7 0-8 2-1-2-4-3-8-2z"/><path d="M12 8v12"/>',
@@ -382,7 +387,8 @@ const body={
 };
 
 function show(){
- const h=location.hash.slice(1)||'home';
+ const h=curPage();
+ if(location.hash.length>1&&(h==='home'||isKey(h)))history.replaceState(null,'',(h==='home'?'/':'/'+h)+location.search);
  const m=menu.find(x=>x.subs.some(s=>s[0]===h));
  document.getElementById('p-home').classList.toggle('on',!m);
  document.getElementById('p-sub').classList.toggle('on',!!m);
@@ -397,7 +403,10 @@ function show(){
  if(window.onSub)window.onSub(h);
  scrollTo(0,0);
 }
-addEventListener('hashchange',show);show();
+function isKey(k){return menu.some(x=>x.subs.some(s=>s[0]===k&&!s[2]))}
+window.goPage=function(k){history.pushState(null,'',k==='home'?'/':'/'+k);show()};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const k=a.getAttribute('href').slice(1);if(k!=='home'&&!isKey(k))return;e.preventDefault();goPage(k)});
+addEventListener('popstate',show);addEventListener('hashchange',show);show();
 window.SITE={body:body,show:show};
 }
 </script>
@@ -526,7 +535,7 @@ window.openPopup=function(POPUP){
         if(r.ok){f.reset();m.textContent='올렸습니다.';list()}else{m.textContent=r.error||'올리지 못했습니다';if(/로그인/.test(r.error||''))LilyAuth.logout()}
       }).catch(function(){m.textContent='서버에 연결하지 못했습니다'})};
   };
-  var h0=location.hash.slice(1);if(B[h0])window.onSub(h0);
+  var h0=curPage();if(B[h0])window.onSub(h0);
 })();
 </script>
 <style>.bbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 14px}.kbtn{background:#FEE500;color:#191600;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}.bl{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}.bform{display:grid;gap:8px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:12px}.bform input,.bform textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}.bform .btn{justify-self:start}
@@ -579,7 +588,7 @@ window.openPopup=function(POPUP){
   if(L)return draw();
   fetch('jubo.json').then(function(r){return r.json()}).then(function(a){L=a;draw()}).catch(function(){var el=document.getElementById('jb');if(el)el.innerHTML='<p>주보 목록을 불러오지 못했습니다.</p>'});
  };
- if(location.hash.slice(1)==='jubo')window.onSub('jubo');
+ if(curPage()==='jubo')window.onSub('jubo');
 })();
 </script>
 <style>
@@ -627,7 +636,7 @@ window.openPopup=function(POPUP){
   var hs=[].filter.call(el.querySelectorAll('h3'),function(h){return h.textContent.indexOf('지난 설교 목록')===0})[0];if(hs)el.insertBefore(box,hs);else{var sb=document.getElementById('sb');if(sb)el.insertBefore(box,sb);else el.appendChild(box);}
  })}
 window.onSub=function(h){if(prev)prev(h);if(h==='news')news();else if(h==='column')cols();else if(h==='sunday'){summ();serm();}};
- var h0=location.hash.slice(1);if(h0==='news'||h0==='column'||h0==='sunday')window.onSub(h0);
+ var h0=curPage();if(h0==='news'||h0==='column'||h0==='sunday')window.onSub(h0);
  get('news').then(function(N){var el=document.getElementById('news');if(!el)return;el.innerHTML=Object.keys(N).sort().reverse().slice(0,4).map(function(d){return '<a href="#news"><span>'+kd(d)+' 교회소식</span><time>'+d.slice(2).replace(/-/g,'.')+'</time></a>'}).join('')}).catch(function(){});
 })();
 </script>
@@ -893,7 +902,7 @@ nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
     var u=(window.GALLERY_URL||'').trim();if(!u){data=[];list();return}
     fetch(u).then(function(r){return r.json()}).then(function(r){data=r.ok?r.albums:[];list()}).catch(function(){data=[];list()})}
   var prev=window.onSub;window.onSub=function(h){if(prev)prev(h);if(h==='photo')load()};
-  if(location.hash==='#photo')setTimeout(load,0);
+  if(curPage()==='photo')setTimeout(load,0);
 })();
 </script>
 <script>
@@ -901,7 +910,7 @@ nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
 (function(){
   if(!window.LilyAuth)return;
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  var u=LilyAuth.user(),back=function(){return location.pathname+location.hash};
+  var u=LilyAuth.user(),back=function(){return location.pathname+location.search};
   var nav=document.getElementById('nav');
   if(nav){var w=document.createElement('span');w.style.display='contents';
     w.innerHTML=u?'<span class="unm">'+esc(u.name)+'님</span><a class="lgn out" href="#" id="lgO">로그아웃</a>':'<a class="lgn" href="#" id="lgI">로그인</a>';
@@ -931,7 +940,7 @@ window.onSub=function(h){if(prev)prev(h);if(h!=='schoolinfo')return;
  var g=document.getElementById('schG');if(g&&!g.dataset.done&&window.GALLERY_URL){g.dataset.done=1;
   fetch(window.GALLERY_URL).then(function(r){return r.json()}).then(function(r){var a=(r.albums||[]).filter(function(x){return /교회학교|주일학교|어린이|십대/.test(x.name)}).slice(0,4);if(!a.length)return;
    g.innerHTML=a.map(function(x){return '<a href="#photo"><span class="gt" style="background-image:url(https://drive.google.com/thumbnail?id='+encodeURIComponent(x.photos[0])+'&sz=w600)"></span><b>'+String(x.name).replace(/[<>&]/g,'')+'</b><small>'+(x.date||'')+'</small></a>'}).join('');document.getElementById('schGw').style.display=''}).catch(function(){})}
-};if(location.hash.slice(1)==='schoolinfo')window.onSub('schoolinfo');})();
+};if(curPage()==='schoolinfo')window.onSub('schoolinfo');})();
 </script>
 </body>
 </html>
