@@ -803,6 +803,10 @@ nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
 .schbox{background:#f6f1ec;border-left:5px solid #8b6347;border-radius:12px;padding:16px 20px;margin:18px 0}
 .schbox b{display:block;font-size:19px;color:#6e4b33;margin-bottom:4px}
 .schn{list-style:none;padding:0;margin:0}.schn li{padding:10px 0;border-bottom:1px solid #eee4da}.schn small{color:#8a7a6e;margin-right:8px}
+
+/* 섬기는 분들 사진 12-20: img/staff/이름.jpg 가 있으면 사진, 없으면 기본 아이콘 */
+.sph{display:block;width:96px;height:96px;margin:0 auto 10px;border-radius:50%;overflow:hidden;background:#efe6dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c8b4a0'%3E%3Ccircle cx='12' cy='9' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z'/%3E%3C/svg%3E") center/62% no-repeat}
+.sph img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 <script>
 /* ===== 교회 행사 달력: events.json (시트 '행사' 탭이 있으면 그 내용이 우선) ===== */
@@ -941,6 +945,14 @@ window.onSub=function(h){if(prev)prev(h);if(h!=='schoolinfo')return;
   fetch(window.GALLERY_URL).then(function(r){return r.json()}).then(function(r){var a=(r.albums||[]).filter(function(x){return /교회학교|주일학교|어린이|십대/.test(x.name)}).slice(0,4);if(!a.length)return;
    g.innerHTML=a.map(function(x){return '<a href="#photo"><span class="gt" style="background-image:url(https://drive.google.com/thumbnail?id='+encodeURIComponent(x.photos[0])+'&sz=w600)"></span><b>'+String(x.name).replace(/[<>&]/g,'')+'</b><small>'+(x.date||'')+'</small></a>'}).join('');document.getElementById('schGw').style.display=''}).catch(function(){})}
 };if(curPage()==='schoolinfo')window.onSub('schoolinfo');})();
+</script>
+<script>
+/* 섬기는 분들 사진 */
+(function(){var prev=window.onSub;window.onSub=function(h){if(prev)prev(h);if(h!=='staff')return;
+ document.querySelectorAll('#subB .staffc div').forEach(function(d){if(d.querySelector('.sph'))return;var sp=d.querySelector('span');if(!sp)return;
+  var n=sp.textContent.trim().split(' ')[0];var i=document.createElement('i');i.className='sph';var im=new Image();im.alt=n;im.loading='lazy';
+  im.onerror=function(){im.remove()};im.src='img/staff/'+encodeURIComponent(n)+'.jpg?v=1';i.appendChild(im);d.insertBefore(i,d.firstChild)})};
+ if(curPage()==='staff')window.onSub('staff');})();
 </script>
 </body>
 </html>
