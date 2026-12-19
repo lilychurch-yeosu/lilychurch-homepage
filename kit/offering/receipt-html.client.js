@@ -45,9 +45,9 @@ function receiptHtml(d) {
     '<tr><td colspan="12" style="font-size:10.5pt;text-align:right;padding:1.5mm 2mm;' + B + '">총 액&nbsp;&nbsp;' + won(d.total) + '원</td></tr>' +
     '<tr><td colspan="12" style="font-size:10pt;line-height:1.7;padding:3mm 2mm 1mm;text-indent:8mm">「소득세법」 제34조, 「조세특례제한법」 제58조ㆍ제76조ㆍ제88조의4 및 「법인세법」 제24조에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.</td></tr>' +
     '<tr><td colspan="12" style="text-align:right;font-size:10pt;padding:2mm 6mm">' + dateLine + '</td></tr>' +
-    '<tr><td colspan="6" style="text-align:right;font-size:10.5pt;padding:3mm 2mm;' + B + '">신청인&nbsp;&nbsp;&nbsp;' + esc(d.donor.name) + '</td><td colspan="6" style="text-align:right;font-size:8.5pt;padding:3mm 3mm 1mm;vertical-align:bottom;' + B + '">(서명 또는 인)</td></tr>' +
+    '<tr><td colspan="6" style="text-align:right;font-size:10.5pt;padding:3mm 2mm;' + B + '">신청인</td><td colspan="6" style="text-align:right;font-size:10.5pt;padding:3mm 3mm;' + B + '">' + esc(d.donor.name) + '&nbsp;&nbsp;&nbsp;<span style="font-size:8.5pt">(서명 또는 인)</span></td></tr>' +
     '<tr><td colspan="12" style="font-size:10pt;padding:3mm 2mm 1mm;text-indent:8mm">위와 같이 기부금을 기부받았음을 증명합니다.</td></tr>' +
     '<tr><td colspan="12" style="text-align:right;font-size:10pt;padding:2mm 6mm">' + dateLine + '</td></tr>' +
-    '<tr><td colspan="6" style="text-align:right;font-size:10.5pt;padding:3mm 2mm;border-bottom:2px solid #000">기부금 수령인&nbsp;&nbsp;&nbsp;' + esc(c.receiver) + '</td><td colspan="6" style="text-align:right;font-size:8.5pt;padding:3mm 3mm 1mm;vertical-align:bottom;border-bottom:2px solid #000">(서명 또는 인)</td></tr>' +
+    '<tr><td colspan="6" style="text-align:right;font-size:10.5pt;padding:3mm 2mm;border-bottom:2px solid #000">기부금 수령인</td><td colspan="6" style="text-align:right;font-size:10.5pt;padding:3mm 3mm;border-bottom:2px solid #000">' + esc(c.receiver) + '&nbsp;&nbsp;&nbsp;<span style="font-size:8.5pt">(서명 또는 인)</span></td></tr>' +
     '</table><div style="text-align:right;font-size:8pt;margin-top:1mm">210mm×297mm[백상지 80g/㎡ 또는 중질지 80g/㎡]</div></div>';
 }
