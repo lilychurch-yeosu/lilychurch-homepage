@@ -55,7 +55,7 @@ function receiptHwpx_(d) {
   };
   d.rows.filter(function (r) { return r.amount > 0; }).slice(0, 6).forEach(function (r, i) {
     v['R' + i + 'C'] = '41'; v['R' + i + 'G'] = '금전';
-    v['R' + i + 'D'] = d.year + '.1.1~' + d.year + '.12.31';
+    v['R' + i + 'D'] = d.year + '.1.1~12.31';
     v['R' + i + 'N'] = r.group === '십일조' ? '십일조' : r.group + '헌금';
     v['R' + i + 'A'] = wonStr_(r.amount);
   });

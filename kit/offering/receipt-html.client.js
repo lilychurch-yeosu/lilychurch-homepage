@@ -14,7 +14,7 @@ function receiptHtml(d) {
   var rows = '';
   for (var i = 0; i < 6; i++) {
     var r = lines[i], td = function (v, al, sp) { return '<td' + (sp ? ' colspan="' + sp + '"' : '') + ' style="height:6.5mm;font-size:9.5pt;text-align:' + (al || 'center') + ';padding:0 1.5mm;' + B + V + '">' + (v || '') + '</td>'; };
-    rows += '<tr>' + td(r ? '41' : '', 'center').replace(V, '') + td(r ? '금전' : '', 'center', 3) + td(r ? '<span style="font-size:8.5pt">' + y + '.1.1~<wbr>' + y + '.12.31</span>' : '', 'center', 2) +
+    rows += '<tr>' + td(r ? '41' : '', 'center').replace(V, '') + td(r ? '금전' : '', 'center', 3) + td(r ? '<span style="font-size:8.5pt">' + y + '.1.1~12.31</span>' : '', 'center', 2) +
       td(r ? (r.group === '십일조' ? '십일조' : r.group + '헌금') : '') + td('', 'center', 3) + td('') + td(r ? won(r.amount) : '', 'right') + '</tr>';
   }
   var cols = ''; for (var k = 0; k < 12; k++) cols += '<col style="width:' + [15.58,  5.62,  5.62,  5.62,  7.16,  7.16,  11.19,  5.43,  5.43,  5.43,  12.89,  12.84][k] + '%">';
