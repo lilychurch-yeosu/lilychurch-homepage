@@ -142,7 +142,7 @@ function members(){
   list();
   function list(){
     var r=D.members.filter(function(m){
-      if(MQ.s==='활동'&&!active(m))return false;
+      if(MQ.s==='활동'&&(m['상태']==='이명'||m['상태']==='별세'))return false;
       if(MQ.s!=='활동'&&MQ.s!=='전체'&&m['상태']!==MQ.s)return false;
       if(MQ.g==='-'&&m['목장'])return false;
       if(MQ.g&&MQ.g!=='-'&&m['목장']!==MQ.g)return false;
