@@ -11,3 +11,7 @@ window.GALLERY_URL='';
 window.MEMBERS_URL='https://script.google.com/macros/s/AKfycbw_ASGKkQd5RIa4HLJitYSh28yw5nStF3WOmlZXEYEYoKY_QBY9eWRNdy4MfuJtInaD/exec';
 /* 휴대폰 첫 화면 '예배 출석 체크' 버튼(성도 본인 출석). true 로 바꾸면 보입니다. */
 window.SELF_CHECK=false;
+/* 유튜브 재생목록 ID(PL로 시작). 주일설교는 비워 두면 채널 전체 최신 영상, 수요예배·부흥성회는 비워 두면 '준비 중'/기존 목록만 보입니다. */
+window.YT_SUNDAY='';
+window.YT_WEDNESDAY='';
+window.YT_REVIVAL='';
