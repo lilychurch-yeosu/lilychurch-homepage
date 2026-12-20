@@ -809,6 +809,9 @@ nav .unm{padding:10px 0;color:var(--br2);font-weight:700}
 .sph img{width:100%;height:100%;object-fit:cover;display:block}
 
 .yakdo{margin:0 0 18px}.yakdo img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px}
+
+/* 목장일지는 목자·목녀·장로·관리자만 보이게 (12-20) */
+body:not(.mjok) .mj{display:none!important}
 </style>
 <script>
 /* ===== 교회 행사 달력: events.json (시트 '행사' 탭이 있으면 그 내용이 우선) ===== */
@@ -955,6 +958,17 @@ window.onSub=function(h){if(prev)prev(h);if(h!=='schoolinfo')return;
   var n=sp.textContent.trim().split(' ')[0];var i=document.createElement('i');i.className='sph';var im=new Image();im.alt=n;im.loading='lazy';
   im.onerror=function(){im.remove()};im.src='img/staff/'+encodeURIComponent(n)+'.jpg?v=1';i.appendChild(im);d.insertBefore(i,d.firstChild)})};
  if(curPage()==='staff')window.onSub('staff');})();
+</script>
+<script>
+/* 목장일지 링크 숨김: 로그인한 분의 권한(apps)에 members·mokjang·finance 중 하나가 있으면 보임 */
+(function(){var K='AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY';
+function tag(){document.querySelectorAll('a[href*="'+K+'"]:not(.mj)').forEach(function(a){a.classList.add('mj')})}
+function set(apps){apps=apps||[];document.body.classList.toggle('mjok',apps.some(function(x){return x==='members'||x==='mokjang'||x==='finance'}))}
+tag();try{set(window.LilyAuth?LilyAuth.apps():[])}catch(e){}
+new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});
+var prev=window.onAdminApps;window.onAdminApps=function(apps){if(prev)prev(apps);set(apps)};
+window.addEventListener('storage',function(){try{set(LilyAuth.apps())}catch(e){}});
+})();
 </script>
 </body>
 </html>
