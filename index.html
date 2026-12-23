@@ -972,7 +972,7 @@ window.addEventListener('storage',function(){try{set(LilyAuth.apps())}catch(e){}
 })();
 </script>
 <script>
-/* 이번 주 말씀: 주일설교 재생목록 최신 영상(sermon.json, GitHub가 3시간마다 갱신)을 첫 화면에 자동 표시 */
+/* 이번 주 말씀: 주일설교 재생목록 최신 영상(sermon.json, GitHub가 주일 낮 5분·평소 30분마다 갱신)을 첫 화면에 자동 표시 */
 (function(){
  function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function title(t){var w=t.split(' ');if(w.length<2)return esc(t);var last=w.pop();var m=last.match(/^(.*?)([?!.]*)$/);return esc(w.join(' '))+' <em>'+esc(m[1])+'</em>'+esc(m[2])}
