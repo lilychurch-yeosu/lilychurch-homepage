@@ -356,14 +356,34 @@ body.phon{background:#0b0d10}
 #ph .pevh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
 #ph .pevh h2{font-size:clamp(28px,3vw,40px);margin:0}
 #ph .pevh a{color:#fff;font-size:calc(17px*var(--phfs));padding:8px 0;text-decoration:underline;text-underline-offset:5px}
-#ph .pevl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-#ph .pevl a{display:block;color:#111;background:rgba(255,255,255,.94);border-radius:14px;padding:20px 22px;text-decoration:none;line-height:1.55}
-#ph .pevl time{display:block;color:#1D5B6B;font-weight:700;font-size:calc(20px*var(--phfs))}
-#ph .pevl b{display:block;font-weight:700;font-size:calc(20px*var(--phfs))}
-#ph .pevl small{display:block;color:#444;font-size:calc(16px*var(--phfs));margin-top:6px}
-@media(max-width:1000px){#ph .pevl{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){#ph .pev{padding:30px 22px 60px}#ph .pevl{grid-template-columns:1fr}}
-@media(max-width:760px){#ph .phn{margin-left:auto}#ph .fz{padding:6px 11px;font-size:13px;min-height:36px}#ph .mbtn{margin-left:8px;padding:8px 12px;font-size:13px}#ph .logo{font-size:18px}}
+#ph .pevl{display:grid;grid-template-columns:1.15fr 1fr;grid-auto-rows:auto;column-gap:7vw;border-top:1px solid rgba(255,255,255,.55)}
+#ph .pevl a{color:#fff;text-decoration:none;display:grid;grid-template-columns:112px 1fr;gap:22px;align-items:center;grid-column:2;padding:24px 0;border-bottom:1px solid rgba(255,255,255,.28);line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.75),0 2px 18px rgba(0,0,0,.55)}
+#ph .pevl a:first-child{grid-column:1;grid-row:1/span 3;display:block;border-bottom:0;padding:34px 0 0}
+#ph .pevl time{font:700 calc(30px*var(--phfs))/1.1 'Nanum Myeongjo',serif;white-space:nowrap}
+#ph .pevl time i{font:500 calc(16px*var(--phfs)) 'Noto Sans KR',sans-serif;margin-left:7px}
+#ph .pevl a:first-child time{display:block;font-size:clamp(72px,9vw,128px);letter-spacing:-.04em;line-height:1}
+#ph .pevl a:first-child time i{font-size:22px;letter-spacing:0;margin-left:14px}
+#ph .pevl b{display:block;font-weight:500;font-size:calc(20px*var(--phfs))}
+#ph .pevl a:first-child b{font:700 calc(34px*var(--phfs))/1.35 'Nanum Myeongjo',serif;margin:20px 0 8px}
+#ph .pevl small{display:block;font-size:calc(16px*var(--phfs))}
+#ph .pevl a:first-child small{font-size:calc(19px*var(--phfs));max-width:460px;line-height:1.75}
+#ph .pevl a:hover b{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+@media(max-width:760px){#ph .pev{padding:30px 22px 70px}#ph .pevl{display:block}#ph .pevl a{grid-template-columns:96px 1fr;gap:14px;padding:20px 0}#ph .pevl a:first-child{padding:26px 0 30px;border-bottom:1px solid rgba(255,255,255,.28)}#ph .pevl a:first-child b{font-size:calc(28px*var(--phfs))}#ph .pevl time{font-size:calc(26px*var(--phfs))}#ph .pevl a:not(:first-child) time i{display:block;margin:5px 0 0}#ph .pev{scroll-margin-top:50px}}
+/* 안쪽 페이지: 첫 화면과 같은 사진·명조 제목 */
+#p-sub .subban{height:clamp(320px,46vh,440px);align-items:flex-end;justify-content:flex-start;text-align:left}
+#p-sub .subban>div{width:100%;max-width:1240px;margin:0 auto;padding:0 20px 46px}
+#p-sub .subban::after{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.28) 45%,rgba(0,0,0,.66))}
+#p-sub .subban .e{font:500 16px 'Noto Sans KR',sans-serif;letter-spacing:.08em;margin:0 0 12px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#p-sub .subban .k{font:700 clamp(38px,5vw,62px)/1.25 'Nanum Myeongjo',serif;letter-spacing:-.02em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#p-sub #crumb,#p-sub #subT{display:none}
+#p-sub .sub{grid-template-columns:190px minmax(0,1fr);gap:70px;padding-top:64px;padding-bottom:90px}
+#p-sub .side h3{display:none}
+#p-sub .side a{border:0;padding:11px 0;color:#5a6563}
+#p-sub .side a.on{color:#1D5B6B;border:0}
+#p-sub .side a.on::after{content:none}
+#p-sub article h3,#p-sub .nclead,#p-sub .greet .lead{font-family:'Nanum Myeongjo',serif;font-weight:800;letter-spacing:-.01em}
+@media(max-width:760px){#p-sub .subban{height:270px}#p-sub .subban>div{padding:0 20px 28px}#p-sub .sub{display:block;padding-top:18px}
+ #p-sub .side{margin-bottom:30px;border-bottom:1px solid var(--line)}#p-sub .side a,#p-sub .side a.on{background:none;border:0;border-radius:0;padding:12px 4px;margin-right:16px;font-size:17px}#p-sub .side a.on{border-bottom:3px solid #1D5B6B}}
 </style>
 </head>
 <body>
@@ -478,7 +498,7 @@ body.phon{background:#0b0d10}
  </div></section>
 </div>
 
-<div class="page" id="p-sub"><div class="subban"><i class="on" style="background-image:url(img/hero-c.jpg)"></i><i style="background-image:url(img/hero-f.jpg)"></i><i style="background-image:url(img/hero-j.jpg)"></i><div><p class="e">LILY CHURCH</p><p class="k">영혼구원하여 제자 만드는 교회</p></div></div><div class="wrap sub">
+<div class="page" id="p-sub"><div class="subban"><i class="on" style="background-image:url(img/ph/dusk.jpg)"></i><div><p class="e" id="banE">여수백합교회</p><h1 class="k" id="banT">여수백합교회</h1></div></div><div class="wrap sub">
  <aside class="side"><h3 id="sideT"></h3><div id="sideL"></div></aside>
  <article><div class="crumb" id="crumb"></div><div class="title" id="subT"></div><div id="subB"></div></article>
 </div></div>
@@ -600,7 +620,7 @@ function show(){
  document.getElementById('sideT').textContent=m.t;
  document.getElementById('sideL').innerHTML=m.subs.map(x=>x[2]?`<a href="${x[2]}" target="_blank" rel="noopener">${x[1]} ↗</a>`:`<a href="#${x[0]}" class="${x[0]===h?'on':''}">${x[1]}</a>`).join('');
  document.getElementById('crumb').textContent='홈 > '+m.t+' > '+s[1];
- document.getElementById('subT').textContent=s[1];
+ document.getElementById('subT').textContent=s[1];document.getElementById('banE').textContent=m.t;document.getElementById('banT').textContent=s[1];(function(b){b.style.backgroundImage='url(img/'+({about:'ph/dusk.jpg'}[m.id]||{'말씀':'hero-j.jpg','목회자코너':'ph/field.jpg','가정교회':'ph/dock.jpg','교회학교':'ph/beach.jpg','나눔터':'ph/sea.jpg'}[m.t]||'ph/dusk.jpg')+')'})(document.querySelector('.subban i'));
  document.getElementById('subB').innerHTML=body[h]||later;
  if(window.onSub)window.onSub(h);
  scrollTo(0,0);
@@ -1058,7 +1078,7 @@ footer .fbtn{display:inline-flex;gap:8px;margin:10px 0 4px}footer .fbtn a{border
   function phbar(){var el=document.getElementById('phevl'),t=ymd(new Date());if(!el)return;
     var L=E.filter(function(e){return e.d.length>7&&(e.e||e.d)>=t}).slice(0,4);
     if(!L.length)return;
-    el.innerHTML=L.map(function(e){return '<a href="#events"><time>'+esc(when(e))+'</time><b>'+esc(e.t)+'</b>'+(e.p||e.c?'<small>'+esc([e.p,e.c].filter(Boolean).join(' · '))+'</small>':'')+'</a>'}).join('')}
+    el.innerHTML=L.map(function(e){var x=e.d.split('-');return '<a href="#events"><time>'+(+x[1])+'.'+(+x[2])+'<i>'+wk(e.d)+'요일</i></time><span><b>'+esc(e.t)+'</b>'+(e.p||e.c?'<small>'+esc([e.p,e.c].filter(Boolean).join(' · '))+'</small>':'')+'</span></a>'}).join('')}
   function bar(){phbar();var el=document.getElementById('nbar');if(!el)return;
     var t=ymd(new Date()),ym=t.slice(0,7);
     var L=E.filter(function(e){return (e.e||e.d)>=t||e.d==ym}).slice(0,3);
