@@ -120,7 +120,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
  <div class="card" id="pr"><h2>나의 진행</h2>
   <div style="display:flex;gap:34px;flex-wrap:wrap">
    <div><div class="big" id="pD">0일</div><div class="tip">마친 날</div></div>
-   <div><div class="big" id="pP">0%</div><div class="tip">코스 진행률</div></div>
+   <div><div class="big" id="pP">0%</div><div class="tip">코스 진행률</div><div class="tip" id="pT"></div></div>
    <div><div class="big" id="pV">0절</div><div class="tip">따라 쓴 구절</div></div>
    <div><div class="big" id="pR">0본문</div><div class="tip">소리 내어 읽은 본문</div></div>
   </div>
@@ -144,7 +144,7 @@ const LEN={'6m':183,'1y':365,'2y':730,'3y':1095};
 let P=null,D=null,tr='krv',day=0,cur=null,vi=0,mr=null,chunks=[];
 const TX={};
 const key=()=>'pilsa2_'+((ME()||{}).name||'guest');
-const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0,rs:0});
+const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0,rs:0,vt:{}});
 function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){return blank()}}
 let st=null;function save(){localStorage.setItem(key(),JSON.stringify(D));clearTimeout(st);st=setTimeout(()=>{if(LilyAuth.ready()&&ME())LilyAuth.api({action:'saveProgress',token:ME().token,ver:tr,data:D}).catch(()=>{})},1500)}
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -171,8 +171,14 @@ function drawDay(){const n=LEN[D.course],t=todayIdx();day=Math.max(0,Math.min(n-
  $('dayS').textContent=CN[D.course]+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 분량'+(day<t&&!dayDone(day)?' · 아직 못 마친 날입니다':'');
  $('rds').innerHTML=readings(day).map(r=>{const v=D.r[r.k]||0;return `<button class="rd" data-k="${r.k}"><b>${esc(r.l)}</b><span><span class="chip ${v&1?'ok':''}">${v&1?'✓ ':''}씀</span><span class="chip ${v&2?'ok':''}">${v&2?'✓ ':''}읽음</span></span></button>`}).join('');
  document.querySelectorAll('.rd').forEach(b=>b.onclick=()=>open(readings(day).find(r=>r.k===b.dataset.k)));stats()}
-function stats(){let dd=0;if(LEN[D.course]){for(let i=0;i<LEN[D.course];i++)if(dayDone(i))dd++}
- D.days=dd;$('pD').textContent=dd+'일';const p=LEN[D.course]?dd/LEN[D.course]*100:0;$('pP').textContent=(D.course==='free'?'-':p.toFixed(1)+'%');$('pB').style.width=p+'%';
+/* 진행률은 구절 기준(12-23): 다 쓴 본문은 전체 절, 쓰는 중인 본문은 쓴 절만큼. 날짜를 다 마쳐야만 오르던 방식은 10절을 써도 0%였음 */
+function vcount(r){return r.s.reduce((t,x)=>{const n=P.vc[x[0]-1][x[1]-1];const a=x[2]||1,z=x[3]||n;return t+Math.max(0,z-a+1)},0)}
+let TOT={};function total(c){if(TOT[c])return TOT[c];let t=0;for(let i=0;i<LEN[c];i++)readings(i).forEach(r=>t+=vcount(r));return TOT[c]=t}
+function doneV(r){const n=vcount(r);if((D.r[r.k]||0)&1)return n;const v=(D.vt&&D.vt[r.k]!=null)?D.vt[r.k]:((D.pos&&D.pos[r.k])||0);return Math.min(n,v)}
+function pct(x){return x<=0?'0%':x<1?x.toFixed(2)+'%':x.toFixed(1)+'%'}
+function stats(){let dd=0,dv=0;const c=D.course;if(LEN[c]&&P){for(let i=0;i<LEN[c];i++){const rs=readings(i);if(rs.every(r=>D.r[r.k]))dd++;rs.forEach(r=>dv+=doneV(r))}}
+ D.days=dd;$('pD').textContent=dd+'일';const p=LEN[c]?dv/total(c)*100:0;$('pP').textContent=(c==='free'?'-':pct(p));$('pB').style.width=Math.max(p,dv?0.6:0)+'%';
+ let tv=0,td=0;if(LEN[c]&&P)readings(day).forEach(r=>{tv+=vcount(r);td+=doneV(r)});$('pT').textContent=(LEN[c]&&tv)?'이 날 분량 '+Math.round(td/tv*100)+'% ('+td+'/'+tv+'절)':'';
  $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=Object.values(D.r).concat(Object.values(D.f)).filter(v=>v&2).length+'본문'}
 /* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
 function chap(b,c){const k=tr+b+'-'+c;if(TX[k])return Promise.resolve(TX[k]);
@@ -186,9 +192,9 @@ function render(){if(!cur||!cur.vs)return;const x=cur.vs[vi],u=core($('typ').val
  for(const ch of x.t){if(!core(ch)){h+=esc(ch);continue}h+=j<u.length?`<span class="${u[j]===ch?'o':'x'}">${esc(ch)}</span>`:esc(ch);j++}
  $('verse').innerHTML=h;$('ref').textContent=P.books[x.b-1]+' '+x.c+'장 '+x.v+'절';$('vpos').textContent=(vi+1)+' / '+cur.vs.length+'절'}
 function mark(bit){const box=cur.k[0]==='f'?D.f:D.r;box[cur.k]=(box[cur.k]||0)|bit;save();stats()}
-function nextV(typed){if(typed){D.n=(D.n||0)+1}D.pos=D.pos||{};
+function nextV(typed){D.pos=D.pos||{};if(typed){D.n=(D.n||0)+1;D.vt=D.vt||{};D.vt[cur.k]=Math.max(D.vt[cur.k]!=null?D.vt[cur.k]:(D.pos[cur.k]||0),vi+1)}
  if(vi+1>=cur.vs.length){D.pos[cur.k]=0;if(typed){mark(1);D.ch=(D.ch||0)+1}save();$('msg').style.color='';$('msg').textContent='이 본문을 다 쓰셨습니다. 수고하셨습니다!';$('typ').value='';return}
- vi++;D.pos[cur.k]=vi;save();$('typ').value='';$('msg').textContent='';render();$('typ').focus()}
+ vi++;D.pos[cur.k]=vi;save();stats();$('typ').value='';$('msg').textContent='';render();$('typ').focus()}
 $('typ').oninput=()=>{render();if(!cur||!cur.vs||cur.lock)return;const t=core(cur.vs[vi].t),u=core($('typ').value);
  if(u.length>=t.length){if(u===t){if(cur.lock)return;cur.lock=1;$('msg').style.color='';$('msg').textContent='잘 쓰셨습니다!';setTimeout(()=>{cur.lock=0;nextV(true)},500)}else{$('msg').style.color='#c0392b';$('msg').textContent='빨간 글자를 고쳐 주세요.'}}};
 $('nv').onclick=()=>cur&&cur.vs&&nextV(false);
@@ -209,7 +215,7 @@ document.querySelectorAll('.crs button').forEach(b=>b.onclick=()=>{const c=b.dat
  if(c==='free'){if(!LEN[D.course])D.course='free';save();fillFree();$('chg2').classList.toggle('hide',!LEN[D.course]);return panel('free')}
  if(!D.st[c])D.st[c]=ymd(new Date());D.course=c;day=todayIdx();save();home()});
 $('chg').onclick=()=>panel('pick');
-$('rst').onclick=()=>{const c=D.course;if(!c)return;if(!confirm(CN[c]+'를 처음부터 다시 시작할까요?\n이 코스에서 쓰고 읽은 기록이 모두 지워지고, 오늘이 1일째가 됩니다.\n(다른 코스와 자유 필사 기록은 그대로 남습니다.)'))return;const re=new RegExp('^'+c+'\\d+-');Object.keys(D.r).forEach(k=>{if(re.test(k))delete D.r[k]});D.st[c]=ymd(new Date());D.rs=Date.now();day=0;save();home();stats()};
+$('rst').onclick=()=>{const c=D.course;if(!c)return;if(!confirm(CN[c]+'를 처음부터 다시 시작할까요?\n이 코스에서 쓰고 읽은 기록이 모두 지워지고, 오늘이 1일째가 됩니다.\n(다른 코스와 자유 필사 기록은 그대로 남습니다.)'))return;const re=new RegExp('^'+c+'\\d+-');Object.keys(D.r).forEach(k=>{if(re.test(k))delete D.r[k]});[D.vt||{},D.pos||{}].forEach(o=>Object.keys(o).forEach(k=>{if(re.test(k))delete o[k]}));D.st[c]=ymd(new Date());D.rs=Date.now();day=0;save();home();stats()};
 $('chg2').onclick=()=>LEN[D.course]?home():panel('pick');
 $('toFree').onclick=()=>{fillFree();$('chg2').classList.remove('hide');panel('free')};
 $('prevD').onclick=()=>{day--;drawDay()};$('nextD').onclick=()=>{day++;drawDay()};$('todayD').onclick=()=>{day=todayIdx();drawDay()};
