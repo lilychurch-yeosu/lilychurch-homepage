@@ -2,9 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>성경 필사 · 여수백합교회</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--br:#8b6347;--br2:#6e4b33;--soft:#f6f1ec;--line:#e4dcd4;--ok:#2f7d4f;--ng:#c0392b}
+:root{color-scheme:light;--br:#2f7a8c;--br2:#1D5B6B;--soft:#F2F6F6;--line:#DCE5E3;--ok:#2f7d4f;--ng:#c0392b}
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:#222;background:#fff;font-size:18px;line-height:1.6}
 .wrap{max-width:1000px;margin:auto;padding:0 20px}
 .note{background:#fff3c4;text-align:center;font-size:14px;padding:6px}
@@ -12,7 +12,7 @@ header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items
 .lk{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:end}.lk .cr{grid-row:1/3;height:52px}.lk small{font-weight:900;font-size:13px;color:#44524f;letter-spacing:.3em}.lk .nm{height:32px}.lk .en{grid-column:1/3;display:flex;justify-content:space-between;font-style:normal;font-weight:700;font-size:12px;color:#44524f}.lk .en i{font-style:normal}
 .tabs{display:flex;gap:8px}.tabs button{font:inherit;font-size:17px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}
 .tabs button.on{background:var(--br2);color:#fff;border-color:var(--br2)}
-.hero{margin:22px 0;border-radius:22px;background:linear-gradient(90deg,#4a3324,#8b6347);color:#fff;padding:36px clamp(22px,5vw,52px)}
+.hero{margin:22px 0;border-radius:22px;background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.5)),url(/img/ph/dusk.jpg) center 60%/cover;color:#fff;padding:36px clamp(22px,5vw,52px)}
 .hero h1{margin:0 0 6px;font-size:clamp(30px,5vw,44px)}.hero p{margin:0;opacity:.92}
 .card{border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0;background:#fff}
 .card h2{margin:0 0 14px;font-size:24px}
@@ -33,32 +33,39 @@ textarea{min-height:120px;font-size:24px;margin-top:12px}
 .msg{margin-top:12px;font-weight:700;color:var(--ok);min-height:1.6em}
 table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}
 .hide{display:none}
-.kakao{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:21px;font-weight:700;background:#FEE500;color:#191600;border:0;border-radius:12px;padding:16px 34px;cursor:pointer}.tip{font-size:15px;color:#6b5a4e}
+.kakao{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:21px;font-weight:700;background:#FEE500;color:#191600;border:0;border-radius:12px;padding:16px 34px;cursor:pointer}.tip{font-size:15px;color:#53615f}
 @media(max-width:640px){.row{grid-template-columns:1fr}.tabs{display:none}.verse{font-size:22px}}
 
 .crs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .crs button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:18px;cursor:pointer}
-.crs button b{display:block;font-size:22px;color:var(--br2)}.crs button span{font-size:15px;color:#6b5a4e}
+.crs button b{display:block;font-size:22px;color:var(--br2)}.crs button span{font-size:15px;color:#53615f}
 .crs button:hover,.crs button.on{border-color:var(--br);background:var(--soft)}
 .dayh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dayh .nav button{font:inherit;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
 .rds{display:grid;gap:10px;margin-top:14px}
 .rd{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:14px 18px;cursor:pointer;background:#fff;font:inherit;text-align:left;width:100%}
 .rd:hover{border-color:var(--br)}.rd b{font-size:21px}
-.chip{font-size:14px;border-radius:999px;padding:3px 10px;background:var(--soft);color:#8a7a6e;margin-left:6px;white-space:nowrap}
+.chip{font-size:14px;border-radius:999px;padding:3px 10px;background:var(--soft);color:#6a7876;margin-left:6px;white-space:nowrap}
 .chip.ok{background:#e3f1e8;color:var(--ok);font-weight:700}
-.vt{font-size:15px;color:#6b5a4e;margin-top:6px}
+.vt{font-size:15px;color:#53615f;margin-top:6px}
 .rec{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
 .rec .btn.on{background:var(--ng)}
 .rec audio{width:100%;margin-top:10px}
 .full{max-height:50vh;overflow:auto;background:var(--soft);border-radius:12px;padding:16px 20px;font-size:21px;line-height:1.9;margin-top:12px}
 .full sup{color:var(--br);font-size:13px;margin-right:4px}
-.cp{font-size:14px;color:#6b5a4e;text-align:center;padding:18px 0 40px;border-top:1px solid var(--line);margin-top:24px}
+.cp{font-size:14px;color:#53615f;text-align:center;padding:18px 0 40px;border-top:1px solid var(--line);margin-top:24px}
 .lnk{font:inherit;font-size:15px;background:none;border:0;color:var(--br2);text-decoration:underline;cursor:pointer;padding:0}
 select{font-size:19px}
 @media(max-width:760px){.crs{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.tabs{display:flex;gap:4px}.tabs button{font-size:13px;padding:6px 10px;white-space:nowrap}header .wrap{padding:10px 14px}.lk .cr{height:38px}.lk .nm{height:22px}.lk small{font-size:9.5px;letter-spacing:.15em;white-space:nowrap}.lk .en{font-size:9px}}
 a.lk{text-decoration:none;color:inherit;cursor:pointer}
+/* 홈페이지 공용 머리띠와 같은 모양 */
+.lk .cr{background:linear-gradient(#fff,#fff) 50% 40%/64% 62% no-repeat}
+header{background:#0b0d10;color:#fff;border:0}header .wrap{max-width:none;padding:16px 34px}
+.lk{column-gap:10px}.lk .cr{height:50px}.lk .nm{height:31px;filter:brightness(0) invert(1)}.lk small{font:700 13px/1.1 "Noto Sans KR",sans-serif;letter-spacing:.17em;color:#fff;margin:0 0 4px}.lk .en{display:none}
+.hero{padding-top:90px;border-radius:6px}.hero h1{font-family:"Nanum Myeongjo",serif}.hero h1,.hero p{text-shadow:0 1px 4px rgba(0,0,0,.6)}
+header .tabs button{color:#fff;background:transparent;border-color:rgba(255,255,255,.5)}header .tabs button.on{background:#fff;color:#111}
+@media(max-width:760px){header .wrap{padding:12px 14px}.lk{column-gap:7px}.lk .cr{height:40px}.lk .nm{height:24px}.lk small{font-size:10px;letter-spacing:.17em;margin-bottom:3px}}
 </style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20261216i"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
