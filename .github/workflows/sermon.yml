@@ -1,0 +1,22 @@
+name: 이번 주 말씀 갱신
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # 3시간마다
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/sermon.py sermon.json
+      - name: 바뀌었으면 저장
+        run: |
+          if ! git diff --quiet -- sermon.json; then
+            git config user.name "lilychurch-bot"
+            git config user.email "lilychurch-yeosu@users.noreply.github.com"
+            git add sermon.json
+            git commit -m "이번 주 말씀 자동 갱신"
+            git push
+          fi

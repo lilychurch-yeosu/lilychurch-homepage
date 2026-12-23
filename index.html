@@ -236,8 +236,8 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
  <div id="hero" hidden></div>
  <div class="one hero2"><div class="sl"><i class="on" style="background-image:url(img/hero-c.jpg)"></i><i style="background-image:url(img/hero-f.jpg)"></i><i style="background-image:url(img/hero-j.jpg)"></i></div><div class="dots"><b class="on"></b><b></b><b></b></div>
   <div class="in">
-   <div class="glass"><p class="k">이 / 번 / 주 / 말 / 씀</p><h2>그리스도의 <em>향기</em>?</h2><p class="v">고린도후서 2장 14-17절 · 홍광래 목사</p>
-    <p class="band">The Fragrance of Christ &nbsp;·&nbsp; 2026.12.13</p></div>
+   <div class="glass"><p class="k">이 / 번 / 주 / 말 / 씀</p><h2 id="swT">바울의 <em>부탁</em></h2><p class="v" id="swV">데살로니가전서 5장 23-28절 · 홍광래 목사</p>
+    <p class="band" id="swB">Sunday Sermon &nbsp;·&nbsp; 2026.12.20</p></div>
    <p class="btns"><a href="https://www.youtube.com/@%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C/streams" target="_blank" rel="noopener">생방송</a><a href="#news">교회소식</a></p>
    <div class="cards"><a href="https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec" target="_blank" rel="noopener">목장일지</a><a href="pilsa/">성경필사</a><a href="#jubo">교회주보</a><a href="#housechurch">가정교회</a><a href="#greeting">처음 오신 분</a></div>
   </div></div>
@@ -272,9 +272,9 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
  <section class="band"><div class="wrap cols">
   <div><h2><small>WORSHIP SERVICE</small>예배 안내</h2><div id="wtable"></div></div>
   <div><h2><small>SERMON</small>최근 주일설교</h2>
-   <a class="sermon" href="https://www.youtube.com/watch?v=QqbF2nGMFEY">
-    <div class="thumb"><div><b>그리스도의 향기?</b><div class="play"></div></div></div>
-    <div class="cap"><b>그리스도의 향기?</b>홍광래 목사 · 고린도후서 2장 14-17절 · 2026.12.13</div>
+   <a class="sermon" id="swC" href="https://www.youtube.com/watch?v=0EBsR_q0cdg">
+    <div class="thumb"><div><b>바울의 부탁</b><div class="play"></div></div></div>
+    <div class="cap"><b>바울의 부탁</b>홍광래 목사 · 데살로니가전서 5장 23-28절 · 2026.12.20</div>
    </a></div>
  </div></section>
  <section><div class="wrap cols">
@@ -969,6 +969,20 @@ tag();try{set(window.LilyAuth?LilyAuth.apps():[])}catch(e){}
 new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});
 var prev=window.onAdminApps;window.onAdminApps=function(apps){if(prev)prev(apps);set(apps)};
 window.addEventListener('storage',function(){try{set(LilyAuth.apps())}catch(e){}});
+})();
+</script>
+<script>
+/* 이번 주 말씀: 주일설교 재생목록 최신 영상(sermon.json, GitHub가 3시간마다 갱신)을 첫 화면에 자동 표시 */
+(function(){
+ function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function title(t){var w=t.split(' ');if(w.length<2)return esc(t);var last=w.pop();var m=last.match(/^(.*?)([?!.]*)$/);return esc(w.join(' '))+' <em>'+esc(m[1])+'</em>'+esc(m[2])}
+ function show(a){if(!a||!a.length)return;var x=a[0],yt='https://www.youtube.com/watch?v=';
+  var T=document.getElementById('swT'),V=document.getElementById('swV'),B=document.getElementById('swB'),C=document.getElementById('swC');
+  if(T)T.innerHTML=title(x.t);if(V)V.textContent=(x.p?x.p+' · ':'')+'홍광래 목사';if(B)B.innerHTML='Sunday Sermon &nbsp;·&nbsp; '+esc(x.d);
+  if(C){C.href=yt+x.id;var b=C.querySelector('.thumb b');if(b)b.textContent=x.t;var c=C.querySelector('.cap');if(c)c.innerHTML='<b>'+esc(x.t)+'</b>홍광래 목사'+(x.p?' · '+esc(x.p):'')+' · '+esc(x.d)}
+  var M=document.getElementById('mcar');if(M)M.innerHTML=a.map(function(v){return '<a class="mv" href="'+yt+esc(v.id)+'" target="_blank" rel="noopener"><span class="th" style="background-image:url(https://i.ytimg.com/vi/'+esc(v.id)+'/hqdefault.jpg)"><i></i></span><b>'+esc(v.t)+'</b><small>홍광래 목사 · '+esc(v.d)+'</small></a>'}).join('')}
+ var raw='https://raw.githubusercontent.com/lilychurch-yeosu/lilychurch-homepage/main/sermon.json';
+ fetch(raw,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('sermon.json?t='+Date.now()).then(function(r){return r.json()})}).then(show).catch(function(){});
 })();
 </script>
 </body>
