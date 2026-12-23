@@ -402,6 +402,63 @@ body>footer{background:#0b0d10;color:#fff;padding-bottom:110px!important}
 #ph .pmore{display:inline-block;margin-top:22px;color:#fff;font-size:calc(18px*var(--phfs));text-shadow:0 1px 3px rgba(0,0,0,.75)}
 @media(max-width:760px){#phx .phh .fz,#phx .phh .mbtn{font-size:16px}#phx .mw{display:none}#ph #phc0 .act,#ph #phc0 .line,#ph #phc0 .en{display:none}#ph #phc0 .wk{margin-top:30px}#ph .pev{padding-top:110px;min-height:100vh}
 #phx .dock{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:0;border-width:1px 0 0;border-color:rgba(255,255,255,.18);background:rgba(10,12,14,.9)}#phx .dock a{border:0!important;padding:16px 4px;font-size:16px}}
+/* 안쪽 페이지 전체: 첫 화면과 같은 공간(노을 사진 위 흰 글씨, 상자·아이콘 없이 가는 선) */
+body:not(.phon){background:#0d1016;color:#fff}
+body:not(.phon)::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,11,17,.48),rgba(8,11,17,.78) 55%,rgba(8,11,17,.86)),url(img/ph/dusk.jpg) center/cover}
+#p-sub{--line:rgba(255,255,255,.24);--soft:transparent;--bg:transparent;--br:#fff;--br2:#fff;color:#fff;background:none;word-break:keep-all}
+#p-sub .subban{background:none;height:clamp(300px,42vh,400px)}#p-sub .subban>i,#p-sub .subban::after{display:none}
+#p-sub .sub{padding-top:26px;max-width:1240px}
+#p-sub .side a,#p-sub .side a:hover{color:rgba(255,255,255,.74);background:none;font-weight:400}#p-sub .side a.on{color:#fff;font-weight:700}
+#p-sub article{font-size:19px;line-height:1.85;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);max-width:860px;width:100%}
+#p-sub article p,#p-sub article li,#p-sub article td{color:#fff}
+#p-sub article h3{color:#fff;font-size:28px;line-height:1.4;margin:72px 0 18px}#p-sub article h3 small{color:rgba(255,255,255,.74)!important}
+#p-sub #subB>h3:first-child,#p-sub #subB>div:first-child>h3:first-child{margin-top:0}
+#p-sub .nt,#p-sub .jn,#p-sub .cn,#p-sub article time,#p-sub article small{color:rgba(255,255,255,.78)!important;font-size:17px}
+#p-sub .nclead,#p-sub .greet .lead,#p-sub .verse{font:700 30px/1.6 'Nanum Myeongjo',serif;color:#fff;background:none;border:0;padding:0;margin:0 0 44px;letter-spacing:-.01em}
+#p-sub .verse small{margin-top:10px;font-family:'Noto Sans KR',sans-serif}
+/* 버튼은 밑줄 글자 하나로 */
+#p-sub .btn,#p-sub .btn.lt{background:none;border:0;border-radius:0;color:#fff;padding:12px 0;margin:14px 28px 0 0;font-size:19px;font-weight:700;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+/* 처음 오신 분 */
+#p-sub .ncg{display:block;border-top:1px solid var(--line);margin:0}#p-sub .ncg>div{display:grid;grid-template-columns:190px 1fr auto;gap:20px;align-items:baseline;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 0}
+#p-sub .ncg b,#p-sub .ncg span{color:#fff;font-size:20px;margin:0}#p-sub .ncg span{font-weight:400}
+#p-sub .ncs{list-style:none;padding:0;margin:0;counter-reset:none}#p-sub .ncs li{padding:0 0 24px;margin:0;border:0}#p-sub .ncs li::before{display:none}#p-sub .ncs b{display:block;font-size:21px;color:#fff}
+/* 누르면 펼쳐지는 줄 */
+#p-sub .ncq,#p-sub .colm{border-top:1px solid var(--line)}
+#p-sub article details{border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;padding:0;margin:0}
+#p-sub article summary{display:flex;justify-content:space-between;align-items:baseline;gap:18px;list-style:none;cursor:pointer;padding:19px 0;font-size:20px;font-weight:500;color:#fff}
+#p-sub article summary::-webkit-details-marker{display:none}#p-sub article summary::after{content:"+";font-weight:300;font-size:24px;line-height:1;flex:none}#p-sub article details[open]>summary::after{content:"–"}
+#p-sub article summary span{flex:1}#p-sub article details>p{margin:0 0 20px;font-size:19px;line-height:1.9}#p-sub article .nl{margin:0 0 22px;padding:0;list-style:none}#p-sub article .nl li{padding:7px 0;font-size:19px}#p-sub article .nl b{color:#fff}
+/* 인사말 */
+#p-sub .gwrap{display:block}#p-sub .gph{float:right;width:300px;max-width:42%;margin:6px 0 30px 48px;border-radius:0;background:#fff}#p-sub .greet .vis{display:none}#p-sub .greet p{margin:0 0 22px}#p-sub .greet .lead{margin-bottom:34px}#p-sub .gwrap::after{content:"";display:block;clear:both}
+/* 연혁 */
+#p-sub .tl h3{color:#fff;font-size:28px;margin:60px 0 10px}#p-sub .tl h3:first-child{margin-top:0}#p-sub .tl ul{border:0;padding:0}#p-sub .tl li{border-bottom:1px solid var(--line);padding:16px 0;gap:28px;font-size:19px}#p-sub .tl time{width:120px;font-weight:400}
+/* 섬기는 분들: 사진이 생기면 나오고, 없으면 이름만 */
+#p-sub .staffc{display:block;border-top:1px solid var(--line)}#p-sub .staffc div{display:flex;align-items:center;gap:20px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:20px 0}#p-sub .staffc b{order:0;width:170px;flex:none;color:rgba(255,255,255,.78);font-weight:400;font-size:18px}#p-sub .staffc span{font:700 25px/1.4 'Nanum Myeongjo',serif;color:#fff}#p-sub .staffc .sph{order:2;margin:0 0 0 auto;background:none}#p-sub .staffc .sph::before,#p-sub .staffc .sph::after{content:none}#p-sub .staffc .sph:not(:has(img)){display:none}
+/* 표 */
+#p-sub table{background:none;border-top:1px solid var(--line)}#p-sub th{background:none;color:rgba(255,255,255,.78);font-weight:400;text-align:left;font-size:17px;padding:14px 16px 14px 0;border:0;border-bottom:1px solid var(--line)}#p-sub td{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;padding:18px 16px 18px 0;font-size:19px;vertical-align:top}#p-sub td:first-child{font-weight:700;white-space:nowrap}
+/* 오시는 길 */
+#p-sub .yakdo{margin:0 0 30px;background:none;border:0;border-radius:0}#p-sub .yakdo img{border:0;border-radius:0;display:block;width:100%}#p-sub .map{display:block;aspect-ratio:auto;border:0;background:none;padding:0;text-align:left}#p-sub .map>div{margin:0;text-align:left;width:100%}#p-sub .map .big{font:700 28px/1.5 'Nanum Myeongjo',serif;color:#fff;margin:0 0 6px}
+/* 말씀 */
+#p-sub .ytbox{border-radius:0}#p-sub .sq,#p-sub select,#p-sub .bform input,#p-sub .bform textarea{background:rgba(10,14,20,.5)!important;color:#fff!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.6)!important;border-radius:0!important;font-size:19px}#p-sub .sq::placeholder,#p-sub .bform ::placeholder{color:rgba(255,255,255,.72)}#p-sub select option{color:#111;background:#fff}#p-sub .bform{border:0;padding:0}
+#p-sub .list{border-top:1px solid var(--line)}#p-sub .list a{color:#fff;padding:18px 0}#p-sub .sy a,#p-sub .sy b{color:#fff}#p-sub .sy li span,#p-sub article li span b,#p-sub article summary span b{color:rgba(255,255,255,.8);font-size:17px}#p-sub .sy li{font-size:18px}
+#p-sub .jy{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 26px}#p-sub .jy button,#p-sub .jy button.on{background:none;border:0;border-radius:0;color:rgba(255,255,255,.74);padding:9px 0;font-size:18px;font-weight:400;min-height:44px}#p-sub .jy button.on{color:#fff;font-weight:700;border-bottom:2px solid #fff}
+/* 가정교회 */
+#p-sub .hgrid{display:block;border-top:1px solid var(--line)}#p-sub .hcard{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:24px 0}#p-sub .hcard .hi,#p-sub .hcard em{display:none}#p-sub .hcard b{color:#fff;font:700 23px/1.5 'Nanum Myeongjo',serif}#p-sub .hcard p{color:#fff;font-size:19px}
+#p-sub .tribox{display:block}#p-sub .tri{display:none}#p-sub .pts{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}#p-sub .pts li{border-bottom:1px solid var(--line);padding:18px 0;margin:0;font-size:19px}#p-sub .tribox .pts li b{display:block;color:#fff;font:700 23px/1.6 'Nanum Myeongjo',serif}
+#p-sub .schbox{background:none;border:0;border-radius:0;padding:0;margin:40px 0}#p-sub .schbox b{display:block;color:#fff;font:700 25px/1.5 'Nanum Myeongjo',serif;margin-bottom:10px}#p-sub .schbox span{color:#fff}#p-sub article .lead{color:#fff}
+/* 행사 달력 */
+#p-sub .evh{justify-content:flex-start}#p-sub .evh b{font:700 28px/1.4 'Nanum Myeongjo',serif}#p-sub .evh button{background:none;border:0;color:#fff;font-size:28px;min-width:44px;min-height:44px}
+#p-sub .cal{border:0}#p-sub .cal>div{background:none;border:0;border-top:1px solid var(--line);min-height:88px;padding:8px 6px 10px 0;color:#fff;font-size:16px}#p-sub .cal .hd{min-height:0;text-align:left;font-weight:400;color:rgba(255,255,255,.78);border:0}#p-sub .cal .n,#p-sub .cal .hd:first-child,#p-sub .cal .su .n,#p-sub .cal .sa .n{color:#fff;font-weight:400}#p-sub .cal .su .n,#p-sub .cal .hd:first-child{color:#ffb9a6}#p-sub .cal .td{border-top:2px solid #fff}#p-sub .cal .td .n{font-weight:700}#p-sub .cal .ev{background:none;color:#fff;padding:0;font-size:15px;line-height:1.45}
+#p-sub .evl h3{font-size:28px}#p-sub .evl ul{border-top:1px solid var(--line)}#p-sub .evl li{border-bottom:1px solid var(--line);padding:18px 0;font-size:20px;gap:24px}#p-sub .evl time{width:170px;font-weight:400;font-size:18px}
+/* 주보·게시판·갤러리·관리자 */
+#p-sub #jb img{border:0;border-radius:0;background:#fff}#p-sub .empty{border:0;padding:0;text-align:left}#p-sub .empty .big{font:700 26px/1.5 'Nanum Myeongjo',serif;color:#fff}#p-sub .bbar{justify-content:flex-start}#p-sub .bl{color:#fff}
+#p-sub .admp .staff{display:block;border-top:1px solid var(--line)}#p-sub .admp .staff a{background:none;border-radius:0;border-bottom:1px solid var(--line);padding:20px 0;font-size:21px;color:#fff}#p-sub .admp .staff svg{display:none}
+body:not(.phon)>footer{background:none;border:0}body:not(.phon)>footer .fbtn a{border:0;background:none;padding:0;margin-right:22px;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:760px){#p-sub .subban{height:250px}#p-sub .sub{padding-top:6px}#p-sub .side{border-color:var(--line);margin-bottom:38px}#p-sub .side a.on{border-bottom:2px solid #fff}
+ #p-sub .nclead,#p-sub .greet .lead,#p-sub .verse{font-size:25px;margin-bottom:34px}#p-sub article h3,#p-sub .tl h3,#p-sub .evl h3{font-size:25px}#p-sub article h3{margin-top:58px}
+ #p-sub .ncg>div{grid-template-columns:1fr auto;gap:0 12px}#p-sub .ncg b{grid-column:1/3}#p-sub .gph{float:none;display:block;width:100%;max-width:none;margin:0 0 34px}#p-sub .tl li{display:block}#p-sub .tl time{display:block}#p-sub .staffc b{width:104px}
+ #p-sub td,#p-sub th{font-size:18px;padding-right:10px}#p-sub .cal>div{min-height:54px}#p-sub .cal .ev{font-size:0;width:7px;height:7px;border-radius:50%;background:#fff;margin:4px 0 0}#p-sub .cal .ev+.ev{display:none}#p-sub .evl li{gap:2px}#p-sub .evl time{width:auto}
+ #p-sub table.wide thead{display:none}#p-sub table.wide tr{display:block;border-bottom:1px solid var(--line);padding:18px 0}#p-sub table.wide td{display:block;border:0;padding:3px 0}#p-sub table.wide td:first-child{font:700 23px/1.6 'Nanum Myeongjo',serif}}
 </style>
 </head>
 <body>
@@ -596,7 +653,7 @@ const HC=`<p class="verse">"내가 너희에게 명령한 모든 것을 그들�
 <circle cx="260" cy="250" r="62" fill="#F5F7F6"/><text x="260" y="242" text-anchor="middle" font-size="15" fill="#1D5B6B" font-weight="700">영혼구원하여</text><text x="260" y="264" text-anchor="middle" font-size="15" fill="#1D5B6B" font-weight="700">제자 만드는 교회</text>
 <circle cx="260" cy="95" r="78" fill="#1D5B6B"/><text x="260" y="88" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">목장</text><text x="260" y="114" text-anchor="middle" font-size="14" fill="#f3e6d8">매주 가정에서 · 삶 나눔</text>
 <circle cx="105" cy="330" r="78" fill="#3E7555"/><text x="105" y="323" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">주일연합예배</text><text x="105" y="349" text-anchor="middle" font-size="14" fill="#fff">말씀과 찬양</text>
-<circle cx="415" cy="330" r="78" fill="#7fb6c2"/><text x="415" y="323" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">삶공부</text><text x="415" y="349" text-anchor="middle" font-size="14" fill="#fff">배우고 실천하기</text></svg><ul class="pts"><li><b>목장</b> 6~12명이 매주 가정에 모여 밥을 나누고, 삶을 나누고, 서로를 위해 기도합니다.</li><li><b>주일연합예배</b> 모든 목장이 함께 모여 말씀으로 한 주를 시작합니다.</li><li><b>삶공부</b> 생명의 삶을 비롯한 성경공부로 배우고, 목장에서 배운 대로 살아 봅니다.</li></ul></div><h3>목장과 연합목장</h3><table><thead><tr><th>교회 기능</th><th>목장</th><th>연합목장(주일)</th></tr></thead><tbody><tr><td>예배</td><td>경배와 찬양 · 지난 주일 말씀 상고 · 말씀을 생활에 적용하고 나눔</td><td>교회를 향한 사명과 비전 전달 · 회중 예배를 통한 은혜 체험 · 찬양, 간증, 성찬, 세례</td></tr><tr><td>교제와 치유</td><td>나눔과 격려 · 간증과 체험을 통한 치유 · 서로를 위한 기도</td><td>사역과 섬김을 통한 폭넓은 교제 · 예배를 통한 치유</td></tr><tr><td>교육과 훈련</td><td>주일 설교를 돕는 목장 성경공부 · 섬김과 순종을 보고 배움</td><td>주일학교와 청소년 교육 · 전 교인 삶공부 · 목자 훈련</td></tr><tr><td>섬김과 사역</td><td>개인적인 섬김의 기회 · 평신도 사역 · 삶의 변화를 통한 제자화</td><td>사회 봉사 · 찬양대, 부엌, 영상, 선교 등 다양한 사역</td></tr><tr><td>전도와 선교</td><td>불신자를 목장에 초청 · 목장별 선교 참여 · 선교지와 연락</td><td>생명의 삶, 예수영접모임으로 믿음의 확신 · 전문적인 선교</td></tr></tbody></table><h3>삶 공부</h3><ul class="pts"><li>목장은 삶 공부에서 배운 것을 실천해 보는 수련장입니다.</li><li>삶 공부는 목장 생활을 이어 가는 힘이 되고, 목장은 삶 공부를 계속할 동기가 됩니다.</li><li>믿음이 없던 분이 목장에 들어와 목자로 자라기까지 단계별 삶 공부가 함께합니다.</li><li>목장 없는 성경공부는 이론가를, 성경공부 없는 목장은 사교 모임을 만듭니다.</li></ul>`;
+<circle cx="415" cy="330" r="78" fill="#7fb6c2"/><text x="415" y="323" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">삶공부</text><text x="415" y="349" text-anchor="middle" font-size="14" fill="#fff">배우고 실천하기</text></svg><ul class="pts"><li><b>목장</b> 6~12명이 매주 가정에 모여 밥을 나누고, 삶을 나누고, 서로를 위해 기도합니다.</li><li><b>주일연합예배</b> 모든 목장이 함께 모여 말씀으로 한 주를 시작합니다.</li><li><b>삶공부</b> 생명의 삶을 비롯한 성경공부로 배우고, 목장에서 배운 대로 살아 봅니다.</li></ul></div><h3>목장과 연합목장</h3><table class="wide"><thead><tr><th>교회 기능</th><th>목장</th><th>연합목장(주일)</th></tr></thead><tbody><tr><td>예배</td><td>경배와 찬양 · 지난 주일 말씀 상고 · 말씀을 생활에 적용하고 나눔</td><td>교회를 향한 사명과 비전 전달 · 회중 예배를 통한 은혜 체험 · 찬양, 간증, 성찬, 세례</td></tr><tr><td>교제와 치유</td><td>나눔과 격려 · 간증과 체험을 통한 치유 · 서로를 위한 기도</td><td>사역과 섬김을 통한 폭넓은 교제 · 예배를 통한 치유</td></tr><tr><td>교육과 훈련</td><td>주일 설교를 돕는 목장 성경공부 · 섬김과 순종을 보고 배움</td><td>주일학교와 청소년 교육 · 전 교인 삶공부 · 목자 훈련</td></tr><tr><td>섬김과 사역</td><td>개인적인 섬김의 기회 · 평신도 사역 · 삶의 변화를 통한 제자화</td><td>사회 봉사 · 찬양대, 부엌, 영상, 선교 등 다양한 사역</td></tr><tr><td>전도와 선교</td><td>불신자를 목장에 초청 · 목장별 선교 참여 · 선교지와 연락</td><td>생명의 삶, 예수영접모임으로 믿음의 확신 · 전문적인 선교</td></tr></tbody></table><h3>삶 공부</h3><ul class="pts"><li>목장은 삶 공부에서 배운 것을 실천해 보는 수련장입니다.</li><li>삶 공부는 목장 생활을 이어 가는 힘이 되고, 목장은 삶 공부를 계속할 동기가 됩니다.</li><li>믿음이 없던 분이 목장에 들어와 목자로 자라기까지 단계별 삶 공부가 함께합니다.</li><li>목장 없는 성경공부는 이론가를, 성경공부 없는 목장은 사교 모임을 만듭니다.</li></ul>`;
 const later='<p>지금 홈페이지의 글을 그대로 옮겨 올 자리입니다.</p>';
 const board=t=>`<div class="empty"><p class="big">${t}</p><p>아직 올라온 글이 없습니다.</p><p class="nt">성도님들이 직접 글을 쓰는 기능은 카카오 로그인을 연결한 뒤 열어 드립니다.</p></div>`;
 const MOK=(HC.match(/<h3>목장과 연합목장<\/h3>[\s\S]*?<\/table>/)||[''])[0];
