@@ -351,6 +351,18 @@ body.phon{background:#0b0d10}
 #ph .phh.sc{background:rgba(10,14,18,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:12px;padding-bottom:12px;box-shadow:0 1px 0 rgba(255,255,255,.08)}
 #ph .logo{display:block!important;line-height:1.25}#ph .logo small{display:block!important;color:#fff!important}
 #ph .fz,#ph .mbtn{white-space:nowrap}
+/* 다가오는 교회 행사 */
+#ph .pev{padding:70px 8vw 90px;scroll-margin-top:60px}
+#ph .pevh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
+#ph .pevh h2{font-size:clamp(28px,3vw,40px);margin:0}
+#ph .pevh a{color:#fff;font-size:calc(17px*var(--phfs));padding:8px 0;text-decoration:underline;text-underline-offset:5px}
+#ph .pevl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#ph .pevl a{display:block;color:#111;background:rgba(255,255,255,.94);border-radius:14px;padding:20px 22px;text-decoration:none;line-height:1.55}
+#ph .pevl time{display:block;color:#1D5B6B;font-weight:700;font-size:calc(20px*var(--phfs))}
+#ph .pevl b{display:block;font-weight:700;font-size:calc(20px*var(--phfs))}
+#ph .pevl small{display:block;color:#444;font-size:calc(16px*var(--phfs));margin-top:6px}
+@media(max-width:1000px){#ph .pevl{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){#ph .pev{padding:30px 22px 60px}#ph .pevl{grid-template-columns:1fr}}
 @media(max-width:760px){#ph .phn{margin-left:auto}#ph .fz{padding:6px 11px;font-size:13px;min-height:36px}#ph .mbtn{margin-left:8px;padding:8px 12px;font-size:13px}#ph .logo{font-size:18px}}
 </style>
 </head>
@@ -366,7 +378,7 @@ body.phon{background:#0b0d10}
 <div class="page" id="p-home">
 <div id="ph"><div class="bg" id="phbg"><i class="on" style="background-image:url(img/ph/sea.jpg)"></i><i style="background-image:url(img/ph/dusk.jpg)"></i><i style="background-image:url(img/ph/field.jpg)"></i><i style="background-image:url(img/hero-j.jpg)"></i><i style="background-image:url(img/ph/dock.jpg)"></i><i style="background-image:url(img/ph/beach.jpg)"></i></div>
 <div class="shade"></div><div class="grain"></div>
-<div class="phh"><a class="logo" href="#phc0">여수백합교회<small>LILY CHURCH</small></a><div class="phn"><a href="#phc1">말씀</a><a href="#phc3">가정교회</a><a href="#phc4">처음 오신 분</a><a href="#phc5">오시는 길</a><button class="fz" id="phfz">가 글씨 크게</button></div><button class="mbtn" id="phmbtn" aria-label="전체 메뉴">전체 메뉴 ☰</button></div>
+<div class="phh"><a class="logo" href="#phc0">여수백합교회<small>LILY CHURCH</small></a><div class="phn"><a href="#phev">교회 행사</a><a href="#phc1">말씀</a><a href="#phc3">가정교회</a><a href="#phc4">처음 오신 분</a><a href="#phc5">오시는 길</a><button class="fz" id="phfz">가 글씨 크게</button></div><button class="mbtn" id="phmbtn" aria-label="전체 메뉴">전체 메뉴 ☰</button></div>
 <div class="mov" id="phmov" hidden><div class="mbox"><button class="mx" id="phmx" aria-label="닫기">닫기 ✕</button>
 <div class="mcols"><div><h4>교회안내</h4><a href="#newcomer">처음 오신 분</a><a href="#greeting">인사말</a><a href="#history">교회연혁</a><a href="#staff">섬기는 분들</a><a href="#worship">예배안내</a><a href="#directions">오시는길</a></div><div><h4>말씀</h4><a href="#sunday">주일설교</a><a href="#wednesday">수요예배</a><a href="#revival">부흥성회</a><a href="#column">목양칼럼</a><a href="/pilsa/">성경필사</a></div><div><h4>가정교회</h4><a href="#housechurch">가정교회란</a><a href="#mokjang">목장소개</a><a href="#mokdata">목장자료실</a></div><div><h4>교회학교</h4><a href="#schoolinfo">교회학교 안내</a></div><div><h4>나눔터</h4><a href="#events">교회 행사</a><a href="#news">교회소식</a><a href="#jubo">교회주보</a><a href="#testimony">신앙간증</a><a href="#photo">백합갤러리</a><a href="#free">자유게시판</a><a href="#data">자료실</a></div></div>
 <div class="madm"><h4>섬기는 분들 전용 <span id="phlogt">카카오로 로그인하면 맡으신 것만 보입니다</span></h4><div class="mgrid"><a href="https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec" target="_blank" rel="noopener"><b>목장일지</b><small>목자·목녀·장로·관리자</small></a><a class="ad" href="#admin"><b>목장일지 관리</b><small>목사님·관리자</small></a><a class="ad" href="#admin"><b>성도관리</b><small>목사님·교역자·목자</small></a><a class="ad" href="#admin"><b>헌금관리</b><small>장로님·재정 담당</small></a></div>
@@ -381,6 +393,7 @@ body.phon{background:#0b0d10}
 <div class="wk fd"><span>주일예배<b>오전 10:50</b></span><span>여수시 문수5길 12</span></div>
 <div class="act fd"><a class="a a1" href="#phc4">처음 오신 분</a><a class="a a2" href="https://map.naver.com/p/search/%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C" target="_blank" rel="noopener">길찾기</a></div>
 </div></section>
+<section class="pev" id="phev"><div class="pevh"><h2>다가오는 교회 행사</h2><a href="#events">행사 달력 전체 보기 ›</a></div><div class="pevl" id="phevl"><a href="#events"><b>교회 행사 달력 보기</b></a></div></section>
 <section class="ch" id="phc1" data-bg="1"><div class="film">
 <div class="tx"><p class="en fd">이번 주 설교</p><h2 class="fd" id="phsT">이번 주 설교</h2><p class="p fd"><span id="phspMeta">홍광래 목사</span><span id="phspOne" style="display:block;margin-top:10px"></span></p><div class="act fd"><a class="a a1" id="phsy" href="#sunday">설교 다시 듣기</a><a class="a a2" href="#jubo">주보 보기</a></div></div>
 <a class="vid fd" id="phsv" href="#sunday"><i>▶</i></a></div></section>
@@ -607,7 +620,7 @@ window.SITE={body:body,show:show};
 const POPUP={
   on:true,
   title:'2026 성탄 초대',
-  text:'여수백합교회가 성탄절에 여러분을 초대합니다. 영상을 보시고 함께 기쁨을 나눠요.',
+  text:'12월 25일(금) 오전 11시, 백합교회 본당에서 성탄감사예배를 드립니다. 편하게 오셔서 함께 기쁨을 나눠요.',
   youtube:'G8AFlDruiN8'
 };
 window.openPopup=function(POPUP){
@@ -1041,7 +1054,12 @@ footer .fbtn{display:inline-flex;gap:8px;margin:10px 0 4px}footer .fbtn a{border
   function wk(s){var a=s.split('-');return W[new Date(+a[0],a[1]-1,+a[2]).getDay()]}
   function when(e){if(e.d.length==7)return +e.d.slice(5)+'월 중';return md(e.d)+'('+wk(e.d)+')'+(e.e&&e.e!=e.d?'~'+md(e.e):'')}
   function on(e,day){return e.d.length>7&&day>=e.d&&day<=(e.e||e.d)}
-  function bar(){var el=document.getElementById('nbar');if(!el)return;
+  /* 감성 사진 첫 화면의 '다가오는 교회 행사' (날짜가 정해진 것 4개) */
+  function phbar(){var el=document.getElementById('phevl'),t=ymd(new Date());if(!el)return;
+    var L=E.filter(function(e){return e.d.length>7&&(e.e||e.d)>=t}).slice(0,4);
+    if(!L.length)return;
+    el.innerHTML=L.map(function(e){return '<a href="#events"><time>'+esc(when(e))+'</time><b>'+esc(e.t)+'</b>'+(e.p||e.c?'<small>'+esc([e.p,e.c].filter(Boolean).join(' · '))+'</small>':'')+'</a>'}).join('')}
+  function bar(){phbar();var el=document.getElementById('nbar');if(!el)return;
     var t=ymd(new Date()),ym=t.slice(0,7);
     var L=E.filter(function(e){return (e.e||e.d)>=t||e.d==ym}).slice(0,3);
     if(!L.length)return;
@@ -1214,7 +1232,7 @@ window.addEventListener('storage',function(){try{set(LilyAuth.apps())}catch(e){}
  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');sh(+e.target.dataset.bg)}})},{threshold:.45});S.forEach(function(s){io.observe(s)})}else S.forEach(function(s){s.classList.add('vis')});
  requestAnimationFrame(function(){S[0].classList.add('vis')});
  /* 첫 화면 안에서 움직이는 링크(#phc…)는 주소를 바꾸지 않고 부드럽게 이동 */
- R.addEventListener('click',function(e){var a=e.target.closest('a[href^="#phc"]');if(!a)return;var t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}});
+ R.addEventListener('click',function(e){var a=e.target.closest('a[href^="#phc"],a[href="#phev"]');if(!a)return;var t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}});
  var hd=R.querySelector('.phh');function hs(){hd.classList.toggle('sc',scrollY>60)}addEventListener('scroll',hs,{passive:true});hs();
  var big=false;document.getElementById('phfz').addEventListener('click',function(){big=!big;R.style.setProperty('--phfs',big?1.2:1)});
  var m=document.getElementById('phmov');
