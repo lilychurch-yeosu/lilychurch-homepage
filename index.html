@@ -340,6 +340,15 @@ body.phon{background:#0b0d10}
 #ph .mgrid body.isadm #ph .mgrid,body.mjok #ph .mgrid{display:grid}
 #ph .mgrid a.ad{display:none}body.isadm #ph .mgrid a.ad{display:block}
 #ph h1,#ph h2,#ph h4,#ph .logo{font-family:'Nanum Myeongjo',serif}
+/* 12-23 글씨 잘 보이게: 사진을 조금 더 어둡게, 글씨 굵게·그림자, 위쪽 띠에 배경 */
+#ph{font-weight:400!important}
+#ph .shade{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.32) 30%,rgba(0,0,0,.38) 65%,rgba(0,0,0,.78) 100%)!important}
+#ph .p,#ph .en,#ph .phf,#ph .end p,#ph .wk,#ph .qa div,#ph .times div{text-shadow:0 1px 3px rgba(0,0,0,.75),0 2px 18px rgba(0,0,0,.55)!important;opacity:1!important}
+#ph h1,#ph h2{text-shadow:0 2px 6px rgba(0,0,0,.55),0 4px 40px rgba(0,0,0,.45)!important}
+#ph .end>div{background:radial-gradient(ellipse at center,rgba(0,0,0,.42) 0%,rgba(0,0,0,.18) 55%,transparent 75%);padding:30px 10px;border-radius:30px}
+#ph .phf{opacity:1!important;background:linear-gradient(transparent,rgba(0,0,0,.75))!important}
+#ph .phh{transition:background .3s ease,padding .3s ease}
+#ph .phh.sc{background:rgba(10,14,18,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:12px;padding-bottom:12px;box-shadow:0 1px 0 rgba(255,255,255,.08)}
 #ph .logo{display:block!important;line-height:1.25}#ph .logo small{display:block!important;color:#fff!important}
 #ph .fz,#ph .mbtn{white-space:nowrap}
 @media(max-width:760px){#ph .phn{margin-left:auto}#ph .fz{padding:6px 11px;font-size:13px;min-height:36px}#ph .mbtn{margin-left:8px;padding:8px 12px;font-size:13px}#ph .logo{font-size:18px}}
@@ -1206,6 +1215,7 @@ window.addEventListener('storage',function(){try{set(LilyAuth.apps())}catch(e){}
  requestAnimationFrame(function(){S[0].classList.add('vis')});
  /* 첫 화면 안에서 움직이는 링크(#phc…)는 주소를 바꾸지 않고 부드럽게 이동 */
  R.addEventListener('click',function(e){var a=e.target.closest('a[href^="#phc"]');if(!a)return;var t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}});
+ var hd=R.querySelector('.phh');function hs(){hd.classList.toggle('sc',scrollY>60)}addEventListener('scroll',hs,{passive:true});hs();
  var big=false;document.getElementById('phfz').addEventListener('click',function(){big=!big;R.style.setProperty('--phfs',big?1.2:1)});
  var m=document.getElementById('phmov');
  document.getElementById('phmbtn').addEventListener('click',function(){m.hidden=false});
