@@ -998,6 +998,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .gback{border:1px solid #C9D8D6;background:#fff;border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer;color:var(--br2);margin-bottom:12px}
 .gph2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .gph2 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#eee}
+/* 크기를 아는 사진은 잘리지 않게 원래 비율로 */
+.gph2:has(.gw){display:flex;flex-wrap:wrap}
+.gph2 img.gw{width:auto;min-width:0;max-width:100%;flex:var(--r) 1 calc(var(--r)*230px);aspect-ratio:var(--r)}
 .glb{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center}
 .glb.on{display:flex}.glb img{max-width:94vw;max-height:84vh;border-radius:6px}
 .glb button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:50px;height:50px;font-size:24px;cursor:pointer}
@@ -1129,18 +1132,18 @@ footer .fbtn{display:inline-flex;gap:8px;margin:10px 0 4px}footer .fbtn a{border
 </script>
 <div class="glb" id="glb"><button class="gx" aria-label="닫기">✕</button><button class="gp" aria-label="이전 사진">‹</button><img alt=""><button class="gn" aria-label="다음 사진">›</button></div>
 <script>
-/* ===== 백합갤러리: 구글 드라이브 '홈페이지 갤러리' 폴더 → 앱스스크립트(GALLERY_URL) ===== */
+/* ===== 백합갤러리: gallery.json(사진은 img/gallery/날짜/, 작은 사진은 이름 뒤에 -s) + 구글 드라이브 '홈페이지 갤러리' 폴더 → 앱스스크립트(GALLERY_URL) ===== */
 (function(){
   var data=null,cur=null,idx=0,lb=document.getElementById('glb'),im=lb.querySelector('img');
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function th(id,w){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w}
+  function th(id,w){if(id.src)return w>900?id.src:id.src.replace(/\.jpg$/,'-s.jpg');return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w}
   function box(){return document.getElementById('gal')}
   function list(){var b=box();if(!b)return;
     if(!data||!data.length){b.innerHTML='<div class="empty"><p class="big">백합갤러리</p><p>교회 행사 사진을 곧 올리겠습니다.</p></div>';return}
     b.innerHTML='<div class="galbum">'+data.map(function(a,i){return '<a data-i="'+i+'"><span class="gt" style="background-image:url('+th(a.photos[0],600)+')"></span><b>'+esc(a.name)+'</b><small>'+esc(a.date)+' · 사진 '+a.photos.length+'장</small></a>'}).join('')+'</div>';
     b.querySelectorAll('.galbum a').forEach(function(x){x.onclick=function(){album(+x.dataset.i)}})}
   function album(i){var b=box(),a=data[i];cur=a;
-    b.innerHTML='<button class="gback">‹ 앨범 목록</button><h3 style="margin:4px 0 12px;font-size:22px">'+esc(a.name)+' <small style="color:#888;font-size:15px;font-weight:400">'+esc(a.date)+'</small></h3><div class="gph2">'+a.photos.map(function(p,k){return '<img loading="lazy" src="'+th(p,400)+'" data-k="'+k+'" alt="'+esc(a.name)+' 사진 '+(k+1)+'">'}).join('')+'</div>';
+    b.innerHTML='<button class="gback">‹ 앨범 목록</button><h3 style="margin:4px 0 12px;font-size:22px">'+esc(a.name)+' <small style="color:#888;font-size:15px;font-weight:400">'+esc(a.date)+'</small></h3><div class="gph2">'+a.photos.map(function(p,k){return '<img loading="lazy" src="'+th(p,400)+'" data-k="'+k+'"'+(p.w?' class="gw" style="--r:'+(p.w/p.h).toFixed(3)+'"':'')+' alt="'+esc(a.name)+' 사진 '+(k+1)+'">'}).join('')+'</div>';
     b.querySelector('.gback').onclick=list;
     b.querySelectorAll('.gph2 img').forEach(function(x){x.onclick=function(){show(+x.dataset.k)}});
     window.scrollTo(0,b.getBoundingClientRect().top+scrollY-90)}
@@ -1150,8 +1153,10 @@ footer .fbtn{display:inline-flex;gap:8px;margin:10px 0 4px}footer .fbtn a{border
   lb.addEventListener('click',function(e){if(e.target===lb)lb.classList.remove('on')});
   document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1)});
   function load(){if(data!==null){list();return}
-    var u=(window.GALLERY_URL||'').trim();if(!u){data=[];list();return}
-    fetch(u).then(function(r){return r.json()}).then(function(r){data=r.ok?r.albums:[];list()}).catch(function(){data=[];list()})}
+    var u=(window.GALLERY_URL||'').trim();
+    function get(x){return fetch(x).then(function(r){return r.json()}).then(function(r){return r.albums||[]}).catch(function(){return []})}
+    Promise.all([get('/gallery.json'),u?get(u):[]]).then(function(r){
+      data=r[0].concat(r[1]).sort(function(a,b){return String(b.date).replace(/\D/g,'').localeCompare(String(a.date).replace(/\D/g,''))});list()})}
   var prev=window.onSub;window.onSub=function(h){if(prev)prev(h);if(h==='photo')load()};
   if(curPage()==='photo')setTimeout(load,0);
 })();
