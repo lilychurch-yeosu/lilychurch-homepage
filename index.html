@@ -651,13 +651,13 @@ const POPUP={
   kind:'worship',            /* 글자만 있는 예배 안내 모양. 영상 팝업은 이 줄을 지우면 됩니다 */
   until:'2026-12-31',        /* 이 날까지만 보이고 다음 날 저절로 사라집니다 */
   title:'송구영신예배',
-  date:'12월 31일 목요일', time:'밤 11시', place:'본당',
-  text:'한 해를 감사로 마무리하고\n새해의 첫 시간을 하나님께 드립니다.',
+  date:'12월 31일 목요일', time:'저녁 8시', place:'본당',
+  text:'한 해를 감사로 마무리하고\n새해를 하나님께 맡겨 드립니다.',
   youtube:''
 };
 window.openPopup=function(POPUP){
   if(!POPUP||!POPUP.on)return;
-  var d=new Date(),today=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),key='popHide:'+POPUP.title;
+  var d=new Date(),today=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),key='popHide:'+POPUP.title+(POPUP.time||'');
   if(POPUP.until&&today>POPUP.until)return;
   try{if(localStorage.getItem(key)===today)return}catch(e){}
   var el=document.getElementById('pop');
