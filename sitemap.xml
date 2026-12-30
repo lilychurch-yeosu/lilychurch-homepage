@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://lilychurch.or.kr/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://lilychurch.or.kr/pilsa/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://lilychurch.or.kr/</loc></url>
+  <url><loc>https://lilychurch.or.kr/pilsa/</loc></url>
+  <url><loc>https://lilychurch.or.kr/newcomer</loc></url>
+  <url><loc>https://lilychurch.or.kr/greeting</loc></url>
+  <url><loc>https://lilychurch.or.kr/history</loc></url>
+  <url><loc>https://lilychurch.or.kr/staff</loc></url>
+  <url><loc>https://lilychurch.or.kr/worship</loc></url>
+  <url><loc>https://lilychurch.or.kr/directions</loc></url>
+  <url><loc>https://lilychurch.or.kr/sunday</loc></url>
+  <url><loc>https://lilychurch.or.kr/wednesday</loc></url>
+  <url><loc>https://lilychurch.or.kr/revival</loc></url>
+  <url><loc>https://lilychurch.or.kr/column</loc></url>
+  <url><loc>https://lilychurch.or.kr/housechurch</loc></url>
+  <url><loc>https://lilychurch.or.kr/mokjang</loc></url>
+  <url><loc>https://lilychurch.or.kr/schoolinfo</loc></url>
+  <url><loc>https://lilychurch.or.kr/events</loc></url>
+  <url><loc>https://lilychurch.or.kr/news</loc></url>
+  <url><loc>https://lilychurch.or.kr/jubo</loc></url>
+  <url><loc>https://lilychurch.or.kr/photo</loc></url>
 </urlset>
