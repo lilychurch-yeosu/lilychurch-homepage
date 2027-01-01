@@ -1043,9 +1043,9 @@ const board = (hooks => {
   const kinds = ["uncle","grandma","youth","me","elder","child","aunt","girl"];
 
   /* 지금 1위는 금색(공동이면 모두, 0절이면 아무도 안 씀). 달마다 우승한 분은 그달 색 왕관을 받는다.
-     머리에는 지난달 것과 금색만, 이름 옆에는 올해 받은 것을 모두 보인다(서버의 champ: 지난달 달수, won: 올해 우승한 달들) */
+     머리 위에 한 해 동안 받은 것을 1월부터 쌓고, 금색은 맨 꼭대기에 얹는다(서버의 won: 올해 우승한 달들) */
   const leads = p => p.rank===1 && p.score>0 && !host.hasAttribute("alone");
-  const headCrowns = p => [p.champ||[],leads(p) ? 0 : []].flat();
+  const headCrowns = p => [p.won||[],leads(p) ? 0 : []].flat();
   function crownIcon(parent,m,word) {
     const pic = svg("svg",{viewBox:"-21 -24 42 28",class:"crown"},parent);
     pic.setAttribute(word ? "aria-label" : "aria-hidden",word || "true");
@@ -1054,10 +1054,10 @@ const board = (hooks => {
   }
   function crownAll(data) {
     data.forEach(p => {
-      for (const r of [runners.get(p.id),(close.get(p.id)||{}).runner]) if (r) cute.setCrown(r.character,headCrowns(p));
+      for (const r of [runners.get(p.id),(close.get(p.id)||{}).runner]) if (r) cute.setCrown(r.character,headCrowns(p),!r.near);
     });
-    const champ = (data.find(p => p.champ)||{}).champ, lead = data.some(leads);
-    const keys = [lead ? [0,"지금 1위"] : 0,champ ? [champ,`${champ}월 우승`] : 0].filter(Boolean);
+    const wins = data.flatMap(p => p.won||[]), lead = data.some(leads);
+    const keys = [lead ? [0,"지금 1위"] : 0,wins.length ? [Math.max(...wins),"숫자는 우승한 달"] : 0].filter(Boolean);
     $("crowns").replaceChildren();
     $("crowns").hidden = !keys.length;
     keys.forEach(([m,word]) => {
@@ -1074,7 +1074,7 @@ const board = (hooks => {
     const kind = person.kind || kinds[person.id%kinds.length];
     const character = cute.makeCharacter(kind,parent,mine);
     character.root.setAttribute("data-runner",person.id);
-    cute.setCrown(character,headCrowns(person));
+    cute.setCrown(character,headCrowns(person),parent!==nearPeople);
     return {id:person.id,mine,kind,character,root:character.root};
   }
 
@@ -1094,7 +1094,7 @@ const board = (hooks => {
       phase/(Math.PI*2),position.direction);
     if (runner.mine && !runner.near) {
       const labelX = Math.min(geometry.width-16,Math.max(16,position.x+position.direction*3));
-      label.setAttribute("transform",`translate(${labelX} ${position.y-tall*(runner.character.crown ? 1.34 : 1.18)-5})`);
+      label.setAttribute("transform",`translate(${labelX} ${position.y-tall*(1.18+Math.max(0,(runner.character.tower||0)-2)/100)-5})`);
     }
   }
 
@@ -1291,6 +1291,7 @@ const board = (hooks => {
   const nearGround = $("nearGround");
   const close = new Map();
   const nearLine = 198;
+  let room = 0;
   path(nearGround,`M 0 ${nearLine} H 2000`,{class:"road"});
   const marks = Array.from({length:16},(_,i) => path(nearGround,`M 0 ${nearLine+9} h ${i%3 ? 20 : 46}`,{class:"road"}));
 
@@ -1342,6 +1343,14 @@ const board = (hooks => {
       const sway = Math.sin(clock/1900+(id%997)*1.7)*(id===SELF ? 2 : 6);
       drawPerson(c.runner,{x:c.x+sway,y:nearLine,direction:1},stepOf(id),size);
     });
+    /* 왕관 탑이 높으면 그만큼 칸을 키운다 */
+    const need = Math.max(0,...[...wanted.keys()].map(id => ((close.get(id).runner.character.tower||0)-26)*size*1.06/100));
+    if (Math.abs(need-room)>.2) {
+      room = dt && !reduceMotion.matches ? room+(need-room)*(1-Math.exp(-dt/160)) : need;
+      near.style.height = `${258+room}px`;
+      nearPeople.setAttribute("transform",`translate(0 ${room})`);
+      nearGround.setAttribute("transform",`translate(0 ${room})`);
+    }
     /* 땅이 뒤로 흐르는 빠르기를 발 구르는 빠르기에 맞춘다 */
     const travel = clock*cute.stride*size*1.06/130/(600+(SELF%997*37)%70);
     const loop = Math.max(width+80,marks.length*46);
