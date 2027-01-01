@@ -3,7 +3,9 @@
   var REDIRECT='https://lilychurch.or.kr/';
   var KEY='lily_auth';
   /* 로그인 정보 저장: '로그인 유지'를 고른 일반 성도만 기기에 오래(60일) 저장.
-     관리자이거나 유지하지 않으면 브라우저를 닫을 때 지워지는 임시 저장(세션 쿠키) */
+     관리자이거나 유지하지 않으면 브라우저를 닫을 때 지워지는 임시 저장(세션 쿠키).
+     관리자가 '로그인 유지'를 고르면 성경 필사만 열리는 확인증(PK)을 따로 오래 둡니다. 관리 화면은 이것으로 열리지 않습니다 */
+  var PK='lily_pilsa';
   function getCk(){var m=document.cookie.match(/(?:^|; )lily_s=([^;]*)/);return m?decodeURIComponent(m[1]):null}
   function setCk(v){document.cookie='lily_s='+(v?encodeURIComponent(v):'')+'; path=/; SameSite=Lax; Secure'+(v?'':'; max-age=0')}
   function save(u,keep){
@@ -11,11 +13,11 @@
     if(keep&&!(u.apps&&u.apps.length)&&!u.admin){localStorage.setItem(KEY,v);setCk(null)}
     else{setCk(v);localStorage.removeItem(KEY)}
   }
-  function clear(){localStorage.removeItem(KEY);setCk(null)}
+  function clear(){localStorage.removeItem(KEY);localStorage.removeItem(PK);setCk(null)}
   var A=window.LilyAuth={
     apps:function(){var u=A.user();return u?(u.apps||(u.admin?['finance','mokjang']:[])):[]},
     /* 참여 번호로 들어온 분(only:'pilsa')은 성경 필사 화면에서만 로그인한 것으로 봅니다 */
-    user:function(){try{var u=JSON.parse(getCk()||localStorage.getItem(KEY));return u&&u.token&&(!u.only||location.pathname.indexOf('/'+u.only)===0)?u:null}catch(e){return null}},
+    user:function(){try{var u=JSON.parse(getCk()||localStorage.getItem(KEY)||localStorage.getItem(PK));return u&&u.token&&(!u.only||location.pathname.indexOf('/'+u.only)===0)?u:null}catch(e){return null}},
     /* 카카오톡이 없는 분: 이름과 참여 번호로 들어오기 */
     codeLogin:function(name,code,keep){return A.api({action:'codeLogin',name:name,code:code}).then(function(r){
       if(r.ok)save({token:r.token,name:r.name,uid:r.uid,only:'pilsa',admin:false,apps:[]},keep);return r})},
@@ -36,17 +38,17 @@
         o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:360px;width:100%;padding:24px 22px;color:#3a2a1e;font-size:16px;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.25)">'+
           '<div style="font-size:19px;font-weight:700;margin-bottom:12px">카카오로 로그인</div>'+
           '<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="lilyKeep" style="appearance:auto;-webkit-appearance:checkbox;display:inline-block;flex:none;width:20px;height:20px;margin-top:3px;accent-color:#5a3e2b"'+(mob?' checked':'')+'>'+
-          '<span><b>이 기기에서 로그인 유지</b><br><span style="font-size:14px;color:#7a6a5e">내 휴대폰·내 컴퓨터일 때만 체크하세요. 교회 공용 컴퓨터는 체크하지 마세요. 체크하지 않으면 창을 닫을 때 로그아웃됩니다. 관리자는 항상 창을 닫으면 로그아웃됩니다.</span></span></label>'+
+          '<span><b>이 기기에서 로그인 유지</b><br><span style="font-size:14px;color:#7a6a5e">내 휴대폰·내 컴퓨터일 때만 체크하세요. 교회 공용 컴퓨터는 체크하지 마세요. 체크하지 않으면 창을 닫을 때 로그아웃됩니다. 관리자는 성경필사만 유지되고, 관리 화면은 창을 닫으면 로그아웃됩니다.</span></span></label>'+
           '<button id="lilyGo" style="margin-top:18px;width:100%;padding:13px;border:0;border-radius:10px;background:#FEE500;color:#191919;font-size:17px;font-weight:700;cursor:pointer">카카오로 로그인</button>'+
           '<button id="lilyNo" style="margin-top:8px;width:100%;padding:10px;border:0;background:none;color:#7a6a5e;font-size:15px;cursor:pointer">취소</button></div>';
         document.body.appendChild(o);
         document.getElementById('lilyNo').onclick=function(){o.remove()};
         o.onclick=function(e){if(e.target===o)o.remove()};
         document.getElementById('lilyGo').onclick=function(){
-          sessionStorage.setItem('lily_keep',document.getElementById('lilyKeep').checked?'1':'0');o.remove();A._asked=1;A.login(back)};
+          A._keep=document.getElementById('lilyKeep').checked?'1':'0';o.remove();A._asked=1;A.login(back)};
         return;
       }
-      function go(){Kakao.Auth.authorize({redirectUri:REDIRECT,state:back||location.pathname+location.search+location.hash,prompt:'select_account'})}
+      function go(){Kakao.Auth.authorize({redirectUri:REDIRECT,state:'k'+(A._keep||'0')+(back||location.pathname+location.search+location.hash),prompt:'select_account'})}
       if(window.Kakao&&Kakao.isInitialized())return go();
       var s=document.createElement('script');s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';s.crossOrigin='anonymous';
       s.onload=function(){Kakao.init(window.KAKAO_JS_KEY);go()};
@@ -66,7 +68,7 @@
   };
   /* 페이지를 열 때 관리자 여부를 서버에서 다시 확인 (관리자로 새로 등록돼도 다시 로그인할 필요 없음) */
   (function(){
-    var u=A.user();if(!u||!A.ready()||new URLSearchParams(location.search).get('code'))return;
+    var u=A.user();if(!u||u.kp||!A.ready()||new URLSearchParams(location.search).get('code'))return;
     A.api({action:'me',token:u.token}).then(function(r){
       if(!r.ok){if(/로그인/.test(r.error||''))clear();return}
       var apps=r.apps||[],adm=apps.length>0;
@@ -78,6 +80,8 @@
   })();
   /* 카카오에서 돌아왔을 때 (?code=...&state=...) */
   var q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state')||'/';
+  /* '로그인 유지' 선택은 주소(state)에 실어 옵니다. 카카오톡에 다녀오며 창이 바뀌어도 잊지 않게 */
+  var km=/^k([01])(\/.*)$/.exec(st),keep=!!km&&km[1]==='1';if(km)st=km[2];
   if(code&&window.API_URL&&sessionStorage.getItem('lily_code')!==code){
     sessionStorage.setItem('lily_code',code);
     /* 서버 확인(2~3초) 동안 '로그인 중' 표시 */
@@ -90,7 +94,8 @@
     /* 같은 페이지(주소 # 뒤만 다름)로 돌아가면 브라우저가 새로 고치지 않으므로 직접 새로 고칩니다 */
     var go=function(t){var p=t.split('#')[0]||'/';location.replace(t);if(p===location.pathname)location.reload()};
     A.api({action:'login',code:code}).then(function(r){
-      if(r.ok)save({token:r.token,name:r.name,admin:!!r.admin,apps:r.apps||[]},sessionStorage.getItem('lily_keep')==='1');
+      if(r.ok){save({token:r.token,name:r.name,admin:!!r.admin,apps:r.apps||[]},keep);
+        if(keep&&r.pilsa)localStorage.setItem(PK,JSON.stringify({token:r.pilsa,name:r.name,only:'pilsa',kp:1,admin:false,apps:[]}));else localStorage.removeItem(PK)}
       else alert(r.error||'로그인하지 못했습니다');
       go(st);
     }).catch(function(){alert('로그인 서버에 연결하지 못했습니다');go(st)});

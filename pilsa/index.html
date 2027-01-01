@@ -118,7 +118,7 @@ select{font-size:19px}
 .fr{display:flex;gap:10px}.fr input{flex:1;min-width:0}.fr .btn{flex:none;padding:12px 22px}
 .fi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}.fi b{font-size:22px}.fi i{font-style:normal;color:var(--br2);letter-spacing:.06em;margin-left:8px;white-space:nowrap}.fi small{display:block;font-size:16px;font-weight:400;color:#6b5a4e}.fi .btn{font-size:18px;min-height:52px;padding:10px 18px}.fi.off b{color:#8a7a6e}
 a.lk{text-decoration:none;color:inherit;cursor:pointer}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101f"></script>
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -445,7 +445,8 @@ function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
  fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
   if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
- if(!WHO&&LilyAuth.apps&&LilyAuth.apps().length)$('admTab').classList.remove('hide')}
+ if(!WHO&&(LilyAuth.apps().length||ME().kp))$('admTab').classList.remove('hide');
+ if(location.hash==='#admin'){history.replaceState(null,'',location.pathname);if(!WHO&&LilyAuth.apps().length)setTimeout(()=>$('admTab').click())}}
 $('go').onclick=()=>{if(ME())start();else LilyAuth.login('/pilsa/')};
 /* 들어올 때: 추가한 가족이 없으면 바로 필사 화면, 있으면 '누가 읽나요?'부터. 고른 뒤 3시간이 지나 다시 오면 또 여쭘 */
 const SK='pilsa_who',FK=()=>'pilsa_fam_'+own(),ASK=3*36e5;
@@ -517,5 +518,5 @@ $('nForm').onsubmit=e=>{e.preventDefault();codes({op:'add',name:$('nName').value
 function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
-</script><script src="runners.js?v=1"></script><script src="race.js?v=20270105"></script></body></html>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){if((ME()||{}).kp)return LilyAuth.login('/pilsa/#admin');show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
+</script><script src="runners.js?v=1"></script><script src="race.js?v=20270106"></script></body></html>
