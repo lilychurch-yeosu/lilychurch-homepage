@@ -45,7 +45,7 @@ async function turn(s,must){if(s.run)await s.run;if(!ready||dead||S!==s&&!must||
   /* 너무 느린 기기에서는 그만두고 녹음만 함 */
   slow=performance.now()-t0>6000?slow+1:0;if(slow>2&&W){W.onerror();return}
   if(h&&s.gen===gen&&s.tr.hear(h,at)){s.moved=true;if(S===s)tell(s)}}finally{s.run=null;go()}}
-function loop(s){if(S!==s)return;const t=performance.now();
+function loop(s){if(S!==s)return;if(!s.hold&&ctx.state!=='running')ctx.resume().catch(()=>{});const t=performance.now();
  Promise.resolve(s.hold?0:turn(s)).then(()=>{if(S!==s)return;
   if(!s.hold&&!s.ended&&s.moved&&s.n>=s.N&&s.w-s.loud>RATE*1.2){s.ended=true;s.cb.end()}
   setTimeout(()=>loop(s),Math.max(150,Math.min(1500,(performance.now()-t)*.4)))})}
