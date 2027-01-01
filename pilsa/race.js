@@ -1,7 +1,7 @@
 /* 성경 필사 '함께 달리기' 순위판 (2027-01)
    pilsa/index.html 맨 아래에서 불러온다. 진행 기록(D)과 성경 구절 수(P)는 index.html의 것을 쓴다.
    한 절이 한 걸음. 본문마다 쓴 절과 읽은 절 중 큰 값을 센다.
-   D.run = {raw: 지금 기록의 걸음, x: '처음부터 다시'로 지워진 걸음, rs: 그때 시각, m: 달, b: 달 첫날의 걸음, k: 고른 캐릭터}
+   D.run = {raw: 지금 기록의 걸음, x: '처음부터 다시'로 지워진 걸음, rs: 그때 시각, m: 달, b: 달 첫날의 걸음, k: 고른 캐릭터, n: 지은 이름}
    서버(홈페이지 회원 앱스스크립트)에 action 'race'가 없으면 아무것도 보이지 않는다. */
 (() => {
 "use strict";
@@ -35,13 +35,13 @@ function countSteps(d) {
 const thisMonth = () => ymd(new Date()).slice(0,7);
 function tally() {
   const raw = countSteps(D), old = D.run, rs = D.rs||0;
-  const run = Object.assign({raw,x:0,rs,m:thisMonth(),b:raw,k:""},old);
+  const run = Object.assign({raw,x:0,rs,m:thisMonth(),b:raw,k:"",n:""},old);
   if (run.rs !== rs) { run.x += Math.max(0,run.raw-raw); run.rs = rs; }   /* 처음부터 다시 해도 달려온 걸음은 남는다 */
   if (run.m !== thisMonth()) { run.b = run.raw+run.x; run.m = thisMonth(); }
   run.raw = raw;
   D.run = run;
   const t = raw+run.x;
-  return {t,m:run.m,s:Math.max(0,t-run.b),k:run.k};
+  return {t,m:run.m,s:Math.max(0,t-run.b),k:run.k,n:run.n};
 }
 
 /* ---------- 화면 ---------- */
@@ -368,6 +368,12 @@ tbody td:last-child {
 .person-name {
   white-space: nowrap;
 }
+.real-name {
+  color: var(--quiet);
+  font-size: .9375rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
 .me td {
   background: var(--soft);
   font-weight: 700 !important;
@@ -460,6 +466,28 @@ tbody td:last-child {
   font-weight: 700;
 }
 #choices svg { display: block; width: 100%; height: 104px; overflow: visible; }
+.naming {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.naming label { flex-shrink: 0; font-weight: 600; }
+#nick {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(31,66,77,.45);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+#nick:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+#picker .hint { margin: 8px 0 0; font-size: .9375rem; }
 #done {
   display: block;
   width: 100%;
@@ -672,9 +700,14 @@ tbody td:last-child {
 </main>
 <dialog id="picker" aria-labelledby="pickTitle">
   <h2 id="pickTitle">내 캐릭터 고르기</h2>
-  <p>누구로 달리고 싶으세요? 언제든 바꿀 수 있어요.</p>
+  <p>고르고, 이름도 지어 주세요.</p>
   <div id="choices" role="radiogroup" aria-labelledby="pickTitle"></div>
-  <button type="button" id="done">이 캐릭터로 달리기</button>
+  <div class="naming">
+    <label for="nick">이름</label>
+    <input id="nick" type="text" maxlength="6" autocomplete="off" enterkeyhint="done" aria-describedby="nickHint">
+  </div>
+  <p class="hint" id="nickHint">여섯 글자까지 쓸 수 있어요. 언제든 바꿀 수 있어요.</p>
+  <button type="button" id="done">이 모습으로 달리기</button>
 </dialog>`;
 
 const board = (hooks => {
@@ -794,7 +827,7 @@ const board = (hooks => {
       person.className = "person";
       const text = document.createElement("span");
       text.className = "person-name";
-      text.textContent = p.name || "성도";
+      text.textContent = p.nick || p.name || "성도";
       person.appendChild(text);
 
       if (mine) {
@@ -802,6 +835,12 @@ const board = (hooks => {
         badge.className = "me-tag";
         badge.textContent = "나";
         person.appendChild(badge);
+      }
+      if (p.nick && p.name && p.nick!==p.name) {
+        const real = document.createElement("span");
+        real.className = "real-name";
+        real.textContent = p.name;
+        person.appendChild(real);
       }
       name.appendChild(person);
 
@@ -1737,7 +1776,7 @@ const board = (hooks => {
   function render(next,reason = "refresh") {
     stopAnimation();
 
-    const sign = list => list.map(p => p.id+(p.kind||"")).sort().join();
+    const sign = list => list.map(p => p.id+(p.kind||"")+(p.nick||"")).sort().join();
     if (geometry && sign(current)!==sign(next)) {
       count = next.length;
       current = next;
@@ -1883,8 +1922,9 @@ const board = (hooks => {
       }
       if (w) {
         const gap = Math.abs(w.p.score-me.score);
-        const title = w.step===0 ? `${w.p.rank}위 나` : `${w.p.rank}위${w.p.name ? " "+w.p.name : ""}`;
-        const note = w.step===0 ? "" : gap===0 ? "나란히" : `${fmt(gap)}절 ${w.step<0 ? "앞" : "뒤"}`;
+        const called = w.p.nick || w.p.name;
+        const title = called || (w.step===0 ? "나" : `${w.p.rank}위`);
+        const note = [called ? `${w.p.rank}위` : "", w.step===0 ? "나" : gap===0 ? "나란히" : `${fmt(gap)}절 ${w.step<0 ? "앞" : "뒤"}`].filter(Boolean).join(" · ");
         if (c.who.textContent!==title) c.who.textContent = title;
         if (c.gap.textContent!==note) c.gap.textContent = note;
       }
@@ -1919,6 +1959,8 @@ const board = (hooks => {
   }
 
   /* 내 캐릭터 고르기 */
+  let pick = "";
+  const wordOf = kind => (CHOICES.find(c => c[0]===kind) || ["",""])[1];
   const samples = CHOICES.map(([kind,word]) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -1926,23 +1968,38 @@ const board = (hooks => {
     const pic = svg("svg",{viewBox:"14 8 72 92","aria-hidden":"true"},button);
     const character = cute.makeCharacter(kind,pic,true);
     button.append(word);
-    button.addEventListener("click",() => wear(kind));
+    button.addEventListener("click",() => mark(kind));
     $("choices").appendChild(button);
     return {kind,button,character};
   });
-  function mark() {
-    samples.forEach(c => c.button.setAttribute("aria-checked",String(c.kind===myKind)));
+  /* 이름을 직접 고치지 않았으면 캐릭터를 바꿀 때 기본 이름도 따라 바뀐다 */
+  function mark(kind) {
+    const typed = $("nick").value.trim();
+    if (!typed || typed===wordOf(pick)) $("nick").value = wordOf(kind);
+    pick = kind;
+    samples.forEach(c => c.button.setAttribute("aria-checked",String(c.kind===kind)));
   }
-  function wear(kind) {
-    if (kind===myKind) return;
+  function openPicker() {
+    if ($("picker").open) return;
+    pick = "";
+    $("nick").value = current.find(p => p.id===SELF)?.nick || "";
+    mark(myKind);
+    $("picker").showModal();
+  }
+  function decide() {
+    const nick = Array.from($("nick").value.replace(/\s+/g," ").trim()).slice(0,6).join("") || wordOf(pick);
+    $("picker").close();
+    wear(pick,nick);
+  }
+  function wear(kind,nick) {
     myKind = kind;
-    mark();
-    hooks.wear(kind);
-    for (const key of ["month","all"]) source[key].forEach(p => { if (p.id===SELF) p.kind = kind; });
+    hooks.wear(kind,nick);
+    for (const key of ["month","all"]) source[key].forEach(p => { if (p.id===SELF) { p.kind = kind; p.nick = nick; } });
     if (current.length) render(readRanking(period));
   }
-  $("choose").addEventListener("click",() => { mark(); $("picker").showModal(); });
-  $("done").addEventListener("click",() => $("picker").close());
+  $("choose").addEventListener("click",openPicker);
+  $("done").addEventListener("click",decide);
+  $("nick").addEventListener("keydown",e => { if (e.key==="Enter" && !e.isComposing) { e.preventDefault(); decide(); } });
   $("picker").addEventListener("click",e => { if (e.target===$("picker")) $("picker").close(); });
 
   $("pause").addEventListener("click",() => {
@@ -1999,7 +2056,7 @@ const board = (hooks => {
   }
 
   return {
-    /* 서버에서 받은 순위를 그린다. {month:[{id,score,name,kind}], all:[...]}, 나의 id */
+    /* 서버에서 받은 순위를 그린다. {month:[{id,score,name,nick,kind}], all:[...]}, 나의 id */
     update(data,self) {
       SELF = self;
       source.month = data.month;
@@ -2015,7 +2072,7 @@ const board = (hooks => {
       $("state").hidden = false;
       $("board").hidden = true;
     },
-    choose() { mark(); if (!$("picker").open) $("picker").showModal(); },
+    choose: openPicker,
     run(on) {
       if (on===running) return;
       running = on;
@@ -2028,7 +2085,7 @@ const board = (hooks => {
     }
   };
 })({
-  wear(kind) { tally(); D.run.k = kind; save(); }
+  wear(kind,nick) { tally(); D.run.k = kind; D.run.n = nick; save(); }
 });
 
 /* ---------- 필사 화면과 잇기 ---------- */
