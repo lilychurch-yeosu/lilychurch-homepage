@@ -122,7 +122,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 .vl span{word-break:keep-all}.vl.now{background:#fff;border-left-color:var(--br2);color:#2b211b}
 .flw{font-style:normal;border-radius:4px;box-shadow:inset 0 -3px transparent;transition:background .2s,box-shadow .2s}.flw.fln{background:rgba(31,66,77,.13);box-shadow:inset 0 -3px #1f424d}
 .fl{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:18px;font-weight:700;color:var(--br2);cursor:pointer}.fl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--br2)}.fl.hide{display:none}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=3"></script><script src="follow/follow.js?v=3"></script><script src="note.js?v=1"></script>
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=3"></script><script src="follow/follow.js?v=3"></script><script src="note.js?v=2"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -278,7 +278,7 @@ function readings(i,c=D.course){
  return []}
 function dayDone(i){return readings(i).every(r=>D.r[r.k])}
 function show(v){['login','me','admin','who2','fam','note'].forEach(s=>$(s).classList.toggle('hide',s!==v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam|note/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2')}
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam|note/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2');if(window.noteClose)noteClose()}
 function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));if($('ntGo'))$('ntGo').classList.toggle('hide',p==='work');window.scrollTo(0,0)}
 function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
  if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
@@ -553,7 +553,7 @@ function codes(b){return LilyAuth.api(Object.assign({action:'codes',token:ME().t
    if(a==='renew'&&!confirm(n+'님께 새 번호를 만들까요?\n지금 번호로는 더 들어올 수 없습니다. 기록은 그대로입니다.'))return;
    if(a==='stop'&&!confirm(n+'님의 참여를 그만둘까요?\n순위에서 빠집니다. 기록은 남아 있고, 언제든 다시 시작할 수 있습니다.'))return;codes({op:a,id:el.dataset.id})});return true}).catch(()=>{$('nMsg').textContent='인터넷 연결을 확인해 주세요.'})}
 $('nForm').onsubmit=e=>{e.preventDefault();codes({op:'add',name:$('nName').value}).then(ok=>{if(ok)$('nName').value=''})};
-function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();
+function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();if(window.noteAdmin)noteAdmin();
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){if((ME()||{}).kp)return LilyAuth.login('/pilsa/#admin');show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
