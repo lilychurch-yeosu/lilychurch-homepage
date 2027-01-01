@@ -375,6 +375,14 @@ body.phon{background:#0b0d10}
 </style>
 <style>body>header,.drw,.mbar{display:none!important}</style>
 <style>
+/* 첫 화면 맨 아래 달리는 꼬마들: 누르면 성경필사로. 이름과 순위는 보이지 않는다(로그인한 성도에게만) */
+#ph .runband{position:relative;z-index:2;display:block;background:#F7F5F0;color:#1F424D;text-align:center;text-decoration:none;padding:44px 20px 48px;word-break:keep-all}
+#ph .runband .rt{display:block;font-family:'Nanum Myeongjo',serif;font-weight:700;font-size:clamp(23px,3vw,32px);line-height:1.45;letter-spacing:-.04em}
+#ph .runband svg{display:block;width:100%;height:186px;margin:14px 0 20px;overflow:hidden}
+#ph .runband .rb{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 38px;border-radius:999px;background:#1F424D;color:#F7F5F0;font-size:19px;font-weight:700}
+@media(max-width:760px){#ph .runband{padding:36px 0 40px}#ph .runband svg{height:160px;margin:10px 0 16px}}
+</style>
+<style>
 /* 성경필사 바로가기: 휴대폰은 첫 화면의 아래 빠른 메뉴에, 컴퓨터는 첫 화면 단추 줄에 */
 #ph .a3{background:#F7F5F0;color:#1F424D;font-weight:700}#ph .a3:after{content:'→'}
 #phx .dock a.dp{display:none}
@@ -437,6 +445,10 @@ body.phon #phx .dock a.dp{display:flex;background:#F7F5F0;color:#1F424D;font-wei
 <p class="p fd" style="margin:0 auto">여수시 문수5길 12, 백합교회당입니다.<br>길이 헷갈리시면 061-652-4884로 전화 주세요.</p><p class="fd" style="margin-top:22px;font-size:14px;opacity:.75">담임목사 홍광래</p>
 <div class="act fd" style="justify-content:center"><a class="a a1" href="https://map.naver.com/p/search/%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C" target="_blank" rel="noopener">네이버 지도</a><a class="a a2" href="tel:0616524884">전화 걸기</a></div></div></section>
 </div>
+<a class="runband" id="runband" href="/pilsa/" aria-label="성경필사 하러 가기">
+<span class="rt">말씀을 쓰고 읽으며, 함께 달려요</span>
+<svg id="runsvg" aria-hidden="true"></svg>
+<span class="rb">성경필사 하러 가기</span></a>
 <div class="phf">여수백합교회 LILY CHURCH · (59703) 전라남도 여수시 문수5길 12 · TEL 061-652-4884 · <a href="mailto:office@lilychurch.or.kr" style="color:inherit;white-space:nowrap">office@lilychurch.or.kr</a> · <a href="#admin" style="color:inherit">관리자</a></div>
 </div>
  <div id="hero" hidden></div>
@@ -1583,5 +1595,26 @@ body.phon{background:#0b0d10}
 @media(max-width:760px){#ph{--d:44px;--g:12px;--e:120px;--x:22px}#ph .phm section+section{min-height:78vh;scroll-margin-top:84px}#ph .phm section+section .en{font-size:calc(16px*var(--phfs));line-height:1.5;margin-bottom:10px}}
 @media(max-height:640px){#ph{--d:36px}}
 </style>
+<script>
+/* 첫 화면 맨 아래 달리는 꼬마들. 화면에 보일 때만 그림 파일을 받고 움직인다 */
+(()=>{const band=document.getElementById('runband'),box=document.getElementById('runsvg');if(!band||!window.IntersectionObserver)return;
+const NS='http://www.w3.org/2000/svg',still=matchMedia('(prefers-reduced-motion:reduce)');let kids=null,marks=[],road,seen=false,on=false,last=0,clock=0,asked=false;
+const order=['uncle','youth','me','grandma','child','girl','elder','aunt'];
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);box.appendChild(e);return e};
+function draw(){const w=box.clientWidth,h=box.clientHeight;if(!w||!kids)return;
+ const size=w<760?96:118,gap=w<760?112:Math.min(190,w/8),base=h-22,span=gap*kids.length;
+ road.setAttribute('d','M0 '+base+'H'+w);
+ marks.forEach((m,i)=>{const loop=w+120,x=loop-((clock*LilyRunners.stride*size/130/640+i*loop/marks.length)%loop)-60;m.setAttribute('transform','translate('+x+' '+(base+8+(i%2)*6)+')')});
+ /* 좁은 화면에서는 여덟 명이 차례로 지나간다. 넓으면 제자리에서 달린다 */
+ kids.forEach((k,i)=>{let x=w>=span?(w-span)/2+gap*(i+.5)+Math.sin(clock/1900+i*1.7)*8:((i*gap+clock*.03)%span+span)%span-gap*.6;
+  LilyRunners.drawCharacter(k,x,base,size,clock/(600+(i*37)%70)+i*.33,1)})}
+function tick(t){if(!on)return;clock+=last?Math.min(50,t-last):0;last=t;draw();requestAnimationFrame(tick)}
+function run(){const go=seen&&!!kids&&!document.hidden&&!still.matches;if(kids&&!go)draw();if(go&&!on){on=true;last=0;requestAnimationFrame(tick)}else if(!go)on=false}
+function make(){road=el('path',{fill:'none',stroke:'#1F424D','stroke-opacity':.34,'stroke-width':1.4});
+ for(let i=0;i<14;i++)marks.push(el('path',{d:'M0 0h'+(i%3?20:44),fill:'none',stroke:'#1F424D','stroke-opacity':.3,'stroke-width':1.4,'stroke-linecap':'round'}));
+ kids=order.map(k=>LilyRunners.makeCharacter(k,box,false));run()}
+new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;if(seen&&!asked){asked=true;const s=document.createElement('script');s.src='/pilsa/runners.js?v=1';s.onload=make;document.head.appendChild(s)}run()},{rootMargin:'150px'}).observe(band);
+document.addEventListener('visibilitychange',run);addEventListener('resize',()=>{if(kids&&!on)draw()})})();
+</script>
 </body>
 </html>
