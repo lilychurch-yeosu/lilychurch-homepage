@@ -700,13 +700,13 @@ tbody td:last-child {
 </main>
 <dialog id="picker" aria-labelledby="pickTitle">
   <h2 id="pickTitle">내 캐릭터 고르기</h2>
-  <p>고르고, 이름도 지어 주세요.</p>
+  <p>고르고, 이름도 바꿔 보세요.</p>
   <div id="choices" role="radiogroup" aria-labelledby="pickTitle"></div>
   <div class="naming">
     <label for="nick">이름</label>
     <input id="nick" type="text" maxlength="6" autocomplete="off" enterkeyhint="done" aria-describedby="nickHint">
   </div>
-  <p class="hint" id="nickHint">여섯 글자까지 쓸 수 있어요. 언제든 바꿀 수 있어요.</p>
+  <p class="hint" id="nickHint">함께 달리는 분들께 이 이름이 보여요.<br>여섯 글자까지, 언제든 바꿀 수 있어요.</p>
   <button type="button" id="done">이 모습으로 달리기</button>
 </dialog>`;
 
@@ -1759,7 +1759,9 @@ const board = (hooks => {
 
   /* 내 캐릭터 고르기 */
   let pick = "";
-  const wordOf = kind => (CHOICES.find(c => c[0]===kind) || ["",""])[1];
+  /* 이름 칸에는 본명이 미리 들어 있고, 바꾸고 싶은 분만 고친다 */
+  const short = text => Array.from(text.replace(/\s+/g," ").trim()).slice(0,6).join("").trim();
+  const myself = () => current.find(p => p.id===SELF) || {};
   const samples = CHOICES.map(([kind,word]) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -1771,22 +1773,18 @@ const board = (hooks => {
     $("choices").appendChild(button);
     return {kind,button,character};
   });
-  /* 이름을 직접 고치지 않았으면 캐릭터를 바꿀 때 기본 이름도 따라 바뀐다 */
   function mark(kind) {
-    const typed = $("nick").value.trim();
-    if (!typed || typed===wordOf(pick)) $("nick").value = wordOf(kind);
     pick = kind;
     samples.forEach(c => c.button.setAttribute("aria-checked",String(c.kind===kind)));
   }
   function openPicker() {
     if ($("picker").open) return;
-    pick = "";
-    $("nick").value = current.find(p => p.id===SELF)?.nick || "";
+    $("nick").value = myself().nick || short(myself().name || "");
     mark(myKind);
     $("picker").showModal();
   }
   function decide() {
-    const nick = Array.from($("nick").value.replace(/\s+/g," ").trim()).slice(0,6).join("") || wordOf(pick);
+    const nick = short($("nick").value) || short(myself().name || "");
     $("picker").close();
     wear(pick,nick);
   }
