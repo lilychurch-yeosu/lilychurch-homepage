@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;
 .opts strong{display:block;font-size:21px;color:var(--br2)}.ds{display:block;font-size:18px;color:#5d4f45}
 .opts.two label{gap:8px;padding:12px 10px}
 #cfT{text-align:center;font-size:20px;margin:-6px 0 10px}#cfT b{color:var(--br2)}#cfG{scroll-margin-bottom:24px}
-.pkfr{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.pkfr span{display:block;font-size:17px;font-weight:400}
+.pkfr{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.pkfr .btn{background:#fff;border:1.5px solid var(--br2)}.pkfr span{display:block;font-size:18px;font-weight:400}
 .dayh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dayh .nav button{font:inherit;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
 .rds{display:grid;gap:10px;margin-top:14px}
@@ -170,8 +170,8 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
    </div></fieldset>
    <fieldset id="tmF" class="hide"><legend>2. 기간과 하루 분량을 고르세요</legend><div class="opts two" id="tm"></div></fieldset>
    <div id="cfG" class="hide"><p id="cfT" aria-live="polite"></p><button class="btn" id="cfB">이 코스로 시작하기</button></div>
-   <div class="pkfr"><button type="button" class="btn ghost" id="frB">자유 필사<span>원하는 책과 장을 골라서 씁니다.</span></button></div>
-   <p class="tip" style="margin:18px 0 0;font-size:16px">처음 고른 날이 1일째입니다. 다른 코스로 바꿨다가 돌아와도 그동안의 기록은 그대로 남습니다.</p>
+   <div class="pkfr"><button type="button" class="btn ghost" id="frB">자유 필사 시작하기<span>원하는 책과 장을 골라서 씁니다.</span></button></div>
+   <p class="tip" style="margin:18px 0 0;font-size:18px">처음 고른 날이 1일째입니다. 다른 코스로 바꿨다가 돌아와도 그동안의 기록은 그대로 남습니다.</p>
   </form>
  </div>
 
@@ -443,7 +443,7 @@ $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))
 function renamed(){const s=t=>Array.from(t||'').slice(0,6).join('').trim(),o=D.nm,n=myName();if(WHO&&o&&o!==n&&D.run&&D.run.n===s(o))D.run.n=s(n);D.nm=n}
 function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=D.ver||'krv';drawHb();
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
- fetch('plan.json?v=20270105').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
+ fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
   if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
  if(!WHO&&LilyAuth.apps&&LilyAuth.apps().length)$('admTab').classList.remove('hide')}
 $('go').onclick=()=>{if(ME())start();else LilyAuth.login('/pilsa/')};
