@@ -1,0 +1,6 @@
+This Moonshine AI Model is licensed under the Moonshine AI Community License, Copyright © Moonshine AI Ltd. All Rights Reserved
+Powered by Moonshine AI.
+
+enc.onnx, dec.onnx: moonshine-tiny-ko, ONNX 8-bit quantized (onnx-community/moonshine-tiny-ko-ONNX), file names changed.
+vocab.json: made from its tokenizer.json, Hangul only.
+ort*: ONNX Runtime Web 1.x, MIT License, Copyright (c) Microsoft Corporation.
