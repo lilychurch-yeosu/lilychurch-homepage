@@ -7,11 +7,12 @@ let V=null,raf=0;
 function words(b){const t=b.querySelector('span'),o=t.textContent;t.innerHTML='';let n=0;const L=[];o.split(/(\s+)/).forEach(w=>{const k=core(w).length;if(!k){t.append(w);return}const e=document.createElement('em');e.className='flw';e.textContent=w;t.append(e);L.push([e,n,n+k]);n+=k});return {o,t,L}}
 function plain(){if(V&&V.w){V.w.t.textContent=V.w.o;V.w=null;V.b.classList.remove('now');V.b=null}}
 /* 손으로 본문을 움직이시면 쉬었다가, 5초 뒤 목소리가 새로 들리면 다시 따라감 */
-function hand(){if(V){V.hand=performance.now()+5000;V.goal=null;V.go=false;V.y=V.f.scrollTop}}
+function hand(){if(V){V.hand=performance.now()+5000;V.goal=null;V.v=0;V.y=V.f.scrollTop}}
 function glide(t){raf=0;if(!V)return;const f=V.f,dt=Math.min(.05,(t-(V.t||t))/1000);V.t=t;if(Math.abs(f.scrollTop-V.y)>40&&V.y>=0)hand();
  if(V.goal&&V.goal.isConnected&&!V.rest){const fr=f.getBoundingClientRect(),y=V.goal.getBoundingClientRect().top-fr.top,d=y-f.clientHeight*.35,max=f.scrollHeight-f.clientHeight;
-  if(V.go?Math.abs(d)<3:d<f.clientHeight*.12&&d>-f.clientHeight*.25)V.go=false;else V.go=true;
-  if(V.go){const a=Math.abs(d),h=f.clientHeight,v=a>h?900:a>h*.5?90:30;V.y=Math.max(0,Math.min(max,V.y+Math.sign(d)*Math.min(v*dt,a)));f.scrollTop=V.y}}
+  /* 멈췄다 갔다 하지 않게 거리에 맞춰 부드럽게. 위로는 앞 절을 다시 읽으실 때만 되돌림 */
+  const h=f.clientHeight,u=d>2?Math.min(d>h?400:80,d*.5):d<-h*.25?Math.max(-80,d*.5):0;
+  V.v=(V.v||0)+(u-(V.v||0))*Math.min(1,dt*3);if(Math.abs(V.v)>.5){V.y=Math.max(0,Math.min(max,V.y+V.v*dt));f.scrollTop=V.y}}else V.v=0;
  raf=requestAnimationFrame(glide)}
 const View={open(f){this.close();V={f,y:f.scrollTop,t:0,hand:0,goal:null,w:null,b:null};
   if(!f.dataset.fl){f.dataset.fl=1;['touchstart','touchmove','wheel','pointerdown'].forEach(e=>f.addEventListener(e,hand,{passive:true}))}raf=requestAnimationFrame(glide)},
