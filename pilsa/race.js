@@ -641,6 +641,8 @@ tbody td:last-child {
 :host([mini]) .encouragement { margin-top: 4px; font-size: 1.0625rem; }
 :host([mini]) .near { margin-top: 8px; }
 :host([mini]) .course { height: 0; margin: 0; overflow: hidden; visibility: hidden; }
+:host([early]) #choose { visibility: hidden; }                       /* 서버 기록을 맞추기 전에는 캐릭터를 바꾸지 않는다 */
+:host([alone]) .ranking, :host([alone]) .more { visibility: hidden; }
 :host([mini]) .more { display: block; width: 100%; min-height: 52px; margin-top: 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: transparent; font-size: 1.0625rem; font-weight: 600; }
 </style>
 <main class="page">
@@ -773,6 +775,7 @@ const board = (hooks => {
     return svg("path",{d,...attrs},parent);
   }
 
+  let aloneText = "함께 달리는 분들을 부르고 있어요.";   /* 순위가 오기 전, 나 혼자 달릴 때의 말 */
   function updateText(data,animate = false) {
     const me = data.find(p => p.id === SELF);
     const before = data[me.position-1];
@@ -797,6 +800,7 @@ const board = (hooks => {
         : `<strong>${fmt(remaining)}절</strong>만 더 가면 앞선 분과 나란히 달려요.`;
     }
 
+    if (host.hasAttribute("alone")) message = aloneText;
     if ($("message").innerHTML !== message) {
       $("message").innerHTML = message;
     }
@@ -1294,7 +1298,7 @@ const board = (hooks => {
         const gap = Math.abs(w.p.score-me.score);
         const called = w.p.nick || w.p.name;
         const title = called || (w.step===0 ? "나" : `${w.p.rank}위`);
-        const note = [called ? `${w.p.rank}위` : "", w.step===0 ? "나" : gap===0 ? "나란히" : `${fmt(gap)}절 ${w.step<0 ? "앞" : "뒤"}`].filter(Boolean).join(" · ");
+        const note = [called && !host.hasAttribute("alone") ? `${w.p.rank}위` : "", w.step===0 ? "나" : gap===0 ? "나란히" : `${fmt(gap)}절 ${w.step<0 ? "앞" : "뒤"}`].filter(Boolean).join(" · ");
         if (c.who.textContent!==title) c.who.textContent = title;
         if (c.gap.textContent!==note) c.gap.textContent = note;
       }
@@ -1441,6 +1445,7 @@ const board = (hooks => {
       $("state").hidden = false;
       $("board").hidden = true;
     },
+    note(text) { $("message").textContent = aloneText = text; },
     choose: openPicker,
     run(on) {
       if (on===running) return;
@@ -1469,9 +1474,10 @@ document.querySelector('.tabs [data-v="me"]').after(tab);
 const wrap = document.querySelector("main.wrap"), hero = document.querySelector("#me .hero"), work = document.getElementById("work");
 function place() {
   const full = view === "race";
-  const mini = ready && view === "me" && !!D.course && work.classList.contains("hide");
+  const mini = !gone && view === "me" && !!D && !!P && !!ME() && !!D.course && work.classList.contains("hide");
   if (full && host.previousElementSibling !== wrap) wrap.after(host);
   if (!full && host.previousElementSibling !== hero) hero.after(host);
+  if (mini && !ready && !drawn) early();
   host.toggleAttribute("mini",!full);
   host.classList.toggle("hide",!full && !mini);
   wrap.classList.toggle("hide",full);
@@ -1482,7 +1488,30 @@ function place() {
 }
 
 const baseSave = save, baseShow = show;
-let synced = false, open_ = false, busy = false, timer = 0, asked = false, ready = false, view = "me";
+let synced = false, open_ = false, busy = false, timer = 0, asked = false, ready = false, view = "me", drawn = false, gone = false;
+
+/* 서버 답(몇 초)을 기다리지 않고 달리는 모습부터 보인다. 지난번 순위가 있으면 그것을, 처음이면 나 혼자 달리는 모습을 먼저 그린다.
+   이 기기에 남기는 지난 순위에는 다른 분의 이름을 넣지 않는다 */
+const pastKey = () => key()+"_race";
+function early() {
+  let past = null;
+  try { past = JSON.parse(localStorage.getItem(pastKey())); } catch (e) {}
+  if (past && past.m !== thisMonth()) past = null;
+  drawn = true;
+  host.setAttribute("early","");
+  if (past) return board.update(past,past.self);
+  const run = D.run||{}, me = [{id:0,score:1,name:myName(),nick:run.n||"",kind:run.k||""}];
+  host.setAttribute("alone","");
+  board.update({month:me,all:me},0);
+}
+function keep(r) {
+  const bare = list => list.map(p => p.id === r.self ? p : Object.assign({},p,{name:"",nick:""}));
+  try { localStorage.setItem(pastKey(),JSON.stringify({m:thisMonth(),self:r.self,month:bare(r.month),all:bare(r.all)})); } catch (e) {}
+}
+function trouble(text) {
+  if (view === "race") board.say(text);
+  else if (host.hasAttribute("alone")) board.note("순위는 잠시 뒤에 보여 드릴게요.");
+}
 save = function() { if (P && D && synced) tally(); baseSave(); };
 show = function(v) {
   baseShow(v);
@@ -1498,16 +1527,24 @@ panel = function(p) { basePanel(p); if (D) place(); };   /* 본문을 펴면 접
 function askOnce() { if (!D.run.k && !asked) { asked = true; board.choose(); } }
 
 function refresh() {
-  if (busy || !D || !P || !ME()) return Promise.resolve();
+  if (busy || !synced || !D || !P || !ME()) return Promise.resolve();
   busy = true;
   const run = tally();
   return api({action:"race",run}).then(r => {
-    if (!r.ok) { if (open_) board.say("순위를 불러오지 못했어요. 잠시 뒤에 다시 보여 드릴게요."); return; }
+    if (!r.ok) {
+      if (!ready && /알 수 없는/.test(r.error||"")) { gone = true; place(); }
+      else trouble("순위를 불러오지 못했어요. 잠시 뒤에 다시 보여 드릴게요.");
+      return;
+    }
+    host.removeAttribute("early");
+    host.removeAttribute("alone");
     board.update(r,r.self);
+    drawn = true;
+    keep(r);
     tab.classList.remove("hide");
     if (!ready) { ready = true; place(); }
     if (view === "race") askOnce();
-  }).catch(() => { if (open_) board.say("인터넷 연결을 확인해 주세요."); })
+  }).catch(() => { trouble("인터넷 연결을 확인해 주세요."); })
     .finally(() => { busy = false; });
 }
 tab.onclick = () => show("race");
@@ -1516,5 +1553,6 @@ document.addEventListener("visibilitychange",() => { if (open_ && !document.hidd
 
 /* 로그인해 서버 기록까지 맞춘 뒤(index.html의 enter가 부름)에 걸음을 센다 */
 window.raceReady = () => { synced = true; refresh(); };
+if (D && P) place();
 if (window.raceWaiting) window.raceReady();
 })();
