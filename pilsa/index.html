@@ -29,6 +29,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--br)}
 textarea{min-height:120px;font-size:24px;margin-top:12px}
 .bar{height:16px;background:var(--soft);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--br)}
 .prog{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:17px}
+.pgAt{word-break:keep-all;font-size:22px;font-weight:700;margin:0 0 4px}.pgB{margin-top:18px}.pgB h3{font-size:19px;margin:0 0 6px;color:var(--br2)}.pgL{display:flex;justify-content:space-between;gap:12px;font-size:19px;line-height:1.7}.pgL b{white-space:nowrap}.pgB .bar{margin-top:8px}
 .big{font-size:44px;font-weight:900;color:var(--br2);line-height:1}
 .msg{margin-top:12px;font-weight:700;color:var(--ok);min-height:1.6em}
 table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}
@@ -122,7 +123,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 .vl span{word-break:keep-all}.vl.now{background:#fff;border-left-color:var(--br2);color:#2b211b}
 .flw{font-style:normal;border-radius:4px;box-shadow:inset 0 -3px transparent;transition:background .2s,box-shadow .2s}.flw.fln{background:rgba(31,66,77,.13);box-shadow:inset 0 -3px #1f424d}
 .fl{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:18px;font-weight:700;color:var(--br2);cursor:pointer}.fl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--br2)}.fl.hide{display:none}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=5"></script><script src="follow/follow.js?v=5"></script><script src="note.js?v=2"></script>
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=5"></script><script src="follow/follow.js?v=5"></script><script src="note.js?v=5"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -219,13 +220,11 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
  </div>
 
  <div class="card" id="pr"><h2>나의 진행</h2>
-  <div style="display:flex;gap:34px;flex-wrap:wrap">
-   <div><div class="big" id="pD">0일</div><div class="tip">마친 날</div></div>
-   <div><div class="big" id="pP">0%</div><div class="tip">코스 진행률</div><div class="tip" id="pT"></div></div>
-   <div><div class="big" id="pV">0절</div><div class="tip">따라 쓴 구절</div></div>
-   <div><div class="big" id="pR">0절</div><div class="tip">소리 내어 읽은 구절</div></div>
-  </div>
-  <div class="bar" style="margin-top:16px"><i id="pB" style="width:0"></i></div>
+  <p class="pgAt hide" id="pAt"></p>
+  <div class="pgB" id="pDayB"><h3 id="pDayH">이 날 분량</h3><div id="pDayT"></div><div class="bar"><i id="pDayI" style="width:0"></i></div></div>
+  <div class="pgB"><h3 id="pAllH">코스 전체</h3><div id="pAllT"></div><div class="bar"><i id="pB" style="width:0"></i></div></div>
+  <p class="tip" style="margin:8px 0 0">장은 끝까지 마치신 장만 셉니다.</p>
+  <div class="pgB"><div class="pgL"><span>마친 날</span><b id="pD">0일</b></div><div class="pgL"><span>따라 쓴 구절</span><b id="pV">0절</b></div><div class="pgL"><span>소리 내어 읽은 구절</span><b id="pR">0절</b></div></div>
  </div>
 </section>
 
@@ -292,16 +291,26 @@ function drawDay(){const n=LEN[D.course],t=todayIdx();day=Math.max(0,Math.min(n-
  document.querySelectorAll('.rd').forEach(b=>b.onclick=()=>open(readings(day).find(r=>r.k===b.dataset.k)));stats()}
 /* 진행률은 구절 기준(12-23): 다 쓴 본문은 전체 절, 쓰는 중인 본문은 쓴 절만큼. 날짜를 다 마쳐야만 오르던 방식은 10절을 써도 0%였음 */
 function vcount(r){return r.s.reduce((t,x)=>{const n=P.vc[x[0]-1][x[1]-1];const a=x[2]||1,z=x[3]||n;return t+Math.max(0,z-a+1)},0)}
-let TOT={};function total(c){if(TOT[c])return TOT[c];let t=0;for(let i=0;i<LEN[c];i++)readings(i).forEach(r=>t+=vcount(r));return TOT[c]=t}
-function doneV(r){const n=vcount(r);if(D.r[r.k])return n;const v=(D.vt&&D.vt[r.k]!=null)?D.vt[r.k]:((D.pos&&D.pos[r.k])||0);return Math.min(n,Math.max(v,(D.rt||{})[r.k]||0))}
+function doneV(r){const n=vcount(r);if((r.k[0]==='f'?D.f:D.r)[r.k])return n;const v=(D.vt&&D.vt[r.k]!=null)?D.vt[r.k]:((D.pos&&D.pos[r.k])||0);return Math.min(n,Math.max(v,(D.rt||{})[r.k]||0))}
 /* 소리 내어 읽은 절 수: 다 읽은 본문은 그 본문의 절 모두, 읽는 중인 본문은 읽은 데까지 */
 const KV={};function kv(k){if(KV[k]!=null)return KV[k];let m=/^f(\d+)-(\d+)$/.exec(k),r=null;if(m)r=freeR(+m[1],+m[2]);else if((m=/^([a-z]?\d[my])(\d+)-\d+$/.exec(k))&&LEN[m[1]]>+m[2])r=readings(+m[2],m[1]).find(x=>x.k===k);return KV[k]=r?vcount(r):0}
 function readV(){let t=0;new Set([D.r,D.f,D.rt].flatMap(o=>Object.keys(o||{}))).forEach(k=>{t+=((k[0]==='f'?D.f:D.r)[k]||0)&2?kv(k):Math.min(kv(k),(D.rt||{})[k]||0)});return t}
 function pct(x){return x<=0?'0%':x<1?x.toFixed(2)+'%':x.toFixed(1)+'%'}
-function stats(){let dd=0,dv=0;const c=D.course;if(LEN[c]&&P){for(let i=0;i<LEN[c];i++){const rs=readings(i);if(rs.every(r=>D.r[r.k]))dd++;rs.forEach(r=>dv+=doneV(r))}}
- D.days=dd;$('pD').textContent=dd+'일';const p=LEN[c]?dv/total(c)*100:0;$('pP').textContent=(c==='free'?'-':pct(p));$('pB').style.width=Math.max(p,dv?0.6:0)+'%';
- let tv=0,td=0;if(LEN[c]&&P)readings(day).forEach(r=>{tv+=vcount(r);td+=doneV(r)});$('pT').textContent=(LEN[c]&&tv)?'이 날 분량 '+Math.round(td/tv*100)+'% ('+td+'/'+tv+'절)':'';
- $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=(P?readV():0).toLocaleString()+'절'}
+/* 진행(2027-01-01 목사님 "몇 장 중에 몇 장을 읽었고 또 몇 절 중에 몇 절을 읽었고"): 장은 끝까지 읽거나 쓴 장만 셈.
+   여러 날에 나뉜 장은 조각을 모두 마쳐야 한 장. 맥체인처럼 두 번 읽는 본문은 두 번 셈 */
+function tally(rs,day){let c=0,C=0,v=0,V=0;const op={};rs.forEach(r=>{let d=doneV(r);v+=d;r.s.forEach(x=>{const n=P.vc[x[0]-1][x[1]-1],a=x[2]||1,z=Math.min(n,x[3]||n),m=Math.max(0,z-a+1),ok=d>=m,k=x[0]+'-'+x[1];d=Math.max(0,d-m);V+=m;
+  if(day){C++;if(ok)c++;return}op[k]=(a===1||op[k]==null?true:op[k])&&ok;if(z>=n){C++;if(op[k])c++;delete op[k]}})});return {c,C,v,V}}
+/* 자유 필사: 쓴 것은 비트 1, 읽은 것은 비트 2, 마치지 못한 장은 쓰거나 읽은 데까지 */
+function freeAll(){const L=[];P.vc.forEach((b,i)=>b.forEach((n,j)=>L.push(freeR(i+1,j+1))));return L}
+const pgL=(t,p)=>`<div class="pgL"><span>${t[1]}장 중</span><b>${t[0]}장</b></div><div class="pgL"><span>${t[3]}절 중</span><b>${t[2]}절 · ${p}</b></div>`;
+function pgShow(el,bar,t){const f=x=>x.toLocaleString(),p=t.V?t.v/t.V*100:0;$(el).innerHTML=pgL([f(t.c),f(t.C),f(t.v),f(t.V)],p>=100?'100%':pct(Math.min(p,99.9)));$(bar).style.width=Math.max(p,t.v?.6:0)+'%'}
+function fullAt(r){const n=doneV(r);let m=n;for(const x of r.s){const a=x[2]||1,N=P.vc[x[0]-1][x[1]-1],z=Math.min(N,x[3]||N),k=z-a+1;if(m<=k)return P.books[x[0]-1]+' '+x[1]+(x[0]===19?'편 ':'장 ')+(a+m-1)+'절';m-=k}return ''}
+function stats(){if(!P)return;const c=D.course,on=!!LEN[c];let dd=0,all=[];if(on)for(let i=0;i<LEN[c];i++){const rs=readings(i);if(rs.every(r=>D.r[r.k]))dd++;all.push(...rs)}else all=freeAll();
+ D.days=dd;$('pD').textContent=dd+'일';$('pDayB').classList.toggle('hide',!on);
+ if(on){$('pDayH').textContent='이 날 분량 ('+(day+1)+'일째)';pgShow('pDayT','pDayI',tally(readings(day),true))}
+ $('pAllH').textContent=on?'코스 전체 ('+CN[c]+')':'성경 전체';pgShow('pAllT','pB',tally(all));
+ const op=cur&&all.find(r=>r.k===cur.k),at=op&&doneV(op)?op:all.filter(r=>doneV(r)).pop();$('pAt').classList.toggle('hide',!at);if(at)$('pAt').textContent=fullAt(at)+'까지 읽거나 쓰셨습니다.';
+ $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=readV().toLocaleString()+'절'}
 /* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
 function chap(b,c){const k=tr+b+'-'+c;if(TX[k])return Promise.resolve(TX[k]);
  if(!(LilyAuth.ready()&&ME()))return Promise.reject('로그인이 필요합니다');
