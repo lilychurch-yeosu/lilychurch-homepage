@@ -374,6 +374,18 @@ body.phon{background:#0b0d10}
 @media(max-width:760px){#phx .phn{margin-left:auto}#phx .fz{padding:6px 11px;font-size:13px;min-height:36px}#phx .mbtn{margin-left:8px;padding:8px 12px;font-size:13px}#phx .logo{font-size:18px}}
 </style>
 <style>body>header,.drw,.mbar{display:none!important}</style>
+<style>
+/* 성경필사 바로가기: 휴대폰은 첫 화면의 아래 빠른 메뉴에, 컴퓨터는 첫 화면 단추 줄에 */
+#ph .a3{background:#F7F5F0;color:#1F424D;font-weight:700}#ph .a3:after{content:'→'}
+#phx .dock a.dp{display:none}
+@media(max-width:760px){#ph .a3{display:none}
+body.phon #phx .dock a.dn{display:none}
+body.phon #phx .dock{display:grid;grid-template-columns:1fr 1.1fr .7fr 1.3fr}
+body.phon #phx .dock a{min-height:56px;padding:0;letter-spacing:-.03em}
+body.phon #phx .dock a.dp{display:flex;background:#F7F5F0;color:#1F424D;font-weight:700;font-size:calc(17px*var(--phfs))}
+}
+#ph .a3:focus-visible{outline:2px solid #fff;outline-offset:3px}#phx .dock a.dp:focus-visible{outline:2px solid #1F424D;outline-offset:-6px}
+</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -387,7 +399,7 @@ body.phon{background:#0b0d10}
 <div class="mov" id="phmov" role="dialog" aria-modal="true" aria-label="전체 메뉴" hidden><div class="mbox"><button class="mx" id="phmx" aria-label="닫기">닫기 ✕</button>
 <h4>자주 찾는 곳</h4><div class="mq"><a href="#sunday">주일설교<small>이번 주 말씀 보기</small></a><a href="#jubo">교회주보<small>이번 주 주보 보기</small></a><a href="#news">교회소식<small>주일 광고 다시 보기</small></a><a href="#events">교회 행사<small>날짜와 장소</small></a><a href="#worship">예배시간<small>주일 오전 10:50</small></a><a href="#directions">오시는 길<small>지도와 전화</small></a></div><div class="mcols"><div><h4>교회안내</h4><a href="#newcomer">처음 오신 분</a><a href="#greeting">인사말</a><a href="#history">교회연혁</a><a href="#staff">섬기는 분들</a><a href="#worship">예배안내</a><a href="#directions">오시는 길</a></div><div><h4>말씀</h4><a href="#sunday">주일설교</a><a href="#wednesday">수요예배</a><a href="#revival">부흥성회</a><a href="#column">목양칼럼</a><a href="/pilsa/">성경필사</a></div><div><h4>가정교회</h4><a href="#housechurch">가정교회란</a><a href="#mokjang">목장소개</a><a href="#mokdata">목장자료실</a><a href="https://housechurchministries.org/html/main/main.php" target="_blank" rel="noopener">가정교회사역원</a></div><div><h4>교회학교</h4><a href="#schoolinfo">교회학교 안내</a></div><div><h4>나눔터</h4><a href="#events">교회 행사</a><a href="#news">교회소식</a><a href="#jubo">교회주보</a><a href="#testimony">신앙간증</a><a href="#photo">백합갤러리</a><a href="#free">자유게시판</a><a href="#data">자료실</a></div></div>
 <div class="madm"><h4>섬기는 분들 전용 <span id="phlogt">카카오로 로그인하면 맡으신 것만 보입니다</span></h4><div class="mgrid"><a href="https://script.google.com/macros/s/AKfycbyAgjWlu0GGul7ZtV6goX4HdSXiWgpAZ5PhXe5jix6QQL49QVmT9tUoWK48gw_GXYY/exec" target="_blank" rel="noopener"><b>목장일지</b><small>목자·목녀·장로·관리자</small></a><a class="ad" href="#admin"><b>목장일지 관리</b><small>목사님·관리자</small></a><a class="ad" href="#admin"><b>성도관리</b><small>목사님·교역자·목자</small></a><a class="ad" href="#admin"><b>헌금관리</b><small>장로님·재정 담당</small></a></div>
-<a class="klog" href="#" id="phlog">카카오 로그인</a></div></div></div><nav class="dock" aria-label="빠른 메뉴"><a href="#worship">예배시간<b>10:50</b></a><a href="#directions">오시는 길</a><a href="tel:0616524884">전화</a><a href="#newcomer">처음 오신 분</a></nav></div>
+<a class="klog" href="#" id="phlog">카카오 로그인</a></div></div></div><nav class="dock" aria-label="빠른 메뉴"><a href="#worship">예배시간<b>10:50</b></a><a href="#directions">오시는 길</a><a href="tel:0616524884">전화</a><a class="dn" href="#newcomer">처음 오신 분</a><a class="dp" href="/pilsa/">성경필사</a></nav></div>
 <main>
 <div class="page" id="p-home">
 <div id="ph"><div class="bg" id="phbg"><i class="on go" style="background-image:url(img/ph/sea.jpg)"></i><i style="background-image:url(img/ph/dusk.jpg)"></i><i style="background-image:url(img/ph/grass.jpg);background-position:55% 55%"></i><i style="background-image:url(img/hero-j.jpg)"></i><i style="background-image:url(img/ph/dock.jpg)"></i><i style="background-image:url(img/ph/beach.jpg)"></i></div>
@@ -400,7 +412,7 @@ body.phon{background:#0b0d10}
 <p class="p fd">백합교회는 하나님이 왕이심을 고백하고,<br>하나님 나라의 확장을 위해 힘쓰며,<br>영혼 구원하여 제자 삼는 교회입니다.</p>
 <div class="line fd"></div>
 <div class="wk fd"><span>주일예배<b>오전 10:50</b></span><span>여수시 문수5길 12</span></div>
-<div class="act fd"><a class="a a1" href="#phc4">처음 오신 분</a><a class="a a2" href="https://map.naver.com/p/search/%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C" target="_blank" rel="noopener">길찾기</a></div>
+<div class="act fd"><a class="a a1" href="#phc4">처음 오신 분</a><a class="a a2" href="https://map.naver.com/p/search/%EC%97%AC%EC%88%98%EB%B0%B1%ED%95%A9%EA%B5%90%ED%9A%8C" target="_blank" rel="noopener">길찾기</a><a class="a a3" href="/pilsa/">성경필사</a></div>
 </div></section>
 <section class="ch" id="phc1" data-bg="1"><div class="film">
 <div class="tx"><p class="en fd">이번 주 설교</p><h2 class="fd" id="phsT">이번 주 설교</h2><p class="p fd"><span id="phspMeta">홍광래 목사</span><span id="phspOne" style="display:block;margin-top:10px"></span></p><div class="act fd"><a class="a a1" id="phsy" href="#sunday">설교 다시 듣기</a><a class="a a2" href="#jubo">주보 보기</a></div></div>
