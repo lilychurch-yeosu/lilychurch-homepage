@@ -90,7 +90,7 @@ const on=(s,f)=>box().querySelectorAll(s).forEach(b=>b.onclick=()=>f(b.dataset.a
 function slots(e){const a=near(e.x,-1),z=near(e.x,1),o=[];if(a)o.push(['p',a]);o.push(['m',e.x]);if(z)o.push(['n',z]);o.push(['r1',e.x,'다시 읽기'],['r2',e.x,'한 번 더 읽기']);if(e.rd.r2)o.push(['r3',e.x,'한 번 더 읽기']);return o}
 const openA=e=>e.pr.map((p,i)=>[p,i]).filter(([p])=>p.t&&p.g==='A');
 const BACK='<button class="lnk" type="button" data-b>';
-const SAFE='<p class="t">교회 관리 화면에는 나오지 않습니다. 휴대폰을 함께 쓰는 가족은 내 이름을 누르면 볼 수 있습니다.</p>';
+const safe=()=>'<p class="t">이 묵상 노트는 본인에게만 열립니다. 마음 편히 적으세요.'+(FAM.length?' 이 휴대폰을 함께 쓰는 가족은 이름을 누르면 볼 수 있습니다.':'')+'</p>';
 /* 저녁 점검 칸(오늘 것과 어제 것이 같은 모양) */
 function eveBox(e,title){const l=openA(e);if(!l.length)return '';
  return `<div class="nt-box" data-eve="${e.id}"><h2>${title}</h2><p class="t">오늘(A) 할 일을 하셨는지 표시해 주세요.</p>`+l.map(([p,i])=>`<div class="nt-p"><p>${esc(p.t)}</p><div class="nt-g two"><button type="button" data-d="1" data-i="${i}" aria-pressed="${p.k===1}">했어요</button><button type="button" data-d="0" data-i="${i}" aria-pressed="${p.k===0}">못 했어요</button></div></div>`).join('')+
@@ -145,7 +145,7 @@ function sheet(){const bk=!old&&plan().b&&plan().b.d===today()&&at(plan().b.x)!=
   yes=prev&&prev.d<today()&&(shown.has(prev.id)||openA(prev).some(([p])=>p.k===undefined))?prev:null;if(yes)shown.add(yes.id);
  const top=old?'':(yes?eveBox(yes,day1(yes.d)+' 점검'):'')+(ev?eveBox(E,'저녁 점검'):'');
  box().innerHTML=`<p>${BACK}${old?'← 달력으로':'← 나의 필사로'}</button></p>
- <h1 tabindex="-1">${jg(E.x)}</h1>${old?'':`<p class="nt-un">${bk?`<button class="lnk" type="button" data-a="bk">↩ ${jg(bk.x)}으로 되돌아가기</button>`:''}<button class="lnk" type="button" data-a="chg">장 다시 고르기</button></p>`}<p class="t">${E.d.slice(0,4)}년 ${day1(E.d)} ${dow(E.d)}요일${!old&&E.d<today()?'에 펴신 묵상입니다':''}</p>${old?'':SAFE}
+ <h1 tabindex="-1">${jg(E.x)}</h1>${old?'':`<p class="nt-un">${bk?`<button class="lnk" type="button" data-a="bk">↩ ${jg(bk.x)}으로 되돌아가기</button>`:''}<button class="lnk" type="button" data-a="chg">장 다시 고르기</button></p>`}<p class="t">${E.d.slice(0,4)}년 ${day1(E.d)} ${dow(E.d)}요일${!old&&E.d<today()?'에 펴신 묵상입니다':''}</p>${old?'':safe()}
  ${ask?`<div class="nt-box"><h2>${jg(E.x)} 묵상을 마치셨나요?</h2><button class="btn w" type="button" data-a="nx">네, ${jg(near(E.x,1)||[1,1])}으로 넘어갈게요</button><button class="btn ln w" type="button" data-a="st">${jg(E.x)}을 이어서 할게요</button></div>`:''}${top}${old?'':carryBox()}
  <div class="s"><h2>읽을 말씀</h2>${rOpen?`<p class="t">앞뒤 장과 함께 읽고, ${jg(E.x)}을 두세 번 더 읽습니다.</p>`+sl.map((q,i)=>`<button class="nt-r${E.rd[q[0]]?' on':''}" type="button" data-s="${i}"><i>${E.rd[q[0]]?'✓':''}</i><span>${jg(q[1])}${q[2]?' '+q[2]:''}</span><em>${E.rd[q[0]]?'읽음':'읽기'}</em></button>`).join('')
   :`<button class="nt-r${dn===must.length?' on':''}" type="button" data-a="rs"><i>${dn===must.length?'✓':''}</i><span>${dn===must.length?'다 읽으셨습니다':must.length+'번 가운데 '+dn+'번 읽음'}</span><em>펴 보기</em></button>`}</div>
