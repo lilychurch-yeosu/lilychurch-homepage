@@ -3,7 +3,8 @@
 (function(){
 const LAG=8,HEAD=.5,TAIL=.7;
 let mic=null,out=null,on=false,live=false,asking=false,msg='',free=0,turn=0,touchy=false;
-const want=()=>Follow.can&&Follow.on&&!!(window.MediaRecorder&&navigator.mediaDevices);
+/* 2027-01-01 22:09 목사님 아이폰에서 녹음이 안 되어 잠시 꺼 둠. 꺼져 있으면 단추로 멈추고 잇는 본래 녹음 */
+const want=()=>localStorage.getItem('pilsa_auto')==='1'&&Follow.can&&Follow.on&&!!(window.MediaRecorder&&navigator.mediaDevices);
 /* LAG초 늦은 소리를 받는 녹음기. 말이 본문인 것을 안 뒤에도 첫소리 앞(HEAD)부터 담고, 끝소리 뒤(TAIL)까지 담음 */
 const wait=new Set();
 function Late(stream){const r=new MediaRecorder(stream,{audioBitsPerSecond:64000});let q=Promise.resolve(),begun=false,cut=false,type='',a=0,z=0;
