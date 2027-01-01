@@ -271,7 +271,7 @@ function readings(i,c=D.course){
 function dayDone(i){return readings(i).every(r=>D.r[r.k])}
 function show(v){['login','me','admin','who2','fam'].forEach(s=>$(s).classList.toggle('hide',s!==v));
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2')}
-function panel(p){hideNext();if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));window.scrollTo(0,0)}
+function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));window.scrollTo(0,0)}
 function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
  if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
  $('heroP').textContent=CN[D.course]+' · 오늘도 말씀 앞에 앉습니다.';drawDay();panel('today')}
@@ -328,13 +328,14 @@ function setRead(n){const N=cur.vs.length;
  if(n>=N){if(!isDone())justDone=true;delete D.rt[cur.k];D.ru=Date.now();mark(2)}
  else{if(justDone){box()[cur.k]&=~2;if(!box()[cur.k])delete box()[cur.k];justDone=false}D.rt[cur.k]=n;D.ru=Date.now();save();stats()}}
 function drawFull(){$('full').innerHTML=cur.vs.map((x,i)=>(x.v===1&&(i||cur.s.length>1)?'<b class="chh">'+esc(P.books[x.b-1])+' '+x.c+'장</b>':'')+`<button class="vl" data-i="${i}"><i>${x.v}</i><span>${esc(x.t)}</span></button>`).join('');
- document.querySelectorAll('.vl').forEach(b=>b.onclick=()=>tapV(+b.dataset.i));drawRead()}
+ document.querySelectorAll('.vl').forEach(b=>b.onclick=()=>tapV(+b.dataset.i));drawRead();const n=pos()%cur.vs.length,v=seenV();v>n?toPlace(v,0):toPlace(n)}
+/* 자리는 본문을 펼 때와 절을 누르실 때만 옮김. 멈추거나 다른 앱에 다녀올 때는 보던 곳 그대로 */
+function toPlace(i,gap=70){const f=$('full'),v=f.querySelectorAll('.vl')[i];f.scrollTop=v&&i?v.getBoundingClientRect().top-f.getBoundingClientRect().top+f.scrollTop-gap:0}
 function drawRead(){if(!cur||!cur.vs)return;const n=pos(),N=cur.vs.length;
  document.querySelectorAll('.vl').forEach((b,i)=>{b.classList.toggle('done',i<n);b.classList.toggle('next',i===n);b.firstChild.textContent=(i<n?'✓':'')+cur.vs[i].v});
- const nx=document.querySelector('.vl.next'),f=$('full');f.scrollTop=nx&&n?nx.getBoundingClientRect().top-f.getBoundingClientRect().top+f.scrollTop-70:0;
  $('reR').classList.toggle('hide',!n||!!rec);
- const on=!!rec,ps=on&&rec.ps,last=segs[segs.length-1],ask=!on&&last&&last.to==null;
- $('recB').classList.toggle('on',on&&!ps);$('readB').textContent=ps?'오늘은 여기까지':'끝까지 다 읽었어요';if(on)recLabel();else $('recB').textContent=n&&n<N?'● '+nm(n)+'부터 녹음':'● 녹음 시작';
+ const on=!!rec,ps=on&&rec.ps,ask=!on&&noMark();
+ $('recB').classList.toggle('on',on&&!ps);$('readB').textContent=ps?'오늘은 여기까지':'끝까지 다 읽었어요';if(on)recLabel();else $('recB').textContent=ask?'● 이어서 녹음':n&&n<N?'● '+nm(n)+'부터 녹음':'● 녹음 시작';
  $('recS').classList.toggle('ask',!!ask||ps&&!rec.mk);
  $('recS').textContent=ps?(rec.mk?nm(n-1)+'까지 표시했습니다. ‘이어서 녹음’을 누르시면 계속됩니다.':'잠시 멈췄습니다. 마지막으로 읽은 절을 눌러 두시면 자리를 기억합니다.')
   :on?(n?nm(n-1)+'까지 표시했습니다. ':'')+'녹음하고 있습니다. 편하게 읽으시고, 쉬실 때 ‘잠시 멈춤’을 누르세요.'
@@ -343,9 +344,9 @@ function drawRead(){if(!cur||!cur.vs)return;const n=pos(),N=cur.vs.length;
   :n?nm(n-1)+'까지 읽으셨습니다. 다음은 '+nm(n)+'부터입니다.':''}
 function tapV(i){if(!cur||!cur.vs)return;const n=i+1,g=rec&&rec.k===cur.k?rec:segs.find(x=>x.to==null&&x===segs[segs.length-1]||x.id===editId);
  if(g){g.to=n>=g.from?n:0;g.mk=1;if(g!==rec){editId=g.id;dbPut(g).catch(()=>{})}}
- setRead(n);if(rec&&n>=cur.vs.length)stopRec();drawRead();drawSegs();if(n>=cur.vs.length)showNext('read');else hideNext()}
+ setRead(n);if(rec&&n>=cur.vs.length)stopRec();drawRead();toPlace(n%cur.vs.length);drawSegs();if(n>=cur.vs.length)showNext('read');else hideNext()}
 $('readB').onclick=()=>{if(rec&&rec.ps){stopRec();return}if(cur&&cur.vs)tapV(cur.vs.length-1);else if(cur){stopRec();mark(2);$('recS').textContent='읽음으로 표시했습니다. 수고하셨습니다!';showNext('read')}};
-$('reR').onclick=()=>{if(!cur||!cur.vs)return;editId=0;justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead()};
+$('reR').onclick=()=>{if(!cur||!cur.vs)return;editId=0;justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead();toPlace(0)};
 /* 녹음 */
 function stopRec(){if(mr&&mr.state!=='inactive')mr.stop()}
 function recMsg(t){$('recS').classList.add('ask');$('recS').textContent=t}
@@ -360,8 +361,8 @@ $('recB').onclick=()=>{if(rec){pauseRec();return}if(busy||!cur)return;
  if(!(navigator.mediaDevices&&window.MediaRecorder)){recMsg('이 기기에서는 녹음이 되지 않습니다. 소리 내어 읽고, 마지막으로 읽은 절을 눌러 주세요.');return}
  busy=true;$('aud').pause();const r=cur;
  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{busy=false;if(cur!==r||$('work').classList.contains('hide')){s.getTracks().forEach(t=>t.stop());return}
-  if(pos()>=cur.vs.length){justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save()}
-  chunks=[];const t0=Date.now(),g={id:t0,u:key(),k:cur.k,uk:key()+'|'+cur.k,l:cur.l,from:pos()+1,to:null,acc:0,on:t0,ps:0,mk:0};
+  if(pos()>=cur.vs.length){justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead();toPlace(0)}
+  chunks=[];const t0=Date.now(),g={id:t0,u:key(),k:cur.k,uk:key()+'|'+cur.k,l:cur.l,from:(noMark()?Math.max(pos(),topV()):pos())+1,to:null,acc:0,on:t0,ps:0,mk:0};
   mr=new MediaRecorder(s,{audioBitsPerSecond:64000});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());clearInterval(tick);g.dur=rec===g?recSec():0;if(rec===g)rec=null;wake(false);
    const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});g.type=b.type;g.blob=b;
@@ -372,7 +373,20 @@ $('recB').onclick=()=>{if(rec){pauseRec();return}if(busy||!cur)return;
   mr.start();rec=g;editId=0;tick=setInterval(recLabel,500);wake(true);
   drawRead()}).catch(()=>{busy=false;recMsg('마이크 사용을 허락해 주셔야 녹음할 수 있습니다.')})};
 /* 전화가 오거나 다른 앱으로 넘어가면 그때까지의 녹음을 바로 보관 */
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRec()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();keepAt()}});
+/* 읽던 자리 지키기(2027-01-01): 다른 앱에 다녀오는 동안 휴대폰이 화면을 새로 열어도 같은 본문, 같은 절에서 이어짐.
+   기기에만 저장: o=펴 두었던 본문(3시간), v[본문 키]=맨 위에 보이던 절 번호(0부터) */
+const noMark=()=>{const l=segs[segs.length-1];return !!l&&l.to==null};
+function getAt(){try{return Object.assign({o:null,v:{}},JSON.parse(localStorage.getItem(key()+'_at')))}catch(e){return {o:null,v:{}}}}
+function putAt(f){const a=getAt();f(a);try{localStorage.setItem(key()+'_at',JSON.stringify(a))}catch(e){}}
+function topV(){const t=$('full').getBoundingClientRect().top+20;return Math.max(0,[...document.querySelectorAll('.vl')].findIndex(b=>b.getBoundingClientRect().bottom>t))}
+const seenV=()=>Math.min(cur.vs.length-1,getAt().v[cur.k]||0);
+function keepAt(){if(!cur||!cur.vs||!$('work').offsetParent)return;const i=topV(),k=cur.k;
+ putAt(a=>{delete a.v[k];if(i)a.v[k]=i;const ks=Object.keys(a.v);if(ks.length>30)delete a.v[ks[0]];
+  a.o={t:Date.now(),c:D.course,day,r:{k,l:cur.l,s:cur.s},read:document.querySelector('.rec').getBoundingClientRect().top<innerHeight/2,typ:$('typ').value}})}
+let atT=0;const keepSoon=()=>{clearTimeout(atT);atT=setTimeout(keepAt,300)};
+$('full').addEventListener('scroll',keepSoon);window.addEventListener('scroll',keepSoon);$('typ').addEventListener('input',keepSoon);window.addEventListener('pagehide',keepAt);
+function backAt(o){if(!o||Date.now()-o.t>3*36e5||location.hash||o.c!==D.course&&o.r.k[0]!=='f')return;day=o.day;goTo(o.r,o.read?'read':'write');$('typ').value=o.typ||''}
 /* 이 기기의 녹음 보관함 */
 let dbp=null;function db(){return dbp=dbp||new Promise((ok,no)=>{const q=indexedDB.open('pilsa_rec',1);q.onupgradeneeded=()=>q.result.createObjectStore('rec',{keyPath:'id'}).createIndex('uk','uk');q.onsuccess=()=>ok(q.result);q.onerror=()=>{dbp=null;no(q.error)}})}
 function tx(mode,f){return db().then(d=>new Promise((ok,no)=>{const t=d.transaction('rec',mode),q=f(t.objectStore('rec'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}))}
@@ -443,8 +457,8 @@ $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))
 function renamed(){const s=t=>Array.from(t||'').slice(0,6).join('').trim(),o=D.nm,n=myName();if(WHO&&o&&o!==n&&D.run&&D.run.n===s(o))D.run.n=s(n);D.nm=n}
 function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=D.ver||'krv';drawHb();
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
- fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
-  if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
+ fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();const at=getAt().o;home();stats();backAt(at);
+  if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}else drawRead();stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
  if(!WHO&&(LilyAuth.apps().length||ME().kp))$('admTab').classList.remove('hide');
  if(location.hash==='#admin'){history.replaceState(null,'',location.pathname);if(!WHO&&LilyAuth.apps().length)setTimeout(()=>$('admTab').click())}}
 $('go').onclick=()=>{if(ME())start();else LilyAuth.login('/pilsa/')};
