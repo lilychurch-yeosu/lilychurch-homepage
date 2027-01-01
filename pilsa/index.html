@@ -118,7 +118,11 @@ select{font-size:19px}
 .fr{display:flex;gap:10px}.fr input{flex:1;min-width:0}.fr .btn{flex:none;padding:12px 22px}
 .fi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}.fi b{font-size:22px}.fi i{font-style:normal;color:var(--br2);letter-spacing:.06em;margin-left:8px;white-space:nowrap}.fi small{display:block;font-size:16px;font-weight:400;color:#6b5a4e}.fi .btn{font-size:18px;min-height:52px;padding:10px 18px}.fi.off b{color:#8a7a6e}
 a.lk{text-decoration:none;color:inherit;cursor:pointer}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script>
+/* 읽는 곳 따라가기 */
+.vl span{word-break:keep-all}.vl.now{background:#fff;border-left-color:var(--br2);color:#2b211b}
+.flw{font-style:normal;border-radius:4px;box-shadow:inset 0 -3px transparent;transition:background .2s,box-shadow .2s}.flw.fln{background:rgba(31,66,77,.13);box-shadow:inset 0 -3px #1f424d}
+.fl{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:18px;font-weight:700;color:var(--br2);cursor:pointer}.fl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--br2)}.fl.hide{display:none}
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=1"></script><script src="follow/follow.js?v=1"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -197,9 +201,11 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
   <div class="msg" id="msg"></div>
   <div class="rec">
    <h2 style="font-size:21px;margin:0 0 6px;word-break:keep-all">소리 내어 읽기 <span id="rT" style="color:var(--br2)"></span></h2>
-   <p class="tip" style="margin:0 0 10px">읽다가 언제든 잠시 멈추셔도 됩니다. 마지막으로 읽은 절을 눌러 두시면, 며칠 뒤에도 그다음 절부터 이어집니다. 녹음은 이 휴대폰(컴퓨터)에만 남고 서버로 보내지 않습니다.</p>
+   <p class="tip" id="rcT" style="margin:0 0 10px">읽다가 언제든 잠시 멈추셔도 됩니다. 읽으신 절까지 저절로 저장되어 며칠 뒤에도 그다음 절부터 이어집니다. 다르게 저장되었으면 마지막으로 읽은 절을 눌러 주세요. 녹음과 목소리는 이 휴대폰(컴퓨터) 안에서만 쓰고 밖으로 보내지 않습니다.</p>
    <button class="btn" id="recB">● 녹음 시작</button> <button class="btn ghost" id="readB">끝까지 다 읽었어요</button>
    <div class="recs" id="recS" aria-live="polite"></div>
+   <label class="fl hide" id="flL"><input type="checkbox" id="flC">목소리를 듣고 읽는 곳 표시하기</label>
+   <p class="tip hide" id="flS" aria-live="polite" style="margin:6px 0 0"></p>
    <div class="full" id="full"></div>
    <p style="margin:10px 0 0"><button class="lnk hide" id="reR">처음부터 다시 읽기</button></p>
    <div id="segW" class="hide"><div class="dayh" style="margin-top:20px"><h2 style="font-size:19px;margin:0">내 녹음</h2><button class="btn ghost" id="allB" style="font-size:17px;padding:10px 18px">▶ 처음부터 이어 듣기</button></div>
@@ -333,18 +339,18 @@ function drawFull(){$('full').innerHTML=cur.vs.map((x,i)=>(x.v===1&&(i||cur.s.le
 function toPlace(i,gap=70){const f=$('full'),v=f.querySelectorAll('.vl')[i];f.scrollTop=v&&i?v.getBoundingClientRect().top-f.getBoundingClientRect().top+f.scrollTop-gap:0}
 function drawRead(){if(!cur||!cur.vs)return;const n=pos(),N=cur.vs.length;
  document.querySelectorAll('.vl').forEach((b,i)=>{b.classList.toggle('done',i<n);b.classList.toggle('next',i===n);b.firstChild.textContent=(i<n?'✓':'')+cur.vs[i].v});
- $('reR').classList.toggle('hide',!n||!!rec);
+ $('reR').classList.toggle('hide',!n||!!rec);$('rcT').classList.toggle('hide',!!rec);
  const on=!!rec,ps=on&&rec.ps,ask=!on&&noMark();
  $('recB').classList.toggle('on',on&&!ps);$('readB').textContent=ps?'오늘은 여기까지':'끝까지 다 읽었어요';if(on)recLabel();else $('recB').textContent=ask?'● 이어서 녹음':n&&n<N?'● '+nm(n)+'부터 녹음':'● 녹음 시작';
  $('recS').classList.toggle('ask',!!ask||ps&&!rec.mk);
- $('recS').textContent=ps?(rec.mk?nm(n-1)+'까지 표시했습니다. ‘이어서 녹음’을 누르시면 계속됩니다.':'잠시 멈췄습니다. 마지막으로 읽은 절을 눌러 두시면 자리를 기억합니다.')
-  :on?(n?nm(n-1)+'까지 표시했습니다. ':'')+'녹음하고 있습니다. 편하게 읽으시고, 쉬실 때 ‘잠시 멈춤’을 누르세요.'
+ $('recS').textContent=ps?(rec.mk?nm(n-1)+'까지 저장했습니다. ‘이어서 녹음’을 누르시면 계속됩니다.':'잠시 멈췄습니다. 마지막으로 읽은 절을 눌러 두시면 자리를 기억합니다.')
+  :on?(n?nm(n-1)+'까지 저장했습니다. ':'녹음하고 있습니다. 편하게 읽으시고, ')+'쉬실 때 ‘잠시 멈춤’을 누르세요.'
   :ask?'어디까지 읽으셨어요? 아래에서 마지막으로 읽은 절을 눌러 주세요.'
   :n>=N?'끝까지 읽으셨습니다. 수고하셨습니다!'
   :n?nm(n-1)+'까지 읽으셨습니다. 다음은 '+nm(n)+'부터입니다.':''}
 function tapV(i){if(!cur||!cur.vs)return;const n=i+1,g=rec&&rec.k===cur.k?rec:segs.find(x=>x.to==null&&x===segs[segs.length-1]||x.id===editId);
  if(g){g.to=n>=g.from?n:0;g.mk=1;if(g!==rec){editId=g.id;dbPut(g).catch(()=>{})}}
- setRead(n);if(rec&&n>=cur.vs.length)stopRec();drawRead();toPlace(n%cur.vs.length);drawSegs();if(n>=cur.vs.length)showNext('read');else hideNext()}
+ Follow.set(n);setRead(n);if(rec&&n>=cur.vs.length)stopRec();drawRead();toPlace(n%cur.vs.length);drawSegs();if(n>=cur.vs.length)showNext('read');else hideNext()}
 $('readB').onclick=()=>{if(rec&&rec.ps){stopRec();return}if(cur&&cur.vs)tapV(cur.vs.length-1);else if(cur){stopRec();mark(2);$('recS').textContent='읽음으로 표시했습니다. 수고하셨습니다!';showNext('read')}};
 $('reR').onclick=()=>{if(!cur||!cur.vs)return;editId=0;justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead();toPlace(0)};
 /* 녹음 */
@@ -353,25 +359,36 @@ function recMsg(t){$('recS').classList.add('ask');$('recS').textContent=t}
 const recSec=()=>(rec.acc+(rec.ps?0:Date.now()-rec.on))/1000;
 function recLabel(){if(rec)$('recB').textContent=rec.ps?'● 이어서 녹음':'❚❚ 잠시 멈춤 '+mmss(recSec())}
 function wake(on){if(wl){wl.release().catch(()=>{});wl=null}if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(rec&&!rec.ps)wl=w;else w.release()}).catch(()=>{})}
+/* 읽는 곳 따라가기: 소리는 이 기기 안에서만 알아듣고(follow/), 다 읽은 절은 저절로 표시 */
+const flMsg=t=>{$('flS').textContent=t;$('flS').classList.toggle('hide',!t)};
+function flMark(n){if(!rec||n<rec.from||n>=cur.vs.length)return;rec.to=n;rec.mk=1;if(n>pos())setRead(n);drawRead()}
+function flStart(s){if(!Follow.on)return;Follow.View.open($('full'));
+ Follow.start(s,cur.vs.map(x=>x.t),rec.from-1,{at:(i,k)=>Follow.View.at(i,k),done:flMark,end:()=>{if(rec&&!rec.ps)tapV(cur.vs.length-1)},
+  state:(t,p)=>flMsg(t==='load'?'읽는 곳 표시를 준비하고 있습니다'+(p?' ('+p+'%)':'')+'. 먼저 읽기 시작하셔도 됩니다.':t==='fail'?'이 휴대폰에서는 읽는 곳 표시가 되지 않습니다. 녹음은 그대로 됩니다.':'')});
+ document.querySelector('.rec').scrollIntoView({behavior:'smooth'})}
+function flStop(g){const r=cur,w=Follow.active?Follow.stop():null;Follow.View.close();flMsg('');if(w)w.then(n=>{if(n!=null&&n>=g.from&&cur===r&&!rec&&segs.includes(g)&&n>(g.to||0)){editId=g.id;tapV(n-1)}})}
+if(Follow.can){$('flL').classList.remove('hide');$('flC').checked=Follow.on}
+$('flC').onchange=()=>{Follow.on=$('flC').checked;if(!Follow.on){Follow.drop();Follow.View.close();flMsg('')}else if(rec){Follow.arm();flStart(mr.stream);if(rec.ps)Follow.pause()}};
 /* 일시정지: 같은 녹음에 이어 붙음. 일시정지를 못 하는 기기는 그 자리에서 보관 */
-function pauseRec(){if(!mr.pause){stopRec();return}if(rec.ps){if(mr.state!=='paused')return;mr.resume();rec.ps=0;rec.on=Date.now()}else{if(mr.state!=='recording')return;mr.pause();rec.acc+=Date.now()-rec.on;rec.ps=1;rec.mk=0}
- wake(!rec.ps);$('aud').pause();drawRead()}
+function pauseRec(){if(!mr.pause){stopRec();return}if(rec.ps){if(mr.state!=='paused')return;mr.resume();rec.ps=0;rec.on=Date.now();Follow.resume()}else{if(mr.state!=='recording')return;mr.pause();rec.acc+=Date.now()-rec.on;rec.ps=1;rec.mk=0;
+  if(Follow.active){const g=rec;Follow.pause().then(n=>{if(rec!==g||!g.ps||g.mk)return;if(n==null||n<g.from)drawRead();else if(n>=cur.vs.length)tapV(n-1);else flMark(n)})}}
+ wake(!rec.ps);$('aud').pause();drawRead();if(rec.ps&&Follow.ready){$('recS').classList.remove('ask');$('recS').textContent='어디까지 읽으셨는지 확인하고 있습니다.'}}
 $('recB').onclick=()=>{if(rec){pauseRec();return}if(busy||!cur)return;
  if(!cur.vs){recMsg('본문이 열린 뒤에 녹음할 수 있습니다.');return}
  if(!(navigator.mediaDevices&&window.MediaRecorder)){recMsg('이 기기에서는 녹음이 되지 않습니다. 소리 내어 읽고, 마지막으로 읽은 절을 눌러 주세요.');return}
- busy=true;$('aud').pause();const r=cur;
+ busy=true;$('aud').pause();Follow.arm();const r=cur;
  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{busy=false;if(cur!==r||$('work').classList.contains('hide')){s.getTracks().forEach(t=>t.stop());return}
   if(pos()>=cur.vs.length){justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead();toPlace(0)}
   chunks=[];const t0=Date.now(),g={id:t0,u:key(),k:cur.k,uk:key()+'|'+cur.k,l:cur.l,from:(noMark()?Math.max(pos(),topV()):pos())+1,to:null,acc:0,on:t0,ps:0,mk:0};
   mr=new MediaRecorder(s,{audioBitsPerSecond:64000});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());clearInterval(tick);g.dur=rec===g?recSec():0;if(rec===g)rec=null;wake(false);
+  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());clearInterval(tick);g.dur=rec===g?recSec():0;if(rec===g)rec=null;wake(false);setTimeout(()=>flStop(g));
    const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});g.type=b.type;g.blob=b;
    if(!b.size){drawRead();return}
    const mine=cur&&cur.k===g.k;if(mine){editId=g.id;segs.push(g);drawRead();drawSegs()}
    b.arrayBuffer().then(a=>{g.buf=a;return dbPut(g)}).then(()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})
     .catch(()=>alert('이 기기에 녹음을 보관하지 못했습니다. 아래 ‘내 녹음’에서 ‘저장’을 눌러 파일로 남겨 주세요.'))};
   mr.start();rec=g;editId=0;tick=setInterval(recLabel,500);wake(true);
-  drawRead()}).catch(()=>{busy=false;recMsg('마이크 사용을 허락해 주셔야 녹음할 수 있습니다.')})};
+  drawRead();flStart(s)}).catch(()=>{busy=false;recMsg('마이크 사용을 허락해 주셔야 녹음할 수 있습니다.')})};
 /* 전화가 오거나 다른 앱으로 넘어가면 그때까지의 녹음을 바로 보관 */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();keepAt()}});
 /* 읽던 자리 지키기(2027-01-01): 다른 앱에 다녀오는 동안 휴대폰이 화면을 새로 열어도 같은 본문, 같은 절에서 이어짐.
