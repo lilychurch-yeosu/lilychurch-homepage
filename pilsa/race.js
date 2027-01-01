@@ -1503,6 +1503,13 @@ function early() {
   const run = D.run||{}, me = [{id:0,score:1,name:ME().name,nick:run.n||"",kind:run.k||""}];
   host.setAttribute("alone","");
   board.update({month:me,all:me},0);
+  /* 내 기록을 맞추는 동안 순위만 먼저 읽어 온다(걸음은 보내지 않는다) */
+  LilyAuth.api({action:"race",token:ME().token}).then(r => {
+    if (ready || !r.ok || !r.all.some(p => p.id === r.self)) return;
+    host.removeAttribute("alone");
+    board.update(r,r.self);
+    keep(r);
+  }).catch(() => {});
 }
 function keep(r) {
   const bare = list => list.map(p => p.id === r.self ? p : Object.assign({},p,{name:"",nick:""}));
