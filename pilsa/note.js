@@ -1,0 +1,196 @@
+/* 묵상 노트(2027-01-01): 하루 한 장. 앞 장·오늘 장·뒷장을 읽고 오늘 장을 더 읽은 뒤 적고, 저녁에 A를 점검합니다.
+   칸과 차례는 목사님이 쓰시는 종이 노트를 따랐습니다.
+   글은 이 화면에서 암호(AES-GCM)로 바꾼 뒤 서버 '묵상' 탭과 이 기기에 둡니다. 푸는 열쇠는 로그인한 본인만 서버에서 받고, 기기에는 남기지 않습니다.
+   index.html의 $ esc ymd key api chap seq P tr show 를 함께 씁니다. */
+(()=>{
+const CSS=`
+#ntGo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:18px 0 0;padding:18px 20px;border:1.5px solid var(--br2);border-radius:16px;background:#fff;color:var(--br2);font:inherit;text-align:left;cursor:pointer;word-break:keep-all}
+#ntGo.hide{display:none}#ntGo b{display:block;font-family:"Noto Serif KR",serif;font-size:24px}#ntGo span span{display:block;font-size:18px;color:#5d4f45}#ntGo i{font-style:normal;font-size:24px}
+#note{max-width:680px;margin:0 auto;padding:24px 0 50px;word-break:keep-all;overflow-wrap:break-word}
+#note h1{margin:14px 0 4px;font-family:"Noto Serif KR",serif;font-size:31px;line-height:1.35;color:#2b211b}#note h1:focus{outline:none}
+#note h2{margin:0;font-size:21px;color:#2b211b}#note h2 small{font-size:18px;font-weight:400;color:#5d4f45;margin-left:6px}
+#note .s{border-top:1px solid var(--line);margin-top:26px;padding-top:22px}#note p{margin:6px 0 0}
+.nt-un{display:flex;flex-wrap:wrap;gap:0 22px}#note .t{font-size:18px;color:#5d4f45}#note .lnk{font-size:18px;min-height:44px}
+#note .btn{min-height:56px;padding:12px 20px}#note .w{display:block;width:100%;margin-top:12px}
+#note .ln{background:#fff;color:var(--br2);border:1.5px solid #a08775}
+#note textarea{display:block;width:100%;min-height:0;margin:8px 0 0;padding:0 4px;border:0;border-radius:0;font-size:20px;line-height:40px;resize:none;overflow:hidden;background:repeating-linear-gradient(transparent 0 39px,#cbbfb4 39px 40px)}
+#note textarea:focus{outline:none;background-color:#fbf8f5}#note textarea:focus-visible{box-shadow:-4px 0 0 var(--br2)}
+#note label{margin:0;font-size:21px;color:#2b211b}#note .f{margin-top:22px}
+.nt-r{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:20px;text-align:left;color:#2b211b;cursor:pointer}
+.nt-r i{flex:none;width:28px;height:28px;border:1.5px solid #897a6e;border-radius:6px;font-style:normal;font-size:20px;line-height:25px;text-align:center}.nt-r.on i{background:var(--br2);border-color:var(--br2);color:#fff}.nt-r.on{color:#6b5a4e}
+.nt-r em{margin-left:auto;font-style:normal;font-size:18px;color:var(--br2);white-space:nowrap}
+.nt-pr{border:1.5px solid #6b5a4e;border-radius:4px;padding:18px 16px;margin-top:26px}
+.nt-p{padding:14px 0 16px;border-bottom:1px solid var(--line)}.nt-p:last-of-type{border-bottom:0}.nt-p p b{color:var(--br2)}
+.nt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.nt-g.two{grid-template-columns:1fr 1fr}
+.nt-g button{min-height:52px;padding:4px;border:1.5px solid #a08775;border-radius:10px;background:#fff;color:var(--br2);font:inherit;font-size:18px;cursor:pointer}.nt-g button[aria-pressed=true]{background:var(--br2);border-color:var(--br2);color:#fff;font-weight:700}
+.nt-box{background:var(--soft);border-radius:14px;padding:18px 18px 20px;margin-top:20px}#note .nt-box textarea:focus{background-color:#fff}
+#note details{border-top:1px solid var(--line);margin-top:26px;padding-top:6px}#note summary{min-height:52px;padding:12px 0;font-size:21px;font-weight:700;color:var(--br2);cursor:pointer}
+.nt-memo{border:1.5px dashed #a08775;border-radius:4px;padding:14px 12px;margin-top:26px}
+#ntSt{position:sticky;bottom:0;margin:22px 0 0;padding:8px 0;background:#fff;text-align:center;font-size:18px;color:#5d4f45}#ntSt:empty{display:none}#ntSt.bad{color:#8f2a20;font-weight:700}
+.nt-v{margin-top:14px;font-size:21px;line-height:1.9}.nt-v div{display:flex;gap:10px;padding:5px 0}.nt-v i{flex:none;min-width:28px;font-style:normal;font-size:16px;line-height:2.5;color:var(--br)}
+.nt-l{display:block;width:100%;padding:16px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer}.nt-l b{display:block;font-size:20px;color:var(--br2)}.nt-l span{display:block;font-size:18px;color:#5d4f45}
+.nt-y,.nt-m,.nt-c{display:grid;gap:10px;margin-top:20px}.nt-m{grid-template-columns:repeat(3,1fr)}.nt-c{grid-template-columns:repeat(7,1fr);gap:4px}
+.nt-y>*,.nt-m>*,.nt-c>*{display:flex;align-items:center;justify-content:center;min-height:62px;padding:0;border:1.5px solid transparent;border-radius:12px;background:none;font:inherit;font-size:21px;color:#a89b90}.nt-c>*{min-height:48px;font-size:19px;border-radius:10px}.nt-c em{min-height:32px;font-style:normal;font-size:16px;color:#5d4f45}
+.nt-y button,.nt-m button,.nt-c button{border-color:var(--br2);color:var(--br2);font-weight:700;cursor:pointer}.nt-c button{background:var(--br2);color:#fff}
+#note button:focus-visible,#note summary:focus-visible,#ntGo:focus-visible{outline:3px solid var(--br2);outline-offset:3px}
+@media(max-width:640px){#note .btn.half{width:100%}}`;
+const PLAN='plan-0001',G={A:'오늘',B:'이번 주',C:'이번 달'};
+/* ---- 보관: N[번호]={v 암호글, o 풀린 글, d 아직 못 보냄} ---- */
+let N={},since=0,K=null,opening=null,sendT=0,sending=false,lastBad='';
+const LK=()=>key()+'_note';
+const keep=()=>{const l={};for(const i in N)l[i]=[N[i].v,N[i].d?1:0];try{localStorage.setItem(LK(),JSON.stringify({s:since,l}))}catch(e){}};
+const recall=()=>{N={};since=0;try{const a=JSON.parse(localStorage.getItem(LK()));since=a.s||0;for(const i in a.l)N[i]={v:a.l[i][0],d:a.l[i][1]}}catch(e){}};
+const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function lock(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},K,new TextEncoder().encode(JSON.stringify(o)));return 'n'+b64(iv)+'.'+b64(new Uint8Array(c))}
+async function unlock(v){const [a,c]=v.slice(1).split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(a)},K,un(c))))}
+function load(){if(opening)return opening;recall();return opening=(async()=>{
+  const r=await api({action:'notes',since});if(!r.ok)throw /알 수 없는|필사에서만/.test(r.error||'')?'묵상 노트를 준비하고 있습니다. 조금만 기다려 주세요.':r.error||'묵상 노트를 열지 못했습니다.';
+  K=await crypto.subtle.importKey('raw',un(r.key),'AES-GCM',false,['encrypt','decrypt']);
+  for(const i in N)if(N[i].v)N[i].o=await unlock(N[i].v).catch(()=>null);
+  for(const x of r.list){const o=x.v?await unlock(x.v).catch(()=>null):null,n=N[x.id];since=Math.max(since,x.m);
+   if(n&&n.d&&(!o||!n.o||n.o.t>o.t)&&!(x.v===''&&n.v))continue;N[x.id]={v:x.v,o,d:0}}
+  keep();send()})().catch(e=>{opening=null;throw typeof e==='string'?e:'인터넷 연결을 확인해 주세요.'})}
+/* 적는 대로 이 기기에 바로 두고, 잠시 쉬시면 서버로 보냄 */
+async function put(id,o){o.t=Date.now();const n=N[id]=N[id]||{};n.o=o;n.w=(n.w||0)+1;const w=n.w;stat('적는 중…');const v=await lock(o);if(n.w!==w)return;n.v=v;n.d=1;keep();clearTimeout(sendT);sendT=setTimeout(send,1200)}
+function del(id){N[id]={v:'',o:null,d:1};keep();return send()}
+async function send(){clearTimeout(sendT);if(sending)return;sending=true;let bad='';
+ for(const id of Object.keys(N)){const n=N[id];if(!n.d)continue;const v=n.v;
+  try{const r=await api(v?{action:'notes',op:'put',id,v}:{action:'notes',op:'del',id});if(!r.ok)throw r.error;if(N[id]&&N[id].v===v){N[id].d=0;keep()}}catch(e){bad=/너무 깁니다/.test(e)?e:'아직 보내지 못했습니다. 이 기기에는 적어 두었습니다.';break}}
+ sending=false;lastBad=bad;if(bad){stat(bad,1);clearTimeout(sendT);sendT=setTimeout(send,20000)}else if(Object.values(N).some(n=>n.d))sendT=setTimeout(send,600);else stat('저장했습니다.')}
+const stat=(t,b)=>{const e=$('ntSt');if(e){e.textContent=t;e.classList.toggle('bad',!!b)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&K)send()});window.addEventListener('online',()=>K&&send());
+/* ---- 진도 ---- */
+const today=()=>ymd(new Date()),eve=()=>new Date().getHours()>=18;
+const jg=x=>P.books[x[0]-1]+' '+x[1]+(x[0]===19?'편':'장'),day1=d=>{const a=d.split('-');return +a[1]+'월 '+ +a[2]+'일'},dow=d=>'일월화수목금토'[new Date(d+'T00:00:00').getDay()];
+const at=x=>seq().findIndex(y=>y[0]===x[0]&&y[1]===x[1]),near=(x,n)=>seq()[at(x)+n]||null;
+const plan=()=>(N[PLAN]||{}).o;
+const all=()=>Object.keys(N).filter(i=>i!==PLAN&&N[i].o).map(i=>Object.assign(N[i].o,{id:i})).sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:b.s-a.s);
+const wrote=e=>!!(e.kw||e.line||e.body||e.pray||e.ans||e.thx||e.memo||e.pr.some(p=>p.t));
+const fresh=x=>({id:'m-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),x,d:today(),s:Date.now(),rd:{},pr:[{g:'A',t:''}]});
+const shown=new Set();let pv=[],E=null,old=false,slot=null,ask=false,moreR=false;
+const save=()=>{const o=Object.assign({},E);delete o.id;put(E.id,o).catch(()=>{});Object.assign(E,{t:o.t});N[E.id].o=E;
+ const p=plan();if(!old&&p&&p.e!==E.id)put(PLAN,Object.assign({},p,{x:E.x,e:E.id}))};
+/* 장을 옮길 때는 바로 앞 자리를 b에 남겨 되돌아갈 수 있게 함 */
+const move=(x,end)=>{const p=plan();put(PLAN,{x,e:'',b:p?{x:E?E.x:p.x,e:E&&N[E.id]?E.id:'',end:end||'',d:today()}:null});E=null;go('day')};
+function goBack(){const b=plan().b;if(b.e&&N[b.e]&&N[b.e].o){const e=N[b.e].o;if(b.end)e.end=b.end;else delete e.end;put(b.e,e)}put(PLAN,{x:b.x,e:b.e});E=null;go('day')}
+function current(){const p=plan();if(!p)return null;const e=p.e&&N[p.e]&&N[p.e].o?Object.assign(N[p.e].o,{id:p.e}):null;ask=false;
+ const neu=x=>E&&!old&&at(E.x)===at(x)&&!N[E.id]&&E.d===today()?E:fresh(x);
+ if(!e)return neu(p.x);
+ if(e.end&&e.end<today()){const n=near(e.x,1);return neu(n||[1,1])}
+ if(!e.end&&e.d<today()&&e.on!==today()&&wrote(e))ask=true;
+ return e}
+/* ---- 화면 ---- */
+const box=()=>$('ntB');let here='';
+function go(v,top=true){here=v;VIEW[v]();document.querySelectorAll('#ntB textarea').forEach(grow);if(top)window.scrollTo(0,0)}
+function grow(t){t.style.height='auto';t.style.height=Math.max(t.dataset.n*40,t.scrollHeight)+'px'}
+const ta=(f,n,ph='',max=3000,v)=>`<textarea data-f="${f}" data-n="${n}" rows="${n}" maxlength="${max}" id="nt-${f}"${ph?` placeholder="${ph}"`:''}>${esc(v!==undefined?v:E[f]||'')}</textarea>`;
+const fld=(f,l,n,ph,max)=>`<div class="f"><label for="nt-${f}">${l}</label>${ta(f,n,ph,max)}</div>`;
+const on=(s,f)=>box().querySelectorAll(s).forEach(b=>b.onclick=()=>f(b.dataset.a,b));
+function slots(e){const a=near(e.x,-1),z=near(e.x,1),o=[];if(a)o.push(['p',a]);o.push(['m',e.x]);if(z)o.push(['n',z]);o.push(['r1',e.x,'다시 읽기'],['r2',e.x,'한 번 더 읽기']);if(e.rd.r2)o.push(['r3',e.x,'한 번 더 읽기']);return o}
+const openA=e=>e.pr.map((p,i)=>[p,i]).filter(([p])=>p.t&&p.g==='A');
+const BACK='<button class="lnk" type="button" data-b>';
+const safe=()=>'<p class="t">이 묵상 노트는 본인에게만 열립니다. 마음 편히 적으세요.'+(FAM.length?' 이 휴대폰을 함께 쓰는 가족은 이름을 누르면 볼 수 있습니다.':'')+'</p>';
+/* 저녁 점검 칸(오늘 것과 어제 것이 같은 모양) */
+function eveBox(e,title){const l=openA(e);if(!l.length)return '';
+ return `<div class="nt-box" data-eve="${e.id}"><h2>${title}</h2><p class="t">오늘(A) 할 일을 하셨는지 표시해 주세요.</p>`+l.map(([p,i])=>`<div class="nt-p"><p>${esc(p.t)}</p><div class="nt-g two"><button type="button" data-d="1" data-i="${i}" aria-pressed="${p.k===1}">했어요</button><button type="button" data-d="0" data-i="${i}" aria-pressed="${p.k===0}">못 했어요</button></div></div>`).join('')+
+ (l.some(([p])=>p.k===0)?`<div class="f"><label for="nt-why-${e.id}">A를 다 마치지 못한 이유</label><textarea id="nt-why-${e.id}" data-why rows="2" data-n="2" maxlength="1000">${esc(e.why||'')}</textarea></div>`:'')+'</div>'}
+function bindEve(){box().querySelectorAll('[data-eve]').forEach(w=>{const e=w.dataset.eve===E.id?E:N[w.dataset.eve].o,sv=()=>e===E?save():put(w.dataset.eve,e);
+ w.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const p=e.pr[b.dataset.i],v=+b.dataset.d;p.k=p.k===v?undefined:v;if(p.k===undefined)delete p.k;sv();redraw()});
+ const y=w.querySelector('[data-why]');if(y)y.oninput=()=>{e.why=y.value;grow(y);sv()}})}
+const redraw=()=>{const y=scrollY;go(here,false);scrollTo(0,y)};
+/* 이어서 할 일: 마치지 않은 B·C와, 지난번에 못 한 A */
+function carry(){const o=[];let first=true;all().forEach(e=>{if(e.id===E.id)return;e.pr.forEach((p,i)=>{if(p.t&&!p.x&&(p.g==='A'?first&&p.k===0:p.k!==1))o.push({e,p,i})});if(openA(e).length)first=false});return o.reverse().sort((a,b)=>a.p.g<b.p.g?-1:a.p.g>b.p.g?1:0)}
+function carryBox(){const l=carry();return l.length?`<div class="nt-box"><h2>이어서 할 일</h2>`+l.map(({e,p},n)=>`<div class="nt-p"><p><b>${p.g} ${p.g==='A'?'못 한 일':G[p.g]}</b> · ${day1(e.d)}</p><p>${esc(p.t)}</p><div class="nt-g two">${p.g==='A'?`<button type="button" data-c="mv" data-n="${n}">오늘 다시 하기</button>`:`<button type="button" data-c="ok" data-n="${n}">했어요</button>`}<button type="button" data-c="x" data-n="${n}">그만 접어 두기</button></div></div>`).join('')+'</div>':''}
+const VIEW={
+ wait(){box().innerHTML='<p class="t" style="padding:40px 0;text-align:center">묵상 노트를 여는 중입니다…</p>'},
+ start(){const p=plan();box().innerHTML=`<h1 tabindex="-1">어디서부터 묵상할까요?</h1><p class="t">하루에 성경 한 장씩 묵상합니다. 적으신 노트는 그대로 남습니다.</p>
+  ${p?'':'<button class="btn w" type="button" data-a="one" style="margin-top:26px">창세기 1장부터 시작할게요</button>'}
+  <div class="s"><h2>${p?'묵상할 장을 골라 주세요':'하던 곳부터 이어갈게요'}</h2><div class="row"><div class="f"><label for="ntBk">책</label><select id="ntBk">${P.books.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}</select></div><div class="f"><label for="ntCh">장</label><select id="ntCh"></select></div></div>
+  <p class="t" id="ntPv" aria-live="polite" style="margin-top:14px"></p><button class="btn ln w" type="button" data-a="here"></button></div>${p?'<p style="margin-top:18px">'+BACK+'← 묵상 노트로</button></p>':''}`;
+  const b=$('ntBk'),c=$('ntCh'),pv=()=>{const x=[+b.value,+c.value];$('ntPv').textContent='첫날은 '+[near(x,-1),x,near(x,1)].filter(Boolean).map(jg).join(', ')+'을 읽습니다.';box().querySelector('[data-a=here]').textContent=jg(x)+'부터 시작하기'},
+   fill=()=>{c.innerHTML=P.vc[b.value-1].map((_,i)=>`<option value="${i+1}">${i+1}${b.value==='19'?'편':'장'}</option>`).join('');pv()};
+  if(p)b.value=p.x[0];b.onchange=fill;c.onchange=pv;fill();if(p){c.value=p.x[1];pv()}
+  const set=x=>{old=false;
+   if(p&&E&&at(E.x)===at(x))return go('day');
+   if(!p||!E||E.end||!wrote(E))return move(x,E&&E.end);
+   /* 적으신 글이 있으면 새 장으로 옮길지 여쭘 */
+   const o=E.x;box().innerHTML=`<p>${BACK}← 장 다시 고르기</button></p><h1 tabindex="-1">적으신 글은 어떻게 할까요?</h1><p class="t">${jg(o)}에 적으신 글이 있습니다.</p><button class="btn w" type="button" data-a="t" style="margin-top:24px">글을 ${jg(x)}으로 옮길게요</button><button class="btn ln w" type="button" data-a="n">글은 ${jg(o)}에 두고 새로 적을게요</button>`;
+   on('[data-b]',()=>go('start'));on('[data-a]',a=>{if(a==='n')return move(x);E.x=x;E.rd={};save();go('day')});window.scrollTo(0,0)};
+  on('[data-a]',a=>set(a==='one'?[1,1]:[+b.value,+c.value]));on('[data-b]',()=>go('day'))},
+ day(){old=false;E=current();if(!E)return VIEW.start();sheet()},
+ old(){sheet()},
+ read(){const [k,x,t]=slot,ck=tr+x.join('-');box().innerHTML=`<p>${BACK}← 묵상 노트로</button></p><div class="dayh"><h1 tabindex="-1">${jg(x)}${t?' <small style="font-size:20px">'+t+'</small>':''}</h1><div class="seg"><button type="button" data-t="krv" class="${tr==='krv'?'on':''}">개역개정</button><button type="button" data-t="new" class="${tr==='new'?'on':''}">새번역</button></div></div><div class="nt-v" id="ntV">본문을 불러오는 중입니다…</div><button class="btn w hide" type="button" data-a="ok">다 읽었어요</button>`;
+  box().querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const c=document.querySelector(`#work .seg [data-t=${b.dataset.t}]`);cur=null;c.click();go('read')});
+  const s=slot;chap(...x).then(v=>{if(slot!==s||here!=='read'||ck!==tr+x.join('-'))return;$('ntV').innerHTML=v.map((l,i)=>`<div><i>${i+1}</i><span>${esc(l)}</span></div>`).join('');const b=box().querySelector('[data-a=ok]');b.classList.remove('hide');
+   b.onclick=()=>{E.rd[k]=1;save();const n=k==='r3'?null:slots(E).find(q=>q[0]!=='r3'&&!E.rd[q[0]]);if(n){slot=n;go('read')}else{slot=null;go(old?'old':'day');$('ntW').scrollIntoView()}}}).catch(e=>{if($('ntV'))$('ntV').textContent=String(e)});
+  on('[data-b]',()=>{slot=null;go(old?'old':'day')})},
+ /* 지난 묵상: 연도 → 달 → 날짜를 눌러 그날 묵상을 엶. pv=지금 고른 곳 [연도, 달, 날] */
+ past(){const l=all().filter(e=>wrote(e)||e.end),cut=n=>l.filter(e=>e.d.startsWith(pv.slice(0,n).join('-'))),two=n=>String(n).padStart(2,'0');
+  while(pv.length&&!cut(pv.length).length)pv.pop();
+  const k=pv.length,w=cut(k),has=new Set(w.map(e=>e.d.split('-')[k])),back=['오늘 묵상으로','연도 고르기',pv[0]+'년 달 고르기',+pv[1]+'월 달력으로'][k],T=['지난 묵상',pv[0]+'년',pv[0]+'년 '+ +pv[1]+'월',pv[0]+'년 '+ +pv[1]+'월 '+ +pv[2]+'일'][k];
+  const cell=(v,t)=>has.has(v)?`<button type="button" data-p="${v}">${t}</button>`:`<span>${t}</span>`;let h='';
+  if(!l.length)h='<p class="t">아직 적으신 묵상이 없습니다.</p>';
+  else if(k===0)h='<p class="t">연도를 눌러 주세요.</p><div class="nt-y">'+[...has].sort().reverse().map(y=>cell(y,y+'년')).join('')+'</div>';
+  else if(k===1)h='<p class="t">묵상하신 달은 진하게 보입니다. 달을 눌러 주세요.</p><div class="nt-m">'+Array.from({length:12},(_,i)=>cell(two(i+1),i+1+'월')).join('')+'</div>';
+  else if(k===2){const f=new Date(+pv[0],pv[1]-1,1).getDay(),n=new Date(+pv[0],+pv[1],0).getDate();
+   h='<p class="t">묵상하신 날은 진하게 보입니다. 날짜를 눌러 주세요.</p><div class="nt-c">'+[...'일월화수목금토'].map(x=>`<em>${x}</em>`).join('')+'<span></span>'.repeat(f)+Array.from({length:n},(_,i)=>cell(two(i+1),i+1)).join('')+'</div>'}
+  else h=w.map(e=>`<button class="nt-l" type="button" data-a="${e.id}"><b>${jg(e.x)}</b>${e.line?'<span>'+esc(e.line)+'</span>':''}</button>`).join('');
+  box().innerHTML=`<p>${BACK}← ${back}</button></p><h1 tabindex="-1">${T}</h1>${h}`;
+  const see=e=>{old=true;E=Object.assign(N[e].o,{id:e});go('old')};
+  on('[data-b]',()=>{if(!k)return go('day');pv.pop();go('past')});on('[data-a]',see);
+  box().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pv.push(b.dataset.p);const d=cut(3);if(pv.length===3&&d.length===1){pv.pop();return see(d[0].id)}go('past')})}
+};
+function sheet(){const bk=!old&&plan().b&&plan().b.d===today()&&at(plan().b.x)!==at(E.x)?plan().b:null,sl=slots(E),must=sl.filter(q=>q[0]!=='r3'),dn=must.filter(q=>E.rd[q[0]]).length,rOpen=!old&&!E.end&&dn<must.length||moreR,ev=!old&&eve(),prev=old?null:all().find(e=>e.id!==E.id&&openA(e).length),
+  yes=prev&&prev.d<today()&&(shown.has(prev.id)||openA(prev).some(([p])=>p.k===undefined))?prev:null;if(yes)shown.add(yes.id);
+ const top=old?'':(yes?eveBox(yes,day1(yes.d)+' 점검'):'')+(ev?eveBox(E,'저녁 점검'):'');
+ box().innerHTML=`<p>${BACK}${old?'← 달력으로':'← 나의 필사로'}</button></p>
+ <h1 tabindex="-1">${jg(E.x)}</h1>${old?'':`<p class="nt-un">${bk?`<button class="lnk" type="button" data-a="bk">↩ ${jg(bk.x)}으로 되돌아가기</button>`:''}<button class="lnk" type="button" data-a="chg">장 다시 고르기</button></p>`}<p class="t">${E.d.slice(0,4)}년 ${day1(E.d)} ${dow(E.d)}요일${!old&&E.d<today()?'에 펴신 묵상입니다':''}</p>${old?'':safe()}
+ ${ask?`<div class="nt-box"><h2>${jg(E.x)} 묵상을 마치셨나요?</h2><button class="btn w" type="button" data-a="nx">네, ${jg(near(E.x,1)||[1,1])}으로 넘어갈게요</button><button class="btn ln w" type="button" data-a="st">${jg(E.x)}을 이어서 할게요</button></div>`:''}${top}${old?'':carryBox()}
+ <div class="s"><h2>읽을 말씀</h2>${rOpen?`<p class="t">앞뒤 장과 함께 읽고, ${jg(E.x)}을 두세 번 더 읽습니다.</p>`+sl.map((q,i)=>`<button class="nt-r${E.rd[q[0]]?' on':''}" type="button" data-s="${i}"><i>${E.rd[q[0]]?'✓':''}</i><span>${jg(q[1])}${q[2]?' '+q[2]:''}</span><em>${E.rd[q[0]]?'읽음':'읽기'}</em></button>`).join('')
+  :`<button class="nt-r${dn===must.length?' on':''}" type="button" data-a="rs"><i>${dn===must.length?'✓':''}</i><span>${dn===must.length?'다 읽으셨습니다':must.length+'번 가운데 '+dn+'번 읽음'}</span><em>펴 보기</em></button>`}</div>
+ <div class="s" id="ntW">${fld('kw','키워드',1,'',200).replace('class="f"','')}${fld('line','한 줄 정리',1,'',500)}</div>
+ <div class="nt-pr"><h2>우선순위</h2><p class="t">A 오늘 / B 이번 주 / C 이번 달</p>${E.pr.map((p,i)=>`<div class="nt-p"><label for="nt-pr${i}" class="t" style="font-weight:400">할 일 ${i+1}${p.k===1?' · ✓ 했어요':p.k===0?' · 못 했어요':''}</label>${ta('pr'+i,1,'',300,p.t)}<div class="nt-g" role="group" aria-label="할 일 ${i+1} 언제까지">${Object.keys(G).map(g=>`<button type="button" data-g="${g}" data-i="${i}" aria-pressed="${p.g===g}">${g} ${G[g]}</button>`).join('')}</div></div>`).join('')}
+  ${E.pr.length<8?'<button class="btn ghost w" type="button" data-a="add">할 일 더 적기</button>':''}</div>
+ ${ev?'':eveBox(E,old?'점검':'저녁 점검')}
+ <div class="s">${fld('body','하나님께서 주신 말씀',6).replace('class="f"','')}</div>
+ <details${E.pray||E.ans||E.thx||E.memo?' open':''}><summary>기도와 감사 적기</summary>${fld('pray','기도 제목',3)}${fld('ans','응답',3)}${fld('thx','감사',3)}<div class="nt-memo">${fld('memo','자유 메모',4).replace('class="f"','')}</div></details>
+ <p class="t" style="margin-top:20px;text-align:center">적으시면 저절로 저장됩니다.</p>
+ <p id="ntSt" role="status"></p>
+ ${old?'<p style="margin-top:20px"><button class="lnk" type="button" data-a="rm">이 묵상 지우기</button></p>'
+  :E.end?`<div class="nt-box"><h2>오늘 묵상을 마치셨습니다.</h2><p class="t">${openA(E).some(([p])=>p.k===undefined)?'저녁에 다시 오셔서 A를 점검해 주세요. ':''}내일은 ${jg(near(E.x,1)||[1,1])}입니다.</p><p style="margin-top:8px"><button class="lnk" type="button" data-a="nx">지금 ${jg(near(E.x,1)||[1,1])}도 묵상하기</button></p><p><button class="lnk" type="button" data-a="un">↩ 마치기 취소</button></p></div>`
+  :'<button class="btn w" type="button" data-a="end">오늘 묵상 마치기</button><p class="t hide" id="ntNo" role="alert">아직 읽거나 적으신 것이 없습니다.</p>'}
+ ${old?'':'<div class="s"><button class="btn ghost w" type="button" data-a="past" style="margin-top:0">지난 묵상 보기</button></div>'}`;
+ if(lastBad)stat(lastBad,1);moreR=false;bindEve();
+ box().querySelectorAll('textarea[data-f]').forEach(t=>t.oninput=()=>{const f=t.dataset.f,m=/^pr(\d)$/.exec(f);if(m)E.pr[m[1]].t=t.value;else E[f]=t.value;grow(t);save()});
+ /* 할 일을 적고 나오시면 점검 칸에도 바로 보이게 */
+ box().querySelectorAll('textarea[data-f^=pr]').forEach(t=>t.onchange=()=>{if(/^pr\d$/.test(t.dataset.f))setTimeout(()=>{const a=document.activeElement,id=a&&a.tagName==='TEXTAREA'?a.id:'';if(here!=='day'&&here!=='old')return;redraw();if(id&&$(id)){const z=$(id);z.focus({preventScroll:true});z.setSelectionRange(z.value.length,z.value.length)}},250)});
+ box().querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const p=E.pr[b.dataset.i];p.g=b.dataset.g;if(p.g!=='A'&&p.k===0)delete p.k;save();redraw()});
+ box().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{slot=sl[b.dataset.s];go('read')});
+ const cl=carry();box().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const {e,p}=cl[b.dataset.n],c=b.dataset.c;
+  if(c==='ok')p.k=1;else p.x=1;if(c==='mv'){const z=E.pr.find(q=>!q.t);if(z)Object.assign(z,{t:p.t,g:'A'});else if(E.pr.length<8)E.pr.push({g:'A',t:p.t});else{delete p.x;alert('오늘 할 일 여덟 칸이 모두 찼습니다.');return}save()}
+  put(e.id,e);redraw()});
+ on('[data-b]',()=>old?go('past'):out());
+ on('[data-a]',a=>{
+  if(a==='add'){E.pr.push({g:'A',t:''});redraw();$('nt-pr'+(E.pr.length-1)).focus()}
+  else if(a==='rs'){moreR=true;redraw()}
+  else if(a==='end'){if(!wrote(E)&&!Object.keys(E.rd).length){$('ntNo').classList.remove('hide');return}E.end=today();save();send();go('day',false);scrollTo(0,document.body.scrollHeight)}
+  else if(a==='nx'){const was=E.end;if(!was){E.end=E.d;save()}move(near(E.x,1)||[1,1],was)}
+  else if(a==='bk')goBack();
+  else if(a==='un'){delete E.end;save();go('day',false)}
+  else if(a==='st'){E.on=today();save();redraw()}
+  else if(a==='past'||a==='chg'){pv=[];go(a==='chg'?'start':'past')}
+  else if(a==='rm'&&confirm(jg(E.x)+' 묵상을 지울까요?\n지운 묵상은 되살릴 수 없습니다.')){del(E.id);go('past')}})}
+/* ---- 드나들기 ---- */
+const SK2=()=>key()+'_note_at';
+function goBtn(){const b=$('ntGo');if(!b)return;const p=plan();let t='하루 한 장, 말씀을 읽고 적는 노트';if(p){const k=E;E=null;const e=current();E=k;const n=e?openA(e).filter(([q])=>q.k===undefined).length:0;t=e.end?(eve()&&n?'저녁 점검할 일이 '+n+'개 있습니다':jg(e.x)+' 묵상을 마치셨습니다'):'오늘은 '+jg(e.x)}b.querySelector('span span').textContent=t}
+function openNote(){if(rec)stopRec();hideNext();show('note');go('wait');sessionStorage.setItem(SK2(),Date.now());
+ load().then(()=>{if($('note').classList.contains('hide'))return;go('day');const h=box().querySelector('h1');if(h)h.focus({preventScroll:true})}).catch(e=>{box().innerHTML=`<p class="t" style="padding:40px 0 10px;text-align:center">${esc(String(e))}</p><button class="btn w" type="button" data-a="re">다시 열기</button><p style="margin-top:14px">${BACK}← 나의 필사로</button></p>`;on('[data-a]',openNote);on('[data-b]',out)})}
+function out(){if(K)send();sessionStorage.removeItem(SK2());show('me');goBtn();window.scrollTo(0,0)}
+window.noteEnter=()=>{if(!$('ntGo')){const s=document.createElement('style');s.textContent=CSS;document.head.append(s);
+  document.querySelector('#me .hero').insertAdjacentHTML('afterend','<button id="ntGo" type="button"><span><b>묵상 노트</b><span>하루 한 장, 말씀을 읽고 적는 노트</span></span><i aria-hidden="true">›</i></button>');
+  $('ntGo').onclick=openNote;$('ntGo').classList.toggle('hide',!$('work').classList.contains('hide'))}
+ const a=+sessionStorage.getItem(SK2());if(a&&Date.now()-a<3*36e5)openNote();else load().then(goBtn).catch(()=>{})};
+/* 날이 바뀐 채 펴 두었으면 새로 그림 */
+let seen='';document.addEventListener('visibilitychange',()=>{const t=today();if(document.hidden)seen=t;else if(seen&&seen!==t&&$('note')&&!$('note').classList.contains('hide')&&here==='day')go('day')});
+})();

@@ -122,7 +122,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 .vl span{word-break:keep-all}.vl.now{background:#fff;border-left-color:var(--br2);color:#2b211b}
 .flw{font-style:normal;border-radius:4px;box-shadow:inset 0 -3px transparent;transition:background .2s,box-shadow .2s}.flw.fln{background:rgba(31,66,77,.13);box-shadow:inset 0 -3px #1f424d}
 .fl{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:18px;font-weight:700;color:var(--br2);cursor:pointer}.fl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--br2)}.fl.hide{display:none}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=3"></script><script src="follow/follow.js?v=3"></script>
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=3"></script><script src="follow/follow.js?v=3"></script><script src="note.js?v=1"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -228,6 +228,8 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
  </div>
 </section>
 
+<section id="note" class="hide"><div id="ntB"></div></section>
+
 <section id="admin" class="hide">
  <div class="hero"><h1>필사 현황</h1><p>성도님별 진행을 한눈에 봅니다.</p></div>
  <div class="card"><h2>참여 번호 나눠 드리기</h2>
@@ -275,9 +277,9 @@ function readings(i,c=D.course){
  if(c==='3y'||c==='6m'){const N=LEN[c],S=seq(),a=Math.floor(i*S.length/N),z=Math.floor((i+1)*S.length/N),s=S.slice(a,z).map(x=>[x[0],x[1],0,0]);return [{k:c+i+'-0',l:lab(s),s:s}]}
  return []}
 function dayDone(i){return readings(i).every(r=>D.r[r.k])}
-function show(v){['login','me','admin','who2','fam'].forEach(s=>$(s).classList.toggle('hide',s!==v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2')}
-function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));window.scrollTo(0,0)}
+function show(v){['login','me','admin','who2','fam','note'].forEach(s=>$(s).classList.toggle('hide',s!==v));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam|note/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2')}
+function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));if($('ntGo'))$('ntGo').classList.toggle('hide',p==='work');window.scrollTo(0,0)}
 function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
  if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
  $('heroP').textContent=CN[D.course]+' · 오늘도 말씀 앞에 앉습니다.';drawDay();panel('today')}
@@ -479,7 +481,7 @@ $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))
 function renamed(){const s=t=>Array.from(t||'').slice(0,6).join('').trim(),o=D.nm,n=myName();if(WHO&&o&&o!==n&&D.run&&D.run.n===s(o))D.run.n=s(n);D.nm=n}
 function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=D.ver||'krv';drawHb();
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
- fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();const at=getAt().o;home();stats();backAt(at);
+ fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();const at=getAt().o;home();stats();backAt(at);if(window.noteEnter)noteEnter();
   if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}else drawRead();stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
  if(!WHO&&(LilyAuth.apps().length||ME().kp))$('admTab').classList.remove('hide');
  if(location.hash==='#admin'){history.replaceState(null,'',location.pathname);if(!WHO&&LilyAuth.apps().length)setTimeout(()=>$('admTab').click())}}
