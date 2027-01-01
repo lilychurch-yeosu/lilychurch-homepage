@@ -496,4 +496,4 @@ function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
-</script><script src="runners.js?v=1"></script><script src="race.js?v=20270103f"></script></body></html>
+</script><script src="runners.js?v=1"></script><script src="race.js?v=20270104f"></script></body></html>
