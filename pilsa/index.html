@@ -116,7 +116,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
   <div class="msg" id="msg"></div>
   <div class="rec">
    <h2 style="font-size:21px;margin:0 0 6px">소리 내어 읽기</h2>
-   <p class="tip" style="margin:0 0 10px">읽다가 언제든 멈추셔도 됩니다. 멈춘 뒤 마지막으로 읽은 절을 누르시면, 다음에 그다음 절부터 이어집니다. 녹음은 이 휴대폰(컴퓨터)에만 남고 서버로 보내지 않습니다.</p>
+   <p class="tip" style="margin:0 0 10px">읽다가 언제든 잠시 멈추셔도 됩니다. 마지막으로 읽은 절을 눌러 두시면, 며칠 뒤에도 그다음 절부터 이어집니다. 녹음은 이 휴대폰(컴퓨터)에만 남고 서버로 보내지 않습니다.</p>
    <button class="btn" id="recB">● 녹음 시작</button> <button class="btn ghost" id="readB">끝까지 다 읽었어요</button>
    <div class="recs" id="recS" aria-live="polite"></div>
    <div class="full" id="full"></div>
@@ -234,37 +234,43 @@ function drawRead(){if(!cur||!cur.vs)return;const n=pos(),N=cur.vs.length;
  document.querySelectorAll('.vl').forEach((b,i)=>{b.classList.toggle('done',i<n);b.classList.toggle('next',i===n);b.firstChild.textContent=(i<n?'✓':'')+cur.vs[i].v});
  const nx=document.querySelector('.vl.next'),f=$('full');f.scrollTop=nx&&n?nx.getBoundingClientRect().top-f.getBoundingClientRect().top+f.scrollTop-70:0;
  $('reR').classList.toggle('hide',!n||!!rec);
- const on=!!rec,last=segs[segs.length-1],ask=!on&&last&&last.to==null;
- $('recB').classList.toggle('on',on);if(!on)$('recB').textContent=n&&n<N?'● '+nm(n)+'부터 녹음':'● 녹음 시작';
- $('recS').classList.toggle('ask',!!ask);
- $('recS').textContent=on?(n?nm(n-1)+'까지 표시했습니다. ':'')+'녹음하고 있습니다. 편하게 읽으시고, 쉬실 때 멈추기를 누르세요.'
+ const on=!!rec,ps=on&&rec.ps,last=segs[segs.length-1],ask=!on&&last&&last.to==null;
+ $('recB').classList.toggle('on',on&&!ps);$('readB').textContent=ps?'오늘은 여기까지':'끝까지 다 읽었어요';if(on)recLabel();else $('recB').textContent=n&&n<N?'● '+nm(n)+'부터 녹음':'● 녹음 시작';
+ $('recS').classList.toggle('ask',!!ask||ps&&!rec.mk);
+ $('recS').textContent=ps?(rec.mk?nm(n-1)+'까지 표시했습니다. ‘이어서 녹음’을 누르시면 계속됩니다.':'잠시 멈췄습니다. 마지막으로 읽은 절을 눌러 두시면 자리를 기억합니다.')
+  :on?(n?nm(n-1)+'까지 표시했습니다. ':'')+'녹음하고 있습니다. 편하게 읽으시고, 쉬실 때 ‘잠시 멈춤’을 누르세요.'
   :ask?'어디까지 읽으셨어요? 아래에서 마지막으로 읽은 절을 눌러 주세요.'
   :n>=N?'끝까지 읽으셨습니다. 수고하셨습니다!'
   :n?nm(n-1)+'까지 읽으셨습니다. 다음은 '+nm(n)+'부터입니다.':''}
 function tapV(i){if(!cur||!cur.vs)return;const n=i+1,g=rec&&rec.k===cur.k?rec:segs.find(x=>x.to==null&&x===segs[segs.length-1]||x.id===editId);
- if(g){g.to=n>=g.from?n:0;if(g!==rec){editId=g.id;dbPut(g).catch(()=>{})}}
+ if(g){g.to=n>=g.from?n:0;g.mk=1;if(g!==rec){editId=g.id;dbPut(g).catch(()=>{})}}
  setRead(n);if(rec&&n>=cur.vs.length)stopRec();drawRead();drawSegs()}
-$('readB').onclick=()=>{if(cur&&cur.vs)tapV(cur.vs.length-1);else if(cur){stopRec();mark(2);$('recS').textContent='읽음으로 표시했습니다. 수고하셨습니다!'}};
+$('readB').onclick=()=>{if(rec&&rec.ps){stopRec();return}if(cur&&cur.vs)tapV(cur.vs.length-1);else if(cur){stopRec();mark(2);$('recS').textContent='읽음으로 표시했습니다. 수고하셨습니다!'}};
 $('reR').onclick=()=>{if(!cur||!cur.vs)return;editId=0;justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead()};
 /* 녹음 */
 function stopRec(){if(mr&&mr.state!=='inactive')mr.stop()}
 function recMsg(t){$('recS').classList.add('ask');$('recS').textContent=t}
-$('recB').onclick=()=>{if(rec){stopRec();return}if(busy||!cur)return;
+const recSec=()=>(rec.acc+(rec.ps?0:Date.now()-rec.on))/1000;
+function recLabel(){if(rec)$('recB').textContent=rec.ps?'● 이어서 녹음':'❚❚ 잠시 멈춤 '+mmss(recSec())}
+function wake(on){if(wl){wl.release().catch(()=>{});wl=null}if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(rec&&!rec.ps)wl=w;else w.release()}).catch(()=>{})}
+/* 일시정지: 같은 녹음에 이어 붙음. 일시정지를 못 하는 기기는 그 자리에서 보관 */
+function pauseRec(){if(!mr.pause){stopRec();return}if(rec.ps){if(mr.state!=='paused')return;mr.resume();rec.ps=0;rec.on=Date.now()}else{if(mr.state!=='recording')return;mr.pause();rec.acc+=Date.now()-rec.on;rec.ps=1;rec.mk=0}
+ wake(!rec.ps);$('aud').pause();drawRead()}
+$('recB').onclick=()=>{if(rec){pauseRec();return}if(busy||!cur)return;
  if(!cur.vs){recMsg('본문이 열린 뒤에 녹음할 수 있습니다.');return}
  if(!(navigator.mediaDevices&&window.MediaRecorder)){recMsg('이 기기에서는 녹음이 되지 않습니다. 소리 내어 읽고, 마지막으로 읽은 절을 눌러 주세요.');return}
  busy=true;$('aud').pause();const r=cur;
  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{busy=false;if(cur!==r||$('work').classList.contains('hide')){s.getTracks().forEach(t=>t.stop());return}
   if(pos()>=cur.vs.length){justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save()}
-  chunks=[];const t0=Date.now(),g={id:t0,u:key(),k:cur.k,uk:key()+'|'+cur.k,l:cur.l,from:pos()+1,to:null};
+  chunks=[];const t0=Date.now(),g={id:t0,u:key(),k:cur.k,uk:key()+'|'+cur.k,l:cur.l,from:pos()+1,to:null,acc:0,on:t0,ps:0,mk:0};
   mr=new MediaRecorder(s,{audioBitsPerSecond:64000});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());clearInterval(tick);if(wl){wl.release().catch(()=>{});wl=null}rec=null;
-   const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});g.dur=(Date.now()-t0)/1000;g.type=b.type;g.blob=b;
+  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());clearInterval(tick);g.dur=rec===g?recSec():0;if(rec===g)rec=null;wake(false);
+   const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});g.type=b.type;g.blob=b;
    if(!b.size){drawRead();return}
    const mine=cur&&cur.k===g.k;if(mine){editId=g.id;segs.push(g);drawRead();drawSegs()}
    b.arrayBuffer().then(a=>{g.buf=a;return dbPut(g)}).then(()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})
     .catch(()=>alert('이 기기에 녹음을 보관하지 못했습니다. 아래 ‘내 녹음’에서 ‘저장’을 눌러 파일로 남겨 주세요.'))};
-  mr.start();rec=g;editId=0;const tk=()=>$('recB').textContent='■ 녹음 멈추기 '+mmss((Date.now()-t0)/1000);tk();tick=setInterval(tk,500);
-  if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(rec===g)wl=w;else w.release()}).catch(()=>{});
+  mr.start();rec=g;editId=0;tick=setInterval(recLabel,500);wake(true);
   drawRead()}).catch(()=>{busy=false;recMsg('마이크 사용을 허락해 주셔야 녹음할 수 있습니다.')})};
 /* 전화가 오거나 다른 앱으로 넘어가면 그때까지의 녹음을 바로 보관 */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRec()});
