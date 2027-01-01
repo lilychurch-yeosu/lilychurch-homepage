@@ -10,7 +10,7 @@ const CSS=`
 #note h1{margin:14px 0 4px;font-family:"Noto Serif KR",serif;font-size:31px;line-height:1.35;color:#2b211b}#note h1:focus{outline:none}
 #note h2{margin:0;font-size:21px;color:#2b211b}#note h2 small{font-size:18px;font-weight:400;color:#5d4f45;margin-left:6px}
 #note .s{border-top:1px solid var(--line);margin-top:26px;padding-top:22px}#note p{margin:6px 0 0}
-.nt-pin{max-width:220px;letter-spacing:.5em;font-size:28px;text-align:center;-webkit-text-security:disc}#ntS{background:#fff}#note .nt-box p:not(.t){font-size:18px}.nt-un{display:flex;flex-wrap:wrap;gap:0 22px}#note .t{font-size:18px;color:#5d4f45}#note .lnk{font-size:18px;min-height:44px}
+.nt-y2{margin-top:20px;border-top:1px solid var(--line)}.nt-k{display:flex;align-items:flex-start;gap:4px}.nt-k textarea{flex:1;min-width:0}.nt-k button{flex:0 0 48px;height:48px;margin-left:-10px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}.nt-k i{width:28px;height:28px;border:1.5px solid var(--br2);border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px;color:#fff}.nt-k.on i{background:var(--br2)}.nt-k.on textarea{color:#6b625b;text-decoration:line-through}.nt-pin{max-width:220px;letter-spacing:.5em;font-size:28px;text-align:center;-webkit-text-security:disc}#ntS{background:#fff}#note .nt-box p:not(.t){font-size:18px}.nt-un{display:flex;flex-wrap:wrap;gap:0 22px}#note .t{font-size:18px;color:#5d4f45}#note .lnk{font-size:18px;min-height:44px}
 #note .btn{min-height:56px;padding:12px 20px}#note .w{display:block;width:100%;margin-top:12px}
 #note .ln{background:#fff;color:var(--br2);border:1.5px solid #a08775}
 #note textarea{display:block;width:100%;min-height:0;margin:8px 0 0;padding:0 4px;border:0;border-radius:0;font-size:20px;line-height:40px;resize:none;overflow:hidden;background:repeating-linear-gradient(transparent 0 39px,#cbbfb4 39px 40px)}
@@ -38,7 +38,7 @@ const PLAN='plan-0001',G={A:'오늘',B:'이번 주',C:'이번 달'};
 /* ---- 보관: N[번호]={v 암호글, o 풀린 글, d 아직 못 보냄} ---- */
 let N={},since=0,K=null,opening=null,sendT=0,sending=null,lastBad='';
 /* 잠금: L=잠금번호를 쓰는지, T=번호를 맞힌 뒤 받은 열림표. 노트를 나가면 버리고, 노트를 편 채 화면이 새로 열릴 때만 5분 동안 씀 */
-let L=false,T='',closing=null;const TK=()=>key()+'_note_t',IDLE=5*6e4;
+let L=false,T='',closing=null,SUM=false;const TK=()=>key()+'_note_t',IDLE=5*6e4;
 const setT=t=>{T=t||'';try{T?sessionStorage.setItem(TK(),JSON.stringify([T,Date.now()])):sessionStorage.removeItem(TK())}catch(e){}};
 const napi=b=>api(Object.assign({action:'notes',t:T},b)),lapi=b=>api(Object.assign({action:'noteLock',t:T},b)).catch(()=>({ok:false,error:'인터넷 연결을 확인해 주세요.'}));
 const LK=()=>key()+'_note';
@@ -50,7 +50,7 @@ async function lock(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=awa
 async function unlock(v){const [a,c]=v.slice(1).split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(a)},K,un(c))))}
 const LOCK={};function load(){if(opening)return opening;recall();return opening=(async()=>{
   const r=await napi({since});if(r.lock){L=true;throw LOCK}if(!r.ok)throw /알 수 없는|필사에서만/.test(r.error||'')?'묵상 노트를 준비하고 있습니다. 조금만 기다려 주세요.':r.error||'묵상 노트를 열지 못했습니다.';
-  L=!!r.on;K=await crypto.subtle.importKey('raw',un(r.key),'AES-GCM',false,['encrypt','decrypt']);
+  L=!!r.on;SUM=!!r.sum;K=await crypto.subtle.importKey('raw',un(r.key),'AES-GCM',false,['encrypt','decrypt']);
   for(const i in N)if(N[i].v)N[i].o=await unlock(N[i].v).catch(()=>null);
   for(const x of r.list){const o=x.v?await unlock(x.v).catch(()=>null):null,n=N[x.id];since=Math.max(since,x.m);
    if(n&&n.d&&(!o||!n.o||n.o.t>o.t)&&!(x.v===''&&n.v))continue;N[x.id]={v:x.v,o,d:0}}
@@ -105,10 +105,24 @@ const offer=()=>shared()&&!L&&!localStorage.getItem(LATER())?`<div class="nt-box
 /* 저녁 점검 칸(오늘 것과 어제 것이 같은 모양) */
 function eveBox(e,title){const l=openA(e);if(!l.length)return '';
  return `<div class="nt-box" data-eve="${e.id}"><h2>${title}</h2><p class="t">오늘(A) 할 일을 하셨는지 표시해 주세요.</p>`+l.map(([p,i])=>`<div class="nt-p"><p>${esc(p.t)}</p><div class="nt-g two"><button type="button" data-d="1" data-i="${i}" aria-pressed="${p.k===1}">했어요</button><button type="button" data-d="0" data-i="${i}" aria-pressed="${p.k===0}">못 했어요</button></div></div>`).join('')+
- (l.some(([p])=>p.k===0)?`<div class="f"><label for="nt-why-${e.id}">A를 다 마치지 못한 이유</label><textarea id="nt-why-${e.id}" data-why rows="2" data-n="2" maxlength="1000">${esc(e.why||'')}</textarea></div>`:'')+'</div>'}
+ (l.some(([p])=>p.k===0)?e===E?'<p style="margin-top:12px"><button class="lnk" type="button" data-wy>못 한 이유 적기</button></p>':`<div class="f"><label for="nt-why-${e.id}">A를 다 마치지 못한 이유</label><textarea id="nt-why-${e.id}" data-why rows="2" data-n="2" maxlength="1000">${esc(e.why||'')}</textarea></div>`:'')+'</div>'}
 function bindEve(){box().querySelectorAll('[data-eve]').forEach(w=>{const e=w.dataset.eve===E.id?E:N[w.dataset.eve].o,sv=()=>e===E?save():put(w.dataset.eve,e);
  w.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const p=e.pr[b.dataset.i],v=+b.dataset.d;p.k=p.k===v?undefined:v;if(p.k===undefined)delete p.k;sv();redraw()});
+ const g=w.querySelector('[data-wy]');if(g)g.onclick=()=>{$('nt-why').focus();$('nt-why').scrollIntoView({block:'center'})};
  const y=w.querySelector('[data-why]');if(y)y.oninput=()=>{e.why=y.value;grow(y);sv()}})}
+/* 한 줄 정리와 키워드: 누를 때만 '주신 말씀' 칸을 보냄. 빈칸은 바로 채우고, 적으신 칸은 여쭌 뒤에 바꿈. got=마지막으로 받은 것 */
+let got=null;const FN={line:'한 줄 정리',kw:'키워드'};
+function sumDraw(m,bad){const b=$('ntSm');if(!b)return;if(m){b.innerHTML=`<p class="${bad?'pf-err':'t'}" style="margin-top:10px">${esc(m)}</p>`;return}
+ if(!got||got.id!==E.id){b.innerHTML='';return}
+ const ask=['line','kw'].filter(k=>got.ask[k]),row=k=>`<p style="margin-top:8px"><b>${FN[k]}</b><br>${esc(got[k])}</p>`;
+ b.innerHTML=`<div class="nt-box"><h2>${ask.length?'이렇게 정리했습니다':'노트에 넣었습니다'}</h2>${row('line')}${row('kw')}${ask.length?`<p class="t" style="margin-top:12px">${ask.length===2?'두 칸 모두':'‘'+FN[ask[0]]+'’ 칸에'} 이미 적으신 글이 있습니다.</p><div class="nt-g two"><button type="button" data-z="1">바꿔 넣기</button><button type="button" data-z="0">그대로 두기</button></div>`:'<p style="margin-top:12px"><button class="lnk" type="button" data-z="2">위로 가서 고치기</button></p>'}</div>`;
+ b.querySelectorAll('[data-z]').forEach(x=>x.onclick=()=>{if(x.dataset.z==='2'){$('nt-line').focus();$('ntW').scrollIntoView();return}
+  if(x.dataset.z==='1'){ask.forEach(sumPut);got.ask={};save();sumDraw()}else{got=null;sumDraw()}})}
+const sumPut=k=>{E[k]=got[k];const t=$('nt-'+k);if(t){t.value=got[k];grow(t)}};
+function sumGo(){const b=$('ntSum'),e=E,text=(E.body||'').trim();got=null;if(text.length<20)return sumDraw('‘하나님께서 주신 말씀’을 조금 더 적으신 뒤에 눌러 주세요.',1);
+ b.disabled=true;sumDraw('정리하고 있습니다…');
+ api({action:'noteSum',t:T,text}).catch(()=>({error:'인터넷 연결을 확인해 주세요.'})).then(x=>{if($('ntSum'))$('ntSum').disabled=false;if(!E||E.id!==e.id||!$('ntSm'))return;if(!x.ok)return sumDraw(x.error,1);
+  got={id:E.id,line:x.line,kw:x.kw,ask:{}};['line','kw'].forEach(k=>{if((E[k]||'').trim()&&E[k].trim()!==x[k])got.ask[k]=1;else sumPut(k)});save();sumDraw()})}
 const redraw=()=>{const y=scrollY;go(here,false);scrollTo(0,y)};
 /* 이어서 할 일: 마치지 않은 B·C와, 지난번에 못 한 A */
 function carry(){const o=[];let first=true;all().forEach(e=>{if(e.id===E.id)return;e.pr.forEach((p,i)=>{if(p.t&&!p.x&&(p.g==='A'?first&&p.k===0:p.k!==1))o.push({e,p,i})});if(openA(e).length)first=false});return o.reverse().sort((a,b)=>a.p.g<b.p.g?-1:a.p.g>b.p.g?1:0)}
@@ -180,21 +194,21 @@ function sheet(){const bk=!old&&plan().b&&plan().b.d===today()&&at(plan().b.x)!=
  <div class="s"><h2>읽을 말씀</h2>${rOpen?`<p class="t">앞뒤 장과 함께 읽고, ${jg(E.x)}을 두세 번 더 읽습니다.</p>`+sl.map((q,i)=>`<button class="nt-r${E.rd[q[0]]?' on':''}" type="button" data-s="${i}"><i>${E.rd[q[0]]?'✓':''}</i><span>${jg(q[1])}${q[2]?' '+q[2]:''}</span><em>${E.rd[q[0]]?'읽음':'읽기'}</em></button>`).join('')
   :`<button class="nt-r${dn===must.length?' on':''}" type="button" data-a="rs"><i>${dn===must.length?'✓':''}</i><span>${dn===must.length?'다 읽으셨습니다':must.length+'번 가운데 '+dn+'번 읽음'}</span><em>펴 보기</em></button>`}</div>
  <div class="s" id="ntW">${fld('kw','키워드',1,'',200).replace('class="f"','')}${fld('line','한 줄 정리',1,'',500)}</div>
- <div class="nt-pr"><h2>우선순위</h2><p class="t">A 오늘 / B 이번 주 / C 이번 달</p>${E.pr.map((p,i)=>`<div class="nt-p"><label for="nt-pr${i}" class="t" style="font-weight:400">할 일 ${i+1}${p.k===1?' · ✓ 했어요':p.k===0?' · 못 했어요':''}</label>${ta('pr'+i,1,'',300,p.t)}<div class="nt-g" role="group" aria-label="할 일 ${i+1} 언제까지">${Object.keys(G).map(g=>`<button type="button" data-g="${g}" data-i="${i}" aria-pressed="${p.g===g}">${g} ${G[g]}</button>`).join('')}</div></div>`).join('')}
-  ${E.pr.length<8?'<button class="btn ghost w" type="button" data-a="add">할 일 더 적기</button>':''}</div>
- ${ev?'':eveBox(E,old?'점검':'저녁 점검')}
- <div class="s">${fld('body','하나님께서 주신 말씀',6).replace('class="f"','')}</div>
- <details${E.pray||E.ans||E.thx||E.memo?' open':''}><summary>기도와 감사 적기</summary>${fld('pray','기도 제목',3)}${fld('ans','응답',3)}${fld('thx','감사',3)}<div class="nt-memo">${fld('memo','자유 메모',4).replace('class="f"','')}</div></details>
+ <div class="nt-pr"><h2>우선순위</h2><p class="t">A 오늘 / B 이번 주 / C 이번 달. 마치신 일은 앞의 네모를 눌러 표시하세요.</p>${E.pr.map((p,i)=>`<div class="nt-p"><label for="nt-pr${i}" class="t" style="font-weight:400">할 일 ${i+1}${p.k===1?' · 했어요':p.k===0?' · 못 했어요':''}</label><div class="nt-k${p.k===1?' on':''}"><button type="button" role="checkbox" aria-checked="${p.k===1}" aria-label="할 일 ${i+1} 했어요" data-k="${i}"><i>${p.k===1?'✓':''}</i></button>${ta('pr'+i,1,'',300,p.t)}</div><div class="nt-g" role="group" aria-label="할 일 ${i+1} 언제까지">${Object.keys(G).map(g=>`<button type="button" data-g="${g}" data-i="${i}" aria-pressed="${p.g===g}">${g} ${G[g]}</button>`).join('')}</div></div>`).join('')}
+  ${E.pr.length<8?'<button class="btn ghost w" type="button" data-a="add">할 일 더 적기</button>':''}<div class="nt-y2">${fld('why','오늘 할 일(A)을 다 마치지 못한 이유',2,'',1000)}</div></div>
+ <div class="s">${fld('body','하나님께서 주신 말씀',6).replace('class="f"','')}${SUM?'<button class="btn ln w" type="button" id="ntSum">한 줄 정리와 키워드 뽑기</button><p class="t" style="margin-top:8px">누르면 AI가 ‘주신 말씀’을 읽고 정리해 드립니다.</p><div id="ntSm" role="status"></div>':''}</div>
+ <div class="s">${fld('pray','기도 제목',3).replace('class="f"','')}${fld('ans','응답',3)}${fld('thx','감사',3)}<div class="nt-memo">${fld('memo','자유 메모',4).replace('class="f"','')}</div></div>
  <p class="t" style="margin-top:20px;text-align:center">적으시면 저절로 저장됩니다.</p>
  <p id="ntSt" role="status"></p>
  ${old?'<p style="margin-top:20px"><button class="lnk" type="button" data-a="rm">이 묵상 지우기</button></p>'
   :E.end?`<div class="nt-box"><h2>오늘 묵상을 마치셨습니다.</h2><p class="t">${openA(E).some(([p])=>p.k===undefined)?'저녁에 다시 오셔서 A를 점검해 주세요. ':''}내일은 ${jg(near(E.x,1)||[1,1])}입니다.</p><p style="margin-top:8px"><button class="lnk" type="button" data-a="nx">지금 ${jg(near(E.x,1)||[1,1])}도 묵상하기</button></p><p><button class="lnk" type="button" data-a="un">↩ 마치기 취소</button></p></div>`
   :'<button class="btn w" type="button" data-a="end">오늘 묵상 마치기</button><p class="t hide" id="ntNo" role="alert">아직 읽거나 적으신 것이 없습니다.</p>'}
  ${old?'':'<div class="s"><button class="btn ghost w" type="button" data-a="past" style="margin-top:0">지난 묵상 보기</button><p class="nt-un" style="justify-content:center;margin-top:14px">'+(L?'<button class="lnk" type="button" data-a="lk">잠금번호 바꾸기</button><button class="lnk" type="button" data-a="lo">잠금 풀기</button>':'<button class="lnk" type="button" data-a="lk">잠금번호 정하기</button>')+'</p></div>'}`;
- if(lastBad)stat(lastBad,1);moreR=false;bindEve();
+ if(lastBad)stat(lastBad,1);moreR=false;bindEve();if($('ntSum')){$('ntSum').onclick=sumGo;sumDraw()}
  box().querySelectorAll('textarea[data-f]').forEach(t=>t.oninput=()=>{const f=t.dataset.f,m=/^pr(\d)$/.exec(f);if(m)E.pr[m[1]].t=t.value;else E[f]=t.value;grow(t);save()});
  /* 할 일을 적고 나오시면 점검 칸에도 바로 보이게 */
  box().querySelectorAll('textarea[data-f^=pr]').forEach(t=>t.onchange=()=>{if(/^pr\d$/.test(t.dataset.f))setTimeout(()=>{const a=document.activeElement,id=a&&a.tagName==='TEXTAREA'?a.id:'';if(here!=='day'&&here!=='old')return;redraw();if(id&&$(id)){const z=$(id);z.focus({preventScroll:true});z.setSelectionRange(z.value.length,z.value.length)}},250)});
+ box().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const p=E.pr[b.dataset.k];if(!p.t.trim())return $('nt-pr'+b.dataset.k).focus();if(p.k===1)delete p.k;else p.k=1;save();redraw()});
  box().querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const p=E.pr[b.dataset.i];p.g=b.dataset.g;if(p.g!=='A'&&p.k===0)delete p.k;save();redraw()});
  box().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{slot=sl[b.dataset.s];go('read')});
  const cl=carry();box().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const {e,p}=cl[b.dataset.n],c=b.dataset.c;
