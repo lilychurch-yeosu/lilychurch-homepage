@@ -68,15 +68,47 @@ select{font-size:19px}
 .nx{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:2px solid var(--br2);box-shadow:0 -6px 20px rgba(0,0,0,.14);padding:16px 20px calc(16px + env(safe-area-inset-bottom));text-align:center;word-break:keep-all}
 .nx p{margin:0 0 12px;font-size:20px;font-weight:700;color:var(--br2)}.nx .btn{margin:0 4px}
 @media(max-width:640px){.nx div{display:grid;gap:8px}.nx .btn{margin:0;width:100%}}
-.nok{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}.nok .lnk{font-size:18px;min-height:52px}
-#cForm,.famc{max-width:460px;margin-left:auto;margin-right:auto;text-align:left;word-break:keep-all}#cForm .btn,.famc>.btn{width:100%;margin-top:14px}
-#cCode{letter-spacing:.15em}.ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:16px 0 0;cursor:pointer}.ck input{flex:none;width:24px;height:24px;margin:3px 0 0;accent-color:var(--br2)}
-.ck small,.fi small{display:block;font-size:16px;font-weight:400;color:#6b5a4e}.err{color:var(--ng);font-weight:700;margin:10px 0 0}.err:empty{display:none}.ft{margin:0 0 6px;word-break:keep-all}
-.wl{display:grid;gap:12px}.wl button{font:inherit;font-size:24px;font-weight:700;min-height:68px;padding:12px 20px;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--br2);cursor:pointer}.wl button:hover,.wl .on{border-color:var(--br);background:var(--soft)}
+/* 참여 번호, 가족 함께 쓰기 (2027-01-01, AI팀) */
+#login,#me .hero{word-break:keep-all}
+.pf{max-width:620px;margin:0 auto;padding-bottom:40px;word-break:keep-all;overflow-wrap:break-word}
+.pf .btn,.pf-num .btn{min-height:56px;padding:12px 18px}
+.pf-wide{display:block;width:100%}
+.pf-line{background:#fff;color:var(--br2);border:1.5px solid #a08775}
+.pf-help{margin:0 0 16px;font-size:18px;color:#594638}
+.pf-in{min-height:58px;border-color:#a08775;background:#fff;color:#222}
+.pf-in[aria-invalid=true]{border:2px solid #a93226}
+.pf-err{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#fdf1ef;color:#8f2a20;font-size:18px;font-weight:700}
+.pf-ok{margin:0 0 18px;padding:14px 18px;border-radius:12px;background:var(--soft);color:var(--br2);font-size:18px;font-weight:700}
+.pf-err:empty,.pf-ok:empty{display:none}
+.pf-num{max-width:420px;margin:24px auto 0;padding-top:24px;border-top:1px solid var(--line);text-align:left;word-break:keep-all}
+.pf-num form{margin-top:20px}
+.pf-code{letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.pf-check{display:flex;align-items:center;gap:12px;min-height:56px;margin:10px 0;font-size:18px;font-weight:500;cursor:pointer}
+.pf-check input{flex:none;width:26px;height:26px;margin:0;padding:0;accent-color:var(--br2)}
+.pf-people{display:grid;gap:14px}
+.pf-person{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:78px;padding:14px 12px;border:1.5px solid #a08775;border-radius:14px;background:#fff;color:var(--br2);font:inherit;font-size:26px;font-weight:700;line-height:1.4;cursor:pointer}
+@media(hover:hover){.pf-person:hover{background:var(--soft)}}
+.pf-me{flex:none;padding:3px 13px;border-radius:999px;background:var(--soft);color:var(--br2);font-size:18px;font-weight:700}
+.pf-sep{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.pf .pf-list{padding-top:4px;padding-bottom:4px}
+.pf-member{padding:18px 0}.pf-member+.pf-member{border-top:1px solid var(--line)}
+.pf-member h2{display:flex;align-items:center;gap:12px;margin:0;font-size:23px}
+.pf-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pf .pf-act .btn{min-height:54px;padding:10px 8px;font-size:18px}
+.pf-ask{margin-top:12px;padding:16px;border-radius:12px;background:var(--soft)}
+.pf-ask h3{margin:0 0 8px;font-size:20px}.pf-ask p{margin:0;font-size:18px;color:#594638}
+.pf .pf-del{background:#923b30;color:#fff}
+#fam.pf-busy>form,#fam.pf-busy>.pf-help{display:none}
+.pf-top{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 14px}.pf-top.hide{display:none}
+.pf-top .btn{min-height:54px;padding:10px 16px;font-size:18px;background:transparent;color:#fff;border:1.5px solid #fff;white-space:nowrap}
+.pf-top .btn.fst{background:#fff;color:var(--br2)}.pf-top .btn.hide{display:none}
+.pf-top .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pf button:focus-visible,.pf-num button:focus-visible,.pf-check input:focus-visible{outline:3px solid var(--br2);outline-offset:3px}
+.pf h1:focus,.pf-ask h3:focus{outline:none}
+@media(max-width:640px){.pf .card{padding-left:20px;padding-right:20px}}
+/* 관리 화면: 참여 번호 */
 .fr{display:flex;gap:10px}.fr input{flex:1;min-width:0}.fr .btn{flex:none;padding:12px 22px}
-.fi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}.fi b{font-size:22px}.fi b i{font-style:normal;color:var(--br2);letter-spacing:.06em;margin-left:8px;white-space:nowrap}.fi span .btn,.fi>.btn{font-size:18px;min-height:52px;padding:10px 18px}.fi p{flex:1 1 100%;margin:0;font-weight:700}form.fi{display:block}form.fi>.btn{margin-top:10px}.fi.off b{color:#8a7a6e}
-.hb{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hb.hide,.hb .hide{display:none}.hb button{font:inherit;font-size:18px;font-weight:700;min-height:52px;padding:10px 22px;border:1.5px solid #fff;border-radius:12px;background:transparent;color:#fff;cursor:pointer}#hWho{background:#fff;color:var(--br2)}
-#wH:focus,#fH:focus{outline:none}.wl button:focus-visible,.hb button:focus-visible,.btn:focus-visible{outline:3px solid var(--br);outline-offset:3px}
+.fi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}.fi b{font-size:22px}.fi i{font-style:normal;color:var(--br2);letter-spacing:.06em;margin-left:8px;white-space:nowrap}.fi small{display:block;font-size:16px;font-weight:400;color:#6b5a4e}.fi .btn{font-size:18px;min-height:52px;padding:10px 18px}.fi.off b{color:#8a7a6e}
 a.lk{text-decoration:none;color:inherit;cursor:pointer}
 </style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101f"></script>
 </head><body>
@@ -90,32 +122,35 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
   <p style="margin:0 0 18px">카카오톡으로 한 번만 가입하시면, 다음부터는 버튼 하나로 들어오십니다.</p>
   <button class="kakao" id="go"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
   <p class="tip" style="margin-top:14px">성경 본문은 로그인한 성도님께만 보입니다.</p>
-  <div class="nok"><button class="lnk" id="cOpen" aria-expanded="false" aria-controls="cForm">카카오톡이 없으신가요?</button>
-   <form id="cForm" class="hide"><p>목사님께 받으신 이름과 참여 번호를 넣어 주세요.</p>
-    <label for="cName">이름</label><input id="cName" autocomplete="name" maxlength="12" required>
-    <label for="cCode">참여 번호 여섯 자리</label><input id="cCode" inputmode="numeric" autocomplete="off" maxlength="9" required>
-    <label class="ck"><input type="checkbox" id="cKeep"><span>이 기기에서 계속 들어와 있기<small>여럿이 쓰는 컴퓨터에서는 체크하지 마세요.</small></span></label>
-    <p class="err" id="cMsg" role="alert"></p>
-    <button class="btn" id="cGo">들어가기</button></form></div></div>
+  <div class="pf-num"><button class="btn ghost pf-wide" type="button" id="cOpen" aria-expanded="false" aria-controls="cForm">카카오톡이 없으신가요?</button>
+   <form id="cForm" class="hide" novalidate><p class="pf-help" id="cHelp">교회에서 받은 참여 번호로 들어오세요.</p>
+    <label for="cName">이름</label><input class="pf-in" id="cName" maxlength="12" autocomplete="name" aria-describedby="cMsg">
+    <label for="cCode">참여 번호 여섯 자리</label><input class="pf-in pf-code" id="cCode" inputmode="numeric" maxlength="7" autocomplete="off" aria-describedby="cHelp cMsg">
+    <p class="pf-err" id="cMsg" role="alert"></p>
+    <label class="pf-check"><input type="checkbox" id="cKeep">이 기기에서 계속 들어와 있기</label>
+    <button class="btn pf-wide" id="cGo">들어가기</button></form></div></div>
 </section>
 
-<section id="who2" class="hide">
- <div class="card famc"><h2 id="wH" tabindex="-1">누가 읽나요?</h2><div id="wList" class="wl"></div>
-  <button class="btn ghost" id="wEdit">가족 추가·고치기</button></div>
+<section id="who2" class="pf hide">
+ <div class="hero"><h1 id="wH" tabindex="-1">누가 읽나요?</h1><p>읽으실 분의 이름을 눌러 주세요.</p></div>
+ <div class="card"><div class="pf-people" id="wList"></div>
+  <div class="pf-sep" id="wSep"><button class="btn ghost pf-wide" type="button" id="wEdit">가족 추가</button></div></div>
 </section>
 
-<section id="fam" class="hide">
- <div class="card famc"><h2 id="fH" tabindex="-1">가족 추가</h2>
-  <p class="ft">이 휴대폰으로 함께 읽을 가족의 이름을 넣어 주세요. 기록과 순위는 각자 이름으로 따로 남습니다.</p>
-  <form id="fForm"><label for="fName">가족 이름</label><div class="fr"><input id="fName" maxlength="10" autocomplete="off" required><button class="btn" id="fAdd">추가</button></div></form>
-  <p class="err" id="fMsg" role="alert"></p>
-  <div id="fList"></div>
-  <button class="btn ghost" id="fBack">마치기</button></div>
+<section id="fam" class="pf hide">
+ <div class="hero"><h1 id="fH" tabindex="-1">가족 정하기</h1><p>이 휴대폰으로 함께 필사할 가족입니다.</p></div>
+ <p class="pf-ok" id="fOk" role="status"></p>
+ <form class="card" id="fForm" novalidate><label for="fName" style="margin-top:0">추가할 가족 이름</label>
+  <input class="pf-in" id="fName" maxlength="10" autocomplete="off" aria-describedby="fMsg">
+  <p class="pf-err" id="fMsg" role="alert"></p>
+  <button class="btn pf-wide" id="fAdd" style="margin-top:14px">가족 추가</button></form>
+ <div class="card pf-list" id="fList"></div>
+ <p class="pf-help">기록과 순위는 각자 이름으로 따로 남습니다. 가족에서 빼도 필사 기록은 보관되고, 같은 이름으로 다시 추가하시면 이어집니다.</p>
+ <button class="btn ghost pf-wide" type="button" id="fBack">돌아가기</button>
 </section>
 
 <section id="me" class="hide">
- <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p>
-  <div class="hb hide" id="hb"><button id="hWho">누가 읽나요?</button><button id="hFam">가족 추가</button><button id="hOut">나가기</button></div></div>
+ <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><div class="pf-top hide" id="hb"><button class="btn" type="button" id="hWho">누가 읽나요?</button><button class="btn" type="button" id="hFam">가족 추가</button><button class="btn" type="button" id="hOut">나가기</button></div><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p></div>
 
  <div class="card" id="pick"><h2>필사 방법 고르기</h2>
   <div class="crs">
@@ -178,9 +213,9 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 <section id="admin" class="hide">
  <div class="hero"><h1>필사 현황</h1><p>성도님별 진행을 한눈에 봅니다.</p></div>
  <div class="card"><h2>참여 번호 나눠 드리기</h2>
-  <p class="ft">카카오톡이 없는 분의 이름을 넣으시면 여섯 자리 번호가 나옵니다. 그분께 이름과 번호를 함께 알려 주세요.</p>
+  <p class="pf-help">카카오톡이 없는 분의 이름을 넣으시면 여섯 자리 번호가 나옵니다. 그분께 이름과 번호를 함께 알려 주세요.</p>
   <form id="nForm"><label for="nName">이름</label><div class="fr"><input id="nName" maxlength="10" autocomplete="off" required><button class="btn">번호 만들기</button></div></form>
-  <p class="err" id="nMsg" role="alert"></p><div id="nList"></div></div>
+  <p class="pf-err" id="nMsg" role="alert"></p><div id="nList"></div></div>
  <div class="card"><h2>성도님별 진행</h2>
   <table><thead><tr><th>이름</th><th>코스</th><th>마친 날</th><th>쓴 구절</th><th>마지막 필사</th></tr></thead><tbody id="tb"><tr><td colspan="5">불러오는 중…</td></tr></tbody></table></div>
 </section>
@@ -405,10 +440,10 @@ function start(){try{FAM=JSON.parse(localStorage.getItem(FK()))||[]}catch(e){FAM
   const first=!FAM.length&&r.list.length&&!w;setFam(r.list);
   if(!$('who2').classList.contains('hide')){if(r.list.length)drawWho();else if(!D)enter()}
   else if(first&&!$('me').classList.contains('hide')&&$('work').classList.contains('hide'))askWho()}).catch(()=>{})}
-function drawHb(){$('hb').classList.toggle('hide',!famOk&&!FAM.length&&!(ME()||{}).only);$('hWho').classList.toggle('hide',!FAM.length);$('hFam').classList.toggle('hide',!famOk);$('hOut').classList.toggle('hide',!(ME()||{}).only||!!WHO)}
+function drawHb(){$('hb').classList.toggle('hide',!famOk&&!FAM.length&&!(ME()||{}).only);$('hWho').classList.toggle('hide',!FAM.length);$('hFam').classList.toggle('hide',!famOk);$('hOut').classList.toggle('hide',!(ME()||{}).only||!!WHO);$('hWho').classList.toggle('fst',!!FAM.length);$('hFam').classList.toggle('fst',!FAM.length)}
 function askWho(){if(rec)stopRec();hideNext();show('who2');drawWho();$('wH').focus({preventScroll:true});window.scrollTo(0,0)}
-function drawWho(){$('wList').innerHTML=[{id:'',name:ME().name}].concat(FAM).map(f=>`<button data-id="${f.id}"${D&&f.id===(WHO?WHO.id:'')?' class="on"':''}>${esc(f.name)}</button>`).join('');
- $('wEdit').classList.toggle('hide',!famOk);
+function drawWho(){$('wList').innerHTML=[{id:'',name:ME().name}].concat(FAM).map(f=>`<button class="pf-person" type="button" data-id="${f.id}">${esc(f.name)}${f.id?'':' <span class="pf-me">나</span>'}</button>`).join('');
+ $('wSep').classList.toggle('hide',!famOk);
  document.querySelectorAll('#wList button').forEach(b=>b.onclick=()=>choose(b.dataset.id))}
 /* 다른 사람으로 바꿀 때는 지금 기록을 먼저 보낸 뒤 화면을 새로 엶(두 사람 기록이 섞이지 않게) */
 function choose(id){if(moving)return;const f=FAM.find(x=>x.id===id)||null;setPick(f);
@@ -422,29 +457,31 @@ $('hWho').onclick=askWho;$('hFam').onclick=$('wEdit').onclick=()=>openFam();
 $('hOut').onclick=()=>{(st?push():Promise.resolve()).finally(()=>{sessionStorage.removeItem(SK);LilyAuth.logout()})};
 /* 가족 추가·고치기·빼기: 휴대폰 주인이 직접 */
 let famBack='me';
-function openFam(){famBack=$('who2').classList.contains('hide')?'me':'who2';if(rec)stopRec();hideNext();$('fMsg').textContent='';show('fam');drawFam();$('fH').focus({preventScroll:true});window.scrollTo(0,0)}
-function famDo(b,msg){$('fMsg').textContent='';return famApi(b).then(r=>{if(!r.ok){$('fMsg').textContent=r.error||'저장하지 못했습니다';return false}
-  setFam(r.list);drawFam();return true}).catch(()=>{$('fMsg').textContent='인터넷 연결을 확인해 주세요.';return false})}
-$('fForm').onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim();if(!n)return;$('fAdd').disabled=true;famDo({op:'add',name:n}).then(ok=>{$('fAdd').disabled=false;if(ok){$('fName').value='';$('fName').blur()}})};
+function openFam(){famBack=$('who2').classList.contains('hide')?'me':'who2';if(rec)stopRec();hideNext();bad('fName','fMsg','');$('fOk').textContent='';edId=rmId='';show('fam');drawFam();$('fH').focus({preventScroll:true});window.scrollTo(0,0)}
+const bad=(i,m,t)=>{$(m).textContent=t||'';$(i).setAttribute('aria-invalid',String(!!t));if(t)$(i).focus()};
+function famDo(b,i,m){return famApi(b).then(r=>{if(!r.ok){bad(i,m,r.error||'저장하지 못했습니다');return false}setFam(r.list);return true}).catch(()=>{bad(i,m,'인터넷 연결을 확인해 주세요.');return false})}
+$('fForm').onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim();bad('fName','fMsg',n?'':'이름을 적어 주세요');if(!n||$('fAdd').disabled)return;$('fAdd').disabled=true;$('fOk').textContent='';
+ famDo({op:'add',name:n},'fName','fMsg').then(ok=>{$('fAdd').disabled=false;if(ok){$('fName').value='';$('fName').blur();$('fOk').textContent=n+'님을 추가했습니다.';drawFam()}})};
 let edId='',rmId='';
-function drawFam(){$('fH').textContent=FAM.length?'우리 가족':'가족 추가';
- $('fList').innerHTML=FAM.map(f=>{const x=`data-id="${f.id}"`;
-  if(f.id===edId)return `<form class="fi" ${x}><label for="eName">새 이름</label><div class="fr"><input id="eName" maxlength="10" value="${esc(f.name).replace(/"/g,'&quot;')}" required><button class="btn">저장</button></div><button type="button" class="btn ghost" data-a="no">그만두기</button></form>`;
-  if(f.id===rmId)return `<div class="fi ask" ${x}><p>${esc(f.name)}님을 목록에서 뺄까요?<small>기록은 지워지지 않습니다. 같은 이름으로 다시 추가하시면 이어집니다.</small></p><button class="btn" data-a="rm">빼기</button> <button class="btn ghost" data-a="no">그만두기</button></div>`;
-  return `<div class="fi" ${x}><b>${esc(f.name)}</b><span><button class="btn ghost" data-a="ed">이름 고치기</button> <button class="btn ghost" data-a="ask">빼기</button></span></div>`}).join('');
- if(edId&&$('eName'))$('eName').focus();
- document.querySelectorAll('#fList .fi').forEach(el=>{const id=el.dataset.id;
-  if(el.tagName==='FORM')el.onsubmit=e=>{e.preventDefault();const n=$('eName').value.trim();famDo({op:'rename',id,name:n}).then(ok=>{if(ok){edId='';drawFam()}})};
-  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;$('fMsg').textContent='';
-   if(a==='rm'){const me=WHO&&WHO.id===id;b.disabled=true;(me&&st?push():Promise.resolve()).then(()=>famDo({op:'remove',id})).then(ok=>{rmId='';if(ok&&me){moving=true;sessionStorage.removeItem(SK);location.reload()}else drawFam()});return}
-   edId=a==='ed'?id:'';rmId=a==='ask'?id:'';drawFam()})})}
+function drawFam(){const X=s=>esc(s).replace(/"/g,'&quot;');$('fam').classList.toggle('pf-busy',!!(edId||rmId));
+ $('fList').innerHTML=`<div class="pf-member"><h2>${esc(ME().name)} <span class="pf-me">나</span></h2></div>`+FAM.map(f=>`<div class="pf-member" data-id="${f.id}"><h2>${esc(f.name)}</h2>`+
+  (f.id===edId?`<form novalidate><label for="eName">새 이름</label><input class="pf-in" id="eName" maxlength="10" autocomplete="off" value="${X(f.name)}" aria-describedby="eMsg"><p class="pf-err" id="eMsg" role="alert"></p><div class="pf-act"><button class="btn ghost" type="button" data-a="no">취소</button><button class="btn">저장하기</button></div></form>`
+  :f.id===rmId?`<div class="pf-ask" role="group" aria-labelledby="rT2"><h3 id="rT2" tabindex="-1">${esc(f.name)}님을 가족에서 뺄까요?</h3><p>필사 기록은 그대로 보관됩니다. 같은 이름으로 다시 추가하시면 이어집니다.</p><p class="pf-err" id="rMsg" role="alert"></p><div class="pf-act"><button class="btn pf-line" type="button" data-a="no">취소</button><button class="btn pf-del" type="button" data-a="rm">빼기</button></div></div>`
+  :`<div class="pf-act"><button class="btn ghost" type="button" data-a="ed" aria-label="${X(f.name)} 이름 고치기">이름 고치기</button><button class="btn pf-line" type="button" data-a="ask" aria-label="${X(f.name)} 빼기">빼기</button></div>`)+'</div>').join('');
+ if(edId&&$('eName'))$('eName').focus();if(rmId&&$('rT2'))$('rT2').focus();
+ document.querySelectorAll('#fList [data-id]').forEach(el=>{const id=el.dataset.id,fm=el.querySelector('form'),nm0=(FAM.find(f=>f.id===id)||{}).name;
+  if(fm)fm.onsubmit=e=>{e.preventDefault();const n=$('eName').value.trim();bad('eName','eMsg',n?'':'이름을 적어 주세요');if(!n)return;famDo({op:'rename',id,name:n},'eName','eMsg').then(ok=>{if(ok){edId='';$('fOk').textContent=n+'님으로 고쳤습니다.';drawFam()}})};
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+   if(a==='rm'){const me=WHO&&WHO.id===id;b.disabled=true;(me&&st?push():Promise.resolve()).then(()=>famDo({op:'remove',id},'rT2','rMsg')).then(ok=>{b.disabled=false;if(!ok)return;rmId='';if(me){moving=true;sessionStorage.removeItem(SK);location.reload()}else{$('fOk').textContent=nm0+'님을 뺐습니다.';drawFam()}});return}
+   $('fOk').textContent='';edId=a==='ed'?id:'';rmId=a==='ask'?id:'';drawFam()})})}
 $('fBack').onclick=()=>{edId=rmId='';if(famBack==='who2'&&FAM.length||!D&&FAM.length)askWho();else if(D)show('me');else enter()};
 /* 참여 번호로 들어오기 */
 $('cOpen').onclick=()=>{const h=$('cForm').classList.toggle('hide');$('cOpen').setAttribute('aria-expanded',String(!h));if(!h)$('cName').focus()};
 $('cForm').onsubmit=e=>{e.preventDefault();const c=$('cCode').value.replace(/\D/g,'');
- if(c.length!==6){$('cMsg').textContent='참여 번호는 숫자 여섯 자리입니다.';return}
- $('cMsg').textContent='';$('cGo').disabled=true;$('cGo').textContent='확인하고 있습니다…';
- LilyAuth.codeLogin($('cName').value,c,$('cKeep').checked).then(r=>{if(r.ok){$('cCode').value='';start();return}$('cMsg').textContent=/알 수 없는|다시 로그인/.test(r.error||'')?'아직 준비하고 있습니다. 조금만 기다려 주세요.':r.error})
+ if(!$('cName').value.trim()){bad('cName','cMsg','이름을 적어 주세요.');return}$('cName').removeAttribute('aria-invalid');
+ if(c.length!==6){bad('cCode','cMsg','참여 번호는 숫자 여섯 자리입니다.');return}
+ bad('cCode','cMsg','');$('cGo').disabled=true;$('cGo').textContent='확인하고 있습니다…';
+ LilyAuth.codeLogin($('cName').value,c,$('cKeep').checked).then(r=>{if(r.ok){$('cCode').value='';start();return}$('cMsg').textContent=/맞지 않/.test(r.error||'')?'이름이나 참여 번호가 맞지 않습니다. 교회에서 받은 번호를 다시 확인해 주세요.':/알 수 없는|다시 로그인/.test(r.error||'')?'아직 준비하고 있습니다. 조금만 기다려 주세요.':r.error})
   .catch(()=>{$('cMsg').textContent='인터넷 연결을 확인해 주세요.'}).finally(()=>{$('cGo').disabled=false;$('cGo').textContent='들어가기'})};
 if(ME())start();
 /* 관리 화면: 참여 번호 */
