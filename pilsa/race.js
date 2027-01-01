@@ -1914,7 +1914,7 @@ function refresh() {
   if (busy || !D || !P || !ME()) return Promise.resolve();
   busy = true;
   const run = tally();
-  return LilyAuth.api({action:"race",token:ME().token,run}).then(r => {
+  return api({action:"race",run}).then(r => {
     if (!r.ok) { if (open_) board.say("순위를 불러오지 못했어요. 잠시 뒤에 다시 보여 드릴게요."); return; }
     board.update(r,r.self);
     tab.classList.remove("hide");

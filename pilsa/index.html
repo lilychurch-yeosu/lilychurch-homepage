@@ -68,11 +68,20 @@ select{font-size:19px}
 .nx{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:2px solid var(--br2);box-shadow:0 -6px 20px rgba(0,0,0,.14);padding:16px 20px calc(16px + env(safe-area-inset-bottom));text-align:center;word-break:keep-all}
 .nx p{margin:0 0 12px;font-size:20px;font-weight:700;color:var(--br2)}.nx .btn{margin:0 4px}
 @media(max-width:640px){.nx div{display:grid;gap:8px}.nx .btn{margin:0;width:100%}}
+.nok{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}.nok .lnk{font-size:18px;min-height:52px}
+#cForm,.famc{max-width:460px;margin-left:auto;margin-right:auto;text-align:left;word-break:keep-all}#cForm .btn,.famc>.btn{width:100%;margin-top:14px}
+#cCode{letter-spacing:.15em}.ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:16px 0 0;cursor:pointer}.ck input{flex:none;width:24px;height:24px;margin:3px 0 0;accent-color:var(--br2)}
+.ck small,.fi small{display:block;font-size:16px;font-weight:400;color:#6b5a4e}.err{color:var(--ng);font-weight:700;margin:10px 0 0}.err:empty{display:none}.ft{margin:0 0 6px;word-break:keep-all}
+.wl{display:grid;gap:12px}.wl button{font:inherit;font-size:24px;font-weight:700;min-height:68px;padding:12px 20px;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--br2);cursor:pointer}.wl button:hover,.wl .on{border-color:var(--br);background:var(--soft)}
+.fr{display:flex;gap:10px}.fr input{flex:1;min-width:0}.fr .btn{flex:none;padding:12px 22px}
+.fi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}.fi b{font-size:22px}.fi b i{font-style:normal;color:var(--br2);letter-spacing:.06em;margin-left:8px;white-space:nowrap}.fi span .btn,.fi>.btn{font-size:18px;min-height:52px;padding:10px 18px}.fi p{flex:1 1 100%;margin:0;font-weight:700}form.fi{display:block}form.fi>.btn{margin-top:10px}.fi.off b{color:#8a7a6e}
+.hb{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hb.hide,.hb .hide{display:none}.hb button{font:inherit;font-size:18px;font-weight:700;min-height:52px;padding:10px 22px;border:1.5px solid #fff;border-radius:12px;background:transparent;color:#fff;cursor:pointer}#hWho{background:#fff;color:var(--br2)}
+#wH:focus,#fH:focus{outline:none}.wl button:focus-visible,.hb button:focus-visible,.btn:focus-visible{outline:3px solid var(--br);outline-offset:3px}
 a.lk{text-decoration:none;color:inherit;cursor:pointer}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20261216i"></script>
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101f"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
-<nav class="tabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
+<nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
 <main class="wrap">
 
 <section id="login">
@@ -80,11 +89,33 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
  <div class="card" style="text-align:center"><h2>들어가기</h2>
   <p style="margin:0 0 18px">카카오톡으로 한 번만 가입하시면, 다음부터는 버튼 하나로 들어오십니다.</p>
   <button class="kakao" id="go"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
-  <p class="tip" style="margin-top:14px">성경 본문은 로그인한 성도님께만 보입니다.</p></div>
+  <p class="tip" style="margin-top:14px">성경 본문은 로그인한 성도님께만 보입니다.</p>
+  <div class="nok"><button class="lnk" id="cOpen" aria-expanded="false" aria-controls="cForm">카카오톡이 없으신가요?</button>
+   <form id="cForm" class="hide"><p>목사님께 받으신 이름과 참여 번호를 넣어 주세요.</p>
+    <label for="cName">이름</label><input id="cName" autocomplete="name" maxlength="12" required>
+    <label for="cCode">참여 번호 여섯 자리</label><input id="cCode" inputmode="numeric" autocomplete="off" maxlength="9" required>
+    <label class="ck"><input type="checkbox" id="cKeep"><span>이 기기에서 계속 들어와 있기<small>여럿이 쓰는 컴퓨터에서는 체크하지 마세요.</small></span></label>
+    <p class="err" id="cMsg" role="alert"></p>
+    <button class="btn" id="cGo">들어가기</button></form></div></div>
+</section>
+
+<section id="who2" class="hide">
+ <div class="card famc"><h2 id="wH" tabindex="-1">누가 읽나요?</h2><div id="wList" class="wl"></div>
+  <button class="btn ghost" id="wEdit">가족 추가·고치기</button></div>
+</section>
+
+<section id="fam" class="hide">
+ <div class="card famc"><h2 id="fH" tabindex="-1">가족 추가</h2>
+  <p class="ft">이 휴대폰으로 함께 읽을 가족의 이름을 넣어 주세요. 기록과 순위는 각자 이름으로 따로 남습니다.</p>
+  <form id="fForm"><label for="fName">가족 이름</label><div class="fr"><input id="fName" maxlength="10" autocomplete="off" required><button class="btn" id="fAdd">추가</button></div></form>
+  <p class="err" id="fMsg" role="alert"></p>
+  <div id="fList"></div>
+  <button class="btn ghost" id="fBack">마치기</button></div>
 </section>
 
 <section id="me" class="hide">
- <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p></div>
+ <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p>
+  <div class="hb hide" id="hb"><button id="hWho">누가 읽나요?</button><button id="hFam">가족 추가</button><button id="hOut">나가기</button></div></div>
 
  <div class="card" id="pick"><h2>필사 방법 고르기</h2>
   <div class="crs">
@@ -146,6 +177,10 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 
 <section id="admin" class="hide">
  <div class="hero"><h1>필사 현황</h1><p>성도님별 진행을 한눈에 봅니다.</p></div>
+ <div class="card"><h2>참여 번호 나눠 드리기</h2>
+  <p class="ft">카카오톡이 없는 분의 이름을 넣으시면 여섯 자리 번호가 나옵니다. 그분께 이름과 번호를 함께 알려 주세요.</p>
+  <form id="nForm"><label for="nName">이름</label><div class="fr"><input id="nName" maxlength="10" autocomplete="off" required><button class="btn">번호 만들기</button></div></form>
+  <p class="err" id="nMsg" role="alert"></p><div id="nList"></div></div>
  <div class="card"><h2>성도님별 진행</h2>
   <table><thead><tr><th>이름</th><th>코스</th><th>마친 날</th><th>쓴 구절</th><th>마지막 필사</th></tr></thead><tbody id="tb"><tr><td colspan="5">불러오는 중…</td></tr></tbody></table></div>
 </section>
@@ -159,10 +194,17 @@ const CN={'6m':'6개월 코스','1y':'1년 코스','2y':'2년 코스','3y':'3년
 const LEN={'6m':183,'1y':365,'2y':730,'3y':1095};
 let P=null,D=null,tr='krv',day=0,cur=null,vi=0,mr=null,chunks=[];
 const TX={};
-const key=()=>'pilsa2_'+((ME()||{}).name||'guest');
+/* 한 기기를 가족이 함께 쓰기(2027-01-01): WHO={id,name}는 지금 읽는 가족, 없으면 로그인한 본인.
+   기록은 서버의 회원번호 자리(as)와 이 기기의 key()가 사람마다 달라 따로 남음 */
+let WHO=null,FAM=[];
+const own=()=>(ME()||{}).uid||(ME()||{}).name||'guest';
+const key=()=>'pilsa2_'+(WHO?WHO.id:own());
+const api=b=>LilyAuth.api(Object.assign({token:(ME()||{}).token},WHO?{as:WHO.id}:{},b)).then(r=>{if(r&&r.gone)lostWho();return r});
 const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0,rs:0,vt:{},rt:{},ru:0});
 function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){return blank()}}
-let st=null;function save(){localStorage.setItem(key(),JSON.stringify(D));clearTimeout(st);st=setTimeout(()=>{if(LilyAuth.ready()&&ME())LilyAuth.api({action:'saveProgress',token:ME().token,ver:tr,data:D}).catch(()=>{})},1500)}
+let st=0;function save(){D.nm=myName();localStorage.setItem(key(),JSON.stringify(D));clearTimeout(st);st=setTimeout(push,1500)}
+function push(){clearTimeout(st);st=0;return LilyAuth.ready()&&ME()?api({action:'saveProgress',ver:tr,data:D}).catch(()=>{}):Promise.resolve()}
+const myName=()=>WHO?WHO.name:ME().name;
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function todayIdx(){const s=D.st[D.course];if(!s)return 0;const a=new Date(s+'T00:00:00'),b=new Date(ymd(new Date())+'T00:00:00');return Math.max(0,Math.round((b-a)/864e5))}
@@ -175,8 +217,8 @@ function readings(i){const c=D.course;
  if(c==='3y'||c==='6m'){const N=LEN[c],S=seq(),a=Math.floor(i*S.length/N),z=Math.floor((i+1)*S.length/N),s=S.slice(a,z).map(x=>[x[0],x[1],0,0]);return [{k:c+i+'-0',l:lab(s),s:s}]}
  return []}
 function dayDone(i){return readings(i).every(r=>D.r[r.k])}
-function show(v){['login','me','admin'].forEach(s=>$(s).classList.toggle('hide',s!==v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='login'&&b.dataset.v==='me')))}
+function show(v){['login','me','admin','who2','fam'].forEach(s=>$(s).classList.toggle('hide',s!==v));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2')}
 function panel(p){hideNext();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));window.scrollTo(0,0)}
 function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
  if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
@@ -199,7 +241,7 @@ function stats(){let dd=0,dv=0;const c=D.course;if(LEN[c]&&P){for(let i=0;i<LEN[
 /* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
 function chap(b,c){const k=tr+b+'-'+c;if(TX[k])return Promise.resolve(TX[k]);
  if(!(LilyAuth.ready()&&ME()))return Promise.reject('로그인이 필요합니다');
- return LilyAuth.api({action:'chapter',token:ME().token,ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v})}
+ return api({action:'chapter',ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v})}
 function verses(s){return Promise.all(s.map(x=>chap(x[0],x[1]))).then(ch=>{const out=[];s.forEach((x,i)=>ch[i].forEach((t,j)=>{const v=j+1;if(x[2]&&v<x[2])return;if(x[3]&&v>x[3])return;out.push({b:x[0],c:x[1],v,t})}));return out})}
 function open(r){if(rec&&rec.k!==r.k)stopRec();editId=0;justDone=false;segs=[];drawSegs();$('recS').textContent='';cur=r;goRead=false;{const n=nextOf('pos');$('nxL').classList.toggle('hide',!n);$('nxL').textContent=n?'다음 본문: '+jang(n)+' ▶':''}cur.vs=null;vi=(D.pos&&D.pos[r.k])||0;$('wT').textContent=jang(r);$('rT').textContent='· '+jang(r);panel('work');$('typ').value='';$('msg').textContent='';$('verse').textContent='본문을 불러오는 중입니다…';$('full').innerHTML='';
  verses(r.s).then(v=>{if(cur!==r)return;cur.vs=v;if(vi>=v.length)vi=0;drawFull();loadSegs(r);if(goRead)document.querySelector('.rec').scrollIntoView();render()}).catch(e=>{$('verse').textContent=String(e)})}
@@ -339,15 +381,81 @@ function fillFree(){if($('fb').options.length)return;$('fb').innerHTML=P.books.m
 function fc(){const b=+$('fb').value;$('fc').innerHTML=P.vc[b-1].map((_,i)=>{const v=D.f['f'+b+'-'+(i+1)]||0;return `<option value="${i+1}">${i+1}장${v?' ('+(v&1?'씀':'')+(v==3?'·':'')+(v&2?'읽음':'')+')':''}</option>`}).join('')}
 $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))};
 /* 들어가기 */
-function enter(){const u=ME();$('who').textContent=u.name;show('me');D=load();tr=D.ver||'krv';
+/* 가족 이름을 고쳤으면 순위판 이름도 새 이름으로(직접 지은 이름은 그대로) */
+function renamed(){const s=t=>Array.from(t||'').slice(0,6).join('').trim(),o=D.nm,n=myName();if(WHO&&o&&o!==n&&D.run&&D.run.n===s(o))D.run.n=s(n);D.nm=n}
+function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=D.ver||'krv';drawHb();
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
  fetch('plan.json?v=20261217').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
-  if(LilyAuth.ready())LilyAuth.api({action:'progress',token:u.token}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
- if(window.LilyAuth&&LilyAuth.apps&&LilyAuth.apps().length)$('admTab').classList.remove('hide')}
-$('go').onclick=()=>{if(ME())enter();else LilyAuth.login('/pilsa/')};
-if(ME())enter();
-function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;
+  if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
+ if(!WHO&&LilyAuth.apps&&LilyAuth.apps().length)$('admTab').classList.remove('hide')}
+$('go').onclick=()=>{if(ME())start();else LilyAuth.login('/pilsa/')};
+/* 들어올 때: 추가한 가족이 없으면 바로 필사 화면, 있으면 '누가 읽나요?'부터. 고른 뒤 3시간이 지나 다시 오면 또 여쭘 */
+const SK='pilsa_who',FK=()=>'pilsa_fam_'+own(),ASK=3*36e5;
+const pickd=()=>{try{const w=JSON.parse(sessionStorage.getItem(SK));return w&&w.o===own()&&Date.now()-w.t<ASK?w:null}catch(e){return null}};
+const setPick=f=>sessionStorage.setItem(SK,JSON.stringify({o:own(),id:f?f.id:'',t:Date.now()}));
+let famOk=false,left=0,moving=false;
+function setFam(l){FAM=l;localStorage.setItem(FK(),JSON.stringify(l));if(WHO){const f=l.find(x=>x.id===WHO.id);if(f&&f.name!==WHO.name){WHO=f;$('who').textContent=f.name;if(D){renamed();save()}}}drawHb()}
+const famApi=b=>LilyAuth.api(Object.assign({action:'family',token:ME().token},b));
+function start(){try{FAM=JSON.parse(localStorage.getItem(FK()))||[]}catch(e){FAM=[]}
+ const w=pickd();WHO=w&&w.id?FAM.find(f=>f.id===w.id)||null:null;
+ const ask=FAM.length&&(!w||(w.id&&!WHO));
+ if(ask)askWho();else enter();
+ if(LilyAuth.ready())famApi().then(r=>{if(!r.ok)return;famOk=true;
+  if(WHO&&!r.list.some(f=>f.id===WHO.id)){setFam(r.list);lostWho();return}
+  const first=!FAM.length&&r.list.length&&!w;setFam(r.list);
+  if(!$('who2').classList.contains('hide')){if(r.list.length)drawWho();else if(!D)enter()}
+  else if(first&&!$('me').classList.contains('hide')&&$('work').classList.contains('hide'))askWho()}).catch(()=>{})}
+function drawHb(){$('hb').classList.toggle('hide',!famOk&&!FAM.length&&!(ME()||{}).only);$('hWho').classList.toggle('hide',!FAM.length);$('hFam').classList.toggle('hide',!famOk);$('hOut').classList.toggle('hide',!(ME()||{}).only||!!WHO)}
+function askWho(){if(rec)stopRec();hideNext();show('who2');drawWho();$('wH').focus({preventScroll:true});window.scrollTo(0,0)}
+function drawWho(){$('wList').innerHTML=[{id:'',name:ME().name}].concat(FAM).map(f=>`<button data-id="${f.id}"${D&&f.id===(WHO?WHO.id:'')?' class="on"':''}>${esc(f.name)}</button>`).join('');
+ $('wEdit').classList.toggle('hide',!famOk);
+ document.querySelectorAll('#wList button').forEach(b=>b.onclick=()=>choose(b.dataset.id))}
+/* 다른 사람으로 바꿀 때는 지금 기록을 먼저 보낸 뒤 화면을 새로 엶(두 사람 기록이 섞이지 않게) */
+function choose(id){if(moving)return;const f=FAM.find(x=>x.id===id)||null;setPick(f);
+ if(!D){WHO=f;enter();return}
+ if(id===(WHO?WHO.id:'')){show('me');return}
+ moving=true;Promise.race([st?push():Promise.resolve(),new Promise(k=>setTimeout(k,5000))]).then(()=>location.reload())}
+function lostWho(){if(moving)return;moving=true;clearTimeout(st);sessionStorage.removeItem(SK);localStorage.removeItem(FK());alert('휴대폰 주인이 가족 목록에서 뺀 이름입니다. 누가 읽는지 다시 골라 주세요.');location.reload()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){left=Date.now();return}if(FAM.length&&left&&Date.now()-left>ASK&&!moving){sessionStorage.removeItem(SK);choose2()}});
+function choose2(){moving=true;(st?push():Promise.resolve()).finally(()=>location.reload())}
+$('hWho').onclick=askWho;$('hFam').onclick=$('wEdit').onclick=()=>openFam();
+$('hOut').onclick=()=>{(st?push():Promise.resolve()).finally(()=>{sessionStorage.removeItem(SK);LilyAuth.logout()})};
+/* 가족 추가·고치기·빼기: 휴대폰 주인이 직접 */
+let famBack='me';
+function openFam(){famBack=$('who2').classList.contains('hide')?'me':'who2';if(rec)stopRec();hideNext();$('fMsg').textContent='';show('fam');drawFam();$('fH').focus({preventScroll:true});window.scrollTo(0,0)}
+function famDo(b,msg){$('fMsg').textContent='';return famApi(b).then(r=>{if(!r.ok){$('fMsg').textContent=r.error||'저장하지 못했습니다';return false}
+  setFam(r.list);drawFam();return true}).catch(()=>{$('fMsg').textContent='인터넷 연결을 확인해 주세요.';return false})}
+$('fForm').onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim();if(!n)return;$('fAdd').disabled=true;famDo({op:'add',name:n}).then(ok=>{$('fAdd').disabled=false;if(ok){$('fName').value='';$('fName').blur()}})};
+let edId='',rmId='';
+function drawFam(){$('fH').textContent=FAM.length?'우리 가족':'가족 추가';
+ $('fList').innerHTML=FAM.map(f=>{const x=`data-id="${f.id}"`;
+  if(f.id===edId)return `<form class="fi" ${x}><label for="eName">새 이름</label><div class="fr"><input id="eName" maxlength="10" value="${esc(f.name).replace(/"/g,'&quot;')}" required><button class="btn">저장</button></div><button type="button" class="btn ghost" data-a="no">그만두기</button></form>`;
+  if(f.id===rmId)return `<div class="fi ask" ${x}><p>${esc(f.name)}님을 목록에서 뺄까요?<small>기록은 지워지지 않습니다. 같은 이름으로 다시 추가하시면 이어집니다.</small></p><button class="btn" data-a="rm">빼기</button> <button class="btn ghost" data-a="no">그만두기</button></div>`;
+  return `<div class="fi" ${x}><b>${esc(f.name)}</b><span><button class="btn ghost" data-a="ed">이름 고치기</button> <button class="btn ghost" data-a="ask">빼기</button></span></div>`}).join('');
+ if(edId&&$('eName'))$('eName').focus();
+ document.querySelectorAll('#fList .fi').forEach(el=>{const id=el.dataset.id;
+  if(el.tagName==='FORM')el.onsubmit=e=>{e.preventDefault();const n=$('eName').value.trim();famDo({op:'rename',id,name:n}).then(ok=>{if(ok){edId='';drawFam()}})};
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;$('fMsg').textContent='';
+   if(a==='rm'){const me=WHO&&WHO.id===id;b.disabled=true;(me&&st?push():Promise.resolve()).then(()=>famDo({op:'remove',id})).then(ok=>{rmId='';if(ok&&me){moving=true;sessionStorage.removeItem(SK);location.reload()}else drawFam()});return}
+   edId=a==='ed'?id:'';rmId=a==='ask'?id:'';drawFam()})})}
+$('fBack').onclick=()=>{edId=rmId='';if(famBack==='who2'&&FAM.length||!D&&FAM.length)askWho();else if(D)show('me');else enter()};
+/* 참여 번호로 들어오기 */
+$('cOpen').onclick=()=>{const h=$('cForm').classList.toggle('hide');$('cOpen').setAttribute('aria-expanded',String(!h));if(!h)$('cName').focus()};
+$('cForm').onsubmit=e=>{e.preventDefault();const c=$('cCode').value.replace(/\D/g,'');
+ if(c.length!==6){$('cMsg').textContent='참여 번호는 숫자 여섯 자리입니다.';return}
+ $('cMsg').textContent='';$('cGo').disabled=true;$('cGo').textContent='확인하고 있습니다…';
+ LilyAuth.codeLogin($('cName').value,c,$('cKeep').checked).then(r=>{if(r.ok){$('cCode').value='';start();return}$('cMsg').textContent=/알 수 없는|다시 로그인/.test(r.error||'')?'아직 준비하고 있습니다. 조금만 기다려 주세요.':r.error})
+  .catch(()=>{$('cMsg').textContent='인터넷 연결을 확인해 주세요.'}).finally(()=>{$('cGo').disabled=false;$('cGo').textContent='들어가기'})};
+if(ME())start();
+/* 관리 화면: 참여 번호 */
+function codes(b){return LilyAuth.api(Object.assign({action:'codes',token:ME().token},b)).then(r=>{if(!r.ok){$('nMsg').textContent=r.error||'저장하지 못했습니다';return false}$('nMsg').textContent='';
+  $('nList').innerHTML=r.list.map(p=>`<div class="fi${p.off?' off':''}" data-id="${p.id}"><b>${esc(p.name)}${p.off?'':` <i>${p.code.slice(0,3)} ${p.code.slice(3)}</i>`}<small>${p.off?'그만둠':p.last?'마지막으로 들어온 날 '+new Date(p.last).toLocaleDateString('ko-KR'):'아직 들어오지 않음'}</small></b><span>${p.off?'<button class="btn ghost" data-a="back">다시 시작</button>':'<button class="btn ghost" data-a="renew">새 번호</button> <button class="btn ghost" data-a="stop">그만두기</button>'}</span></div>`).reverse().join('');
+  document.querySelectorAll('#nList [data-a]').forEach(x=>x.onclick=()=>{const a=x.dataset.a,el=x.closest('.fi'),n=r.list.find(p=>p.id===el.dataset.id).name;
+   if(a==='renew'&&!confirm(n+'님께 새 번호를 만들까요?\n지금 번호로는 더 들어올 수 없습니다. 기록은 그대로입니다.'))return;
+   if(a==='stop'&&!confirm(n+'님의 참여를 그만둘까요?\n순위에서 빠집니다. 기록은 남아 있고, 언제든 다시 시작할 수 있습니다.'))return;codes({op:a,id:el.dataset.id})});return true}).catch(()=>{$('nMsg').textContent='인터넷 연결을 확인해 주세요.'})}
+$('nForm').onsubmit=e=>{e.preventDefault();codes({op:'add',name:$('nName').value}).then(ok=>{if(ok)$('nName').value=''})};
+function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad()}else show(ME()?'me':'login')});
-</script><script src="race.js?v=20270101"></script></body></html>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
+</script><script src="race.js?v=20270101f"></script></body></html>
