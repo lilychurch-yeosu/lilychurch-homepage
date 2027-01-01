@@ -13,15 +13,10 @@ function versesOf(key) {
   const one = s => vcount({s});
   let m = /^f(\d+)-(\d+)$/.exec(key);
   if (m) return memo[key] = one([[+m[1],+m[2],0,0]]);
-  m = /^(6m|1y|2y|3y)(\d+)-(\d+)$/.exec(key);
-  if (!m) return 0;
-  const c = m[1], i = +m[2], k = +m[3];
-  if (c === "1y" || c === "2y") {
-    const r = (P.mcc[i%365]||[])[k];
-    return memo[key] = r ? one(r[1]) : 0;
-  }
-  const S = seq(), N = LEN[c];
-  return memo[key] = one(S.slice(Math.floor(i*S.length/N),Math.floor((i+1)*S.length/N)).map(x => [x[0],x[1],0,0]));
+  m = /^([a-z]?\d[my])(\d+)-(\d+)$/.exec(key);
+  if (!m || !LEN[m[1]] || +m[2] >= LEN[m[1]]) return 0;
+  const r = readings(+m[2],m[1]).find(r => r.k === key);
+  return memo[key] = r ? one(r.s) : 0;
 }
 function countSteps(d) {
   let sum = 0;

@@ -150,13 +150,14 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
   <table><thead><tr><th>이름</th><th>코스</th><th>마친 날</th><th>쓴 구절</th><th>마지막 필사</th></tr></thead><tbody id="tb"><tr><td colspan="5">불러오는 중…</td></tr></tbody></table></div>
 </section>
 
-<div class="cp">성경 본문: 개역개정·새번역 · 이 본문의 저작권은 (재)대한성서공회에 있으며, 사용 허락을 받아 실었습니다.<br>성경읽기표: 맥체인 성경읽기표(로버트 머리 맥체인, 1842)</div>
+<div class="cp">성경 본문: 개역개정·새번역 · 이 본문의 저작권은 (재)대한성서공회에 있으며, 사용 허락을 받아 실었습니다.<br>성경읽기표: 맥체인 성경읽기표(로버트 머리 맥체인, 1842) · 연대순 읽기표: 여수백합교회(2027)</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const ME=()=>window.LilyAuth&&LilyAuth.user();
-const CN={'6m':'6개월 코스','1y':'1년 코스','2y':'2년 코스','3y':'3년 코스',free:'자유 필사'};
-const LEN={'6m':183,'1y':365,'2y':730,'3y':1095};
+/* 코스 = 읽는 순서(ORD) × 기간(TERM). 처음부터 있던 6m·1y·2y·3y는 기록이 이어지도록 이름을 바꾸지 않음(2027-01-01) */
+const CN={'c6m':'연대순 6개월','c1y':'연대순 1년','c2y':'연대순 2년','c3y':'연대순 3년','1y':'맥체인 1년','2y':'맥체인 2년','6m':'성경순 6개월','b1y':'성경순 1년','b2y':'성경순 2년','3y':'성경순 3년',free:'자유 필사'};
+const LEN={'6m':183,'1y':365,'2y':730,'3y':1095,c6m:183,c1y:365,c2y:730,c3y:1095,b1y:365,b2y:730};
 let P=null,D=null,tr='krv',day=0,cur=null,vi=0,mr=null,chunks=[];
 const TX={};
 const key=()=>'pilsa2_'+((ME()||{}).name||'guest');
@@ -169,7 +170,11 @@ function todayIdx(){const s=D.st[D.course];if(!s)return 0;const a=new Date(s+'T0
 /* 3년 코스: 1189장을 1095일에 차례로 */
 let SEQ=null;function seq(){if(SEQ)return SEQ;SEQ=[];P.vc.forEach((b,i)=>b.forEach((_,c)=>SEQ.push([i+1,c+1])));return SEQ}
 function lab(s){const a=s[0],z=s[s.length-1],n=P.books[a[0]-1];if(a[0]!==z[0])return n+' '+a[1]+' ~ '+P.books[z[0]-1]+' '+z[1];return a[1]===z[1]?n+' '+a[1]:n+' '+a[1]+'-'+z[1]}
-function readings(i){const c=D.course;
+/* 연대순(c…)과 성경순 1·2년(b…): plan.json의 cut=날마다 읽을 장 수, chr=연대순 구간 [책,첫 장,끝 장,시대] */
+let CSQ=null;function cseq(){if(!CSQ)CSQ=P.chr.flatMap(x=>Array.from({length:x[2]-x[1]+1},(_,i)=>[x[0],x[1]+i,x[3]]));return CSQ}
+const CUT={};function cutDay(c,i){if(!CUT[c]){let t=0;CUT[c]=P.cut[c].map(n=>(t+=n)-n)}const a=CUT[c][i];return (c[0]==='c'?cseq():seq()).slice(a,a+P.cut[c][i])}
+function readings(i,c=D.course){
+ if(P.cut[c]){const g=[];cutDay(c,i).forEach(x=>{const l=g[g.length-1],y=l&&l[l.length-1];if(y&&y[0]===x[0]&&y[1]===x[1]-1)l.push([x[0],x[1],0,0]);else g.push([[x[0],x[1],0,0]])});return g.map((s,k)=>({k:c+i+'-'+k,l:lab(s),s}))}
  if(c==='1y')return P.mcc[i%365].map((r,k)=>({k:c+i+'-'+k,l:r[0],s:r[1]}));
  if(c==='2y'){const y=i<365?0:1,m=P.mcc[i%365];return m.slice(y*2,y*2+2).map((r,k)=>({k:c+i+'-'+(y*2+k),l:r[0],s:r[1]}))}
  if(c==='3y'||c==='6m'){const N=LEN[c],S=seq(),a=Math.floor(i*S.length/N),z=Math.floor((i+1)*S.length/N),s=S.slice(a,z).map(x=>[x[0],x[1],0,0]);return [{k:c+i+'-0',l:lab(s),s:s}]}
@@ -184,7 +189,7 @@ function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤
 function drawDay(){const n=LEN[D.course],t=todayIdx();day=Math.max(0,Math.min(n-1,day));
  $('dayT').textContent=(day+1)+'일째'+(day===t?' (오늘)':'');
  const d=new Date(D.st[D.course]+'T00:00:00');d.setDate(d.getDate()+day);
- $('dayS').textContent=CN[D.course]+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 분량'+(day<t&&!dayDone(day)?' · 아직 못 마친 날입니다':'');
+ $('dayS').textContent=CN[D.course]+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 분량'+(D.course[0]==='c'?' · '+P.era[cutDay(D.course,day)[0][2]]:'')+(day<t&&!dayDone(day)?' · 아직 못 마친 날입니다':'');
  $('rds').innerHTML=readings(day).map(r=>{const v=D.r[r.k]||0;return `<button class="rd" data-k="${r.k}"><b>${esc(r.l)}</b><span><span class="chip ${v&1?'ok':''}">${v&1?'✓ ':''}씀</span><span class="chip ${v&2?'ok':''}">${v&2?'✓ 읽음':(D.rt[r.k]?esc(vAt(r,D.rt[r.k]))+'까지 읽음':'읽음')}</span></span></button>`}).join('');
  document.querySelectorAll('.rd').forEach(b=>b.onclick=()=>open(readings(day).find(r=>r.k===b.dataset.k)));stats()}
 /* 진행률은 구절 기준(12-23): 다 쓴 본문은 전체 절, 쓰는 중인 본문은 쓴 절만큼. 날짜를 다 마쳐야만 오르던 방식은 10절을 써도 0%였음 */
@@ -331,7 +336,7 @@ document.querySelectorAll('.crs button').forEach(b=>b.onclick=()=>{const c=b.dat
  if(c==='free'){if(!LEN[D.course])D.course='free';save();fillFree();$('chg2').classList.toggle('hide',!LEN[D.course]);return panel('free')}
  if(!D.st[c])D.st[c]=ymd(new Date());D.course=c;day=todayIdx();save();home()});
 $('chg').onclick=()=>panel('pick');
-$('rst').onclick=()=>{const c=D.course;if(!c)return;if(!confirm(CN[c]+'를 처음부터 다시 시작할까요?\n이 코스에서 쓰고 읽은 기록과 이 기기의 녹음이 모두 지워지고, 오늘이 1일째가 됩니다.\n(다른 코스와 자유 필사 기록은 그대로 남습니다.)'))return;const re=new RegExp('^'+c+'\\d+-');Object.keys(D.r).forEach(k=>{if(re.test(k))delete D.r[k]});[D.vt||{},D.pos||{},D.rt].forEach(o=>Object.keys(o).forEach(k=>{if(re.test(k))delete o[k]}));D.st[c]=ymd(new Date());D.rs=D.ru=Date.now();recWipe(c);day=0;save();home();stats()};
+$('rst').onclick=()=>{const c=D.course;if(!c)return;if(!confirm(CN[c]+' 코스를 처음부터 다시 시작할까요?\n이 코스에서 쓰고 읽은 기록과 이 기기의 녹음이 모두 지워지고, 오늘이 1일째가 됩니다.\n(다른 코스와 자유 필사 기록은 그대로 남습니다.)'))return;const re=new RegExp('^'+c+'\\d+-');Object.keys(D.r).forEach(k=>{if(re.test(k))delete D.r[k]});[D.vt||{},D.pos||{},D.rt].forEach(o=>Object.keys(o).forEach(k=>{if(re.test(k))delete o[k]}));D.st[c]=ymd(new Date());D.rs=D.ru=Date.now();recWipe(c);day=0;save();home();stats()};
 $('chg2').onclick=()=>LEN[D.course]?home():panel('pick');
 $('toFree').onclick=()=>{fillFree();$('chg2').classList.remove('hide');panel('free')};
 $('prevD').onclick=()=>{day--;drawDay()};$('nextD').onclick=()=>{day++;drawDay()};$('todayD').onclick=()=>{day=todayIdx();drawDay()};
@@ -341,7 +346,7 @@ $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))
 /* 들어가기 */
 function enter(){const u=ME();$('who').textContent=u.name;show('me');D=load();tr=D.ver||'krv';
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
- fetch('plan.json?v=20261217').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
+ fetch('plan.json?v=20270101').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
   if(LilyAuth.ready())LilyAuth.api({action:'progress',token:u.token}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
  if(window.LilyAuth&&LilyAuth.apps&&LilyAuth.apps().length)$('admTab').classList.remove('hide')}
 $('go').onclick=()=>{if(ME())enter();else LilyAuth.login('/pilsa/')};
@@ -350,4 +355,4 @@ function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){show('admin');adminLoad()}else show(ME()?'me':'login')});
-</script><script src="race.js?v=20270101"></script></body></html>
+</script><script src="race.js?v=20270101c"></script></body></html>
