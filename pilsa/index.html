@@ -36,10 +36,17 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;
 .kakao{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:21px;font-weight:700;background:#FEE500;color:#191600;border:0;border-radius:12px;padding:16px 34px;cursor:pointer}.tip{font-size:15px;color:#6b5a4e}
 @media(max-width:640px){.row{grid-template-columns:1fr}.tabs{display:none}.verse{font-size:22px}}
 
-.crs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.crs button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:18px;cursor:pointer}
-.crs button b{display:block;font-size:22px;color:var(--br2)}.crs button span{font-size:15px;color:#6b5a4e}
-.crs button:hover,.crs button.on{border-color:var(--br);background:var(--soft)}
+#pick{word-break:keep-all}#pick .btn{width:100%}#pick fieldset{border:0;margin:0 0 24px;padding:0;min-width:0}#pick legend{font-size:20px;font-weight:700;padding:0;margin-bottom:12px}
+#resume{background:var(--soft)}#resume p{margin:0 0 14px;font-size:20px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts label{display:flex;gap:12px;margin:0;padding:14px;border:1.5px solid var(--line);border-radius:14px;font-weight:400;cursor:pointer}
+.opts label:has(:checked){background:var(--soft);border-color:var(--br2);box-shadow:inset 0 0 0 1px var(--br2)}.opts label:has(:focus-visible){outline:2px solid var(--br2);outline-offset:2px}
+.opts input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:5px 0 0;padding:0;border:2px solid #897a6e;border-radius:50%;background:#fff}
+.opts input:checked{border-color:var(--br2);background:var(--br2);box-shadow:inset 0 0 0 4px #fff}
+.opts strong{display:block;font-size:21px;color:var(--br2)}.ds{display:block;font-size:18px;color:#5d4f45}
+.opts.two label{gap:8px;padding:12px 10px}
+#cfT{text-align:center;font-size:20px;margin:-6px 0 10px}#cfT b{color:var(--br2)}#cfG{scroll-margin-bottom:24px}
+.pkfr{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.pkfr .btn{background:#fff;border:1.5px solid var(--br2)}.pkfr span{display:block;font-size:18px;font-weight:400}
 .dayh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dayh .nav button{font:inherit;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
 .rds{display:grid;gap:10px;margin-top:14px}
@@ -63,7 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;
 .cp{font-size:14px;color:#6b5a4e;text-align:center;padding:18px 0 40px;border-top:1px solid var(--line);margin-top:24px}
 .lnk{font:inherit;font-size:15px;background:none;border:0;color:var(--br2);text-decoration:underline;cursor:pointer;padding:0}
 select{font-size:19px}
-@media(max-width:760px){.crs{grid-template-columns:1fr 1fr}}
+@media(min-width:761px){#pick .opts.two{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:640px){.tabs{display:flex;gap:4px}.tabs button{font-size:13px;padding:6px 10px;white-space:nowrap}header .wrap{padding:10px 14px}.lk .cr{height:38px}.lk .nm{height:22px}.lk small{font-size:9.5px;letter-spacing:.15em;white-space:nowrap}.lk .en{font-size:9px}}
 .nx{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:2px solid var(--br2);box-shadow:0 -6px 20px rgba(0,0,0,.14);padding:16px 20px calc(16px + env(safe-area-inset-bottom));text-align:center;word-break:keep-all}
 .nx p{margin:0 0 12px;font-size:20px;font-weight:700;color:var(--br2)}.nx .btn{margin:0 4px}
@@ -153,15 +160,19 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 <section id="me" class="hide">
  <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><div class="pf-top hide" id="hb"><button class="btn" type="button" id="hWho">누가 읽나요?</button><button class="btn" type="button" id="hFam">가족 추가</button><button class="btn" type="button" id="hOut">나가기</button></div><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p></div>
 
- <div class="card" id="pick"><h2>필사 방법 고르기</h2>
-  <div class="crs">
-   <button data-c="6m"><b>6개월 코스</b><span>창세기부터 차례로<br>하루 6~7장 · 소리 내어 읽기 위주 추천</span></button>
-   <button data-c="1y"><b>1년 코스</b><span>맥체인 성경읽기표<br>하루 4본문</span></button>
-   <button data-c="2y"><b>2년 코스</b><span>맥체인을 2년에 나눠<br>하루 2본문</span></button>
-   <button data-c="3y"><b>3년 코스</b><span>창세기부터 차례로<br>하루 1~2장</span></button>
-   <button data-c="free"><b>자유 필사</b><span>원하는 책·장을<br>골라서</span></button>
-  </div>
-  <p class="tip" style="margin-top:12px">처음 고른 날이 1일째입니다. 다른 코스로 바꿨다가 돌아와도 그동안의 기록은 그대로 남습니다.</p>
+ <div id="pick">
+  <div class="card hide" id="resume"><h2 style="margin-bottom:4px">하던 코스</h2><p id="rsT"></p><button class="btn" id="rsB">하던 코스 이어서 하기</button></div>
+  <form class="card" id="cf"><h2 id="pkT">필사 코스 고르기</h2>
+   <fieldset><legend>1. 읽는 순서를 고르세요</legend><div class="opts">
+    <label><input type="radio" name="ord" value="c"><span><strong>연대순</strong><span class="ds">성경의 사건이 일어난 차례로 읽습니다.</span></span></label>
+    <label><input type="radio" name="ord" value="m"><span><strong>맥체인</strong><span class="ds">날마다 성경 여러 곳을 함께 읽습니다.</span></span></label>
+    <label><input type="radio" name="ord" value="b"><span><strong>성경순</strong><span class="ds">창세기부터 요한계시록까지 차례로 읽습니다.</span></span></label>
+   </div></fieldset>
+   <fieldset id="tmF" class="hide"><legend>2. 기간과 하루 분량을 고르세요</legend><div class="opts two" id="tm"></div></fieldset>
+   <div id="cfG" class="hide"><p id="cfT" aria-live="polite"></p><button class="btn" id="cfB">이 코스로 시작하기</button></div>
+   <div class="pkfr"><button type="button" class="btn ghost" id="frB">자유 필사 시작하기<span>원하는 책과 장을 골라서 씁니다.</span></button></div>
+   <p class="tip" style="margin:18px 0 0;font-size:18px">처음 고른 날이 1일째입니다. 다른 코스로 바꿨다가 돌아와도 그동안의 기록은 그대로 남습니다.</p>
+  </form>
  </div>
 
  <div class="card hide" id="today">
@@ -173,7 +184,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 
  <div class="card hide" id="free"><h2>자유 필사</h2>
   <div class="row"><div><label for="fb">책</label><select id="fb"></select></div><div><label for="fc">장</label><select id="fc"></select></div></div>
-  <p style="margin-top:14px"><button class="btn" id="fopen">이 장 펼치기</button> <button class="lnk" id="chg2">코스로 돌아가기</button></p>
+  <p style="margin-top:14px"><button class="btn" id="fopen">이 장 펼치기</button> <button class="lnk" id="chg2">코스로 돌아가기</button> <button class="lnk" id="chg3">코스 고르기</button></p>
  </div>
 
  <div class="card hide" id="work">
@@ -221,13 +232,14 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
   <table><thead><tr><th>이름</th><th>코스</th><th>마친 날</th><th>쓴 구절</th><th>마지막 필사</th></tr></thead><tbody id="tb"><tr><td colspan="5">불러오는 중…</td></tr></tbody></table></div>
 </section>
 
-<div class="cp">성경 본문: 개역개정·새번역 · 이 본문의 저작권은 (재)대한성서공회에 있으며, 사용 허락을 받아 실었습니다.<br>성경읽기표: 맥체인 성경읽기표(로버트 머리 맥체인, 1842)</div>
+<div class="cp">성경 본문: 개역개정·새번역 · 이 본문의 저작권은 (재)대한성서공회에 있으며, 사용 허락을 받아 실었습니다.<br>성경읽기표: 맥체인 성경읽기표(로버트 머리 맥체인, 1842) · 연대순 읽기표: 여수백합교회(2027)</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const ME=()=>window.LilyAuth&&LilyAuth.user();
-const CN={'6m':'6개월 코스','1y':'1년 코스','2y':'2년 코스','3y':'3년 코스',free:'자유 필사'};
-const LEN={'6m':183,'1y':365,'2y':730,'3y':1095};
+/* 코스 = 읽는 순서(ORD) × 기간(TERM). 처음부터 있던 6m·1y·2y·3y는 기록이 이어지도록 이름을 바꾸지 않음(2027-01-01) */
+const CN={'c6m':'연대순 6개월','c1y':'연대순 1년','c2y':'연대순 2년','c3y':'연대순 3년','1y':'맥체인 1년','2y':'맥체인 2년','6m':'성경순 6개월','b1y':'성경순 1년','b2y':'성경순 2년','3y':'성경순 3년',free:'자유 필사'};
+const LEN={'6m':183,'1y':365,'2y':730,'3y':1095,c6m:183,c1y:365,c2y:730,c3y:1095,b1y:365,b2y:730};
 let P=null,D=null,tr='krv',day=0,cur=null,vi=0,mr=null,chunks=[];
 const TX={};
 /* 한 기기를 가족이 함께 쓰기(2027-01-01): WHO={id,name}는 지금 읽는 가족, 없으면 로그인한 본인.
@@ -247,7 +259,11 @@ function todayIdx(){const s=D.st[D.course];if(!s)return 0;const a=new Date(s+'T0
 /* 3년 코스: 1189장을 1095일에 차례로 */
 let SEQ=null;function seq(){if(SEQ)return SEQ;SEQ=[];P.vc.forEach((b,i)=>b.forEach((_,c)=>SEQ.push([i+1,c+1])));return SEQ}
 function lab(s){const a=s[0],z=s[s.length-1],n=P.books[a[0]-1];if(a[0]!==z[0])return n+' '+a[1]+' ~ '+P.books[z[0]-1]+' '+z[1];return a[1]===z[1]?n+' '+a[1]:n+' '+a[1]+'-'+z[1]}
-function readings(i){const c=D.course;
+/* 연대순(c…)과 성경순 1·2년(b…): plan.json의 cut=날마다 읽을 장 수, chr=연대순 구간 [책,첫 장,끝 장,시대] */
+let CSQ=null;function cseq(){if(!CSQ)CSQ=P.chr.flatMap(x=>Array.from({length:x[2]-x[1]+1},(_,i)=>[x[0],x[1]+i,x[3]]));return CSQ}
+const CUT={};function cutDay(c,i){if(!CUT[c]){let t=0;CUT[c]=P.cut[c].map(n=>(t+=n)-n)}const a=CUT[c][i];return (c[0]==='c'?cseq():seq()).slice(a,a+P.cut[c][i])}
+function readings(i,c=D.course){
+ if(P.cut[c]){const g=[];cutDay(c,i).forEach(x=>{const l=g[g.length-1],y=l&&l[l.length-1];if(y&&y[0]===x[0]&&y[1]===x[1]-1)l.push([x[0],x[1],0,0]);else g.push([[x[0],x[1],0,0]])});return g.map((s,k)=>({k:c+i+'-'+k,l:lab(s),s}))}
  if(c==='1y')return P.mcc[i%365].map((r,k)=>({k:c+i+'-'+k,l:r[0],s:r[1]}));
  if(c==='2y'){const y=i<365?0:1,m=P.mcc[i%365];return m.slice(y*2,y*2+2).map((r,k)=>({k:c+i+'-'+(y*2+k),l:r[0],s:r[1]}))}
  if(c==='3y'||c==='6m'){const N=LEN[c],S=seq(),a=Math.floor(i*S.length/N),z=Math.floor((i+1)*S.length/N),s=S.slice(a,z).map(x=>[x[0],x[1],0,0]);return [{k:c+i+'-0',l:lab(s),s:s}]}
@@ -255,14 +271,14 @@ function readings(i){const c=D.course;
 function dayDone(i){return readings(i).every(r=>D.r[r.k])}
 function show(v){['login','me','admin','who2','fam'].forEach(s=>$(s).classList.toggle('hide',s!==v));
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2')}
-function panel(p){hideNext();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));window.scrollTo(0,0)}
+function panel(p){hideNext();if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));window.scrollTo(0,0)}
 function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
  if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
  $('heroP').textContent=CN[D.course]+' · 오늘도 말씀 앞에 앉습니다.';drawDay();panel('today')}
 function drawDay(){const n=LEN[D.course],t=todayIdx();day=Math.max(0,Math.min(n-1,day));
  $('dayT').textContent=(day+1)+'일째'+(day===t?' (오늘)':'');
  const d=new Date(D.st[D.course]+'T00:00:00');d.setDate(d.getDate()+day);
- $('dayS').textContent=CN[D.course]+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 분량'+(day<t&&!dayDone(day)?' · 아직 못 마친 날입니다':'');
+ $('dayS').textContent=CN[D.course]+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 분량'+(D.course[0]==='c'?' · '+P.era[cutDay(D.course,day)[0][2]]:'')+(day<t&&!dayDone(day)?' · 아직 못 마친 날입니다':'');
  $('rds').innerHTML=readings(day).map(r=>{const v=D.r[r.k]||0;return `<button class="rd" data-k="${r.k}"><b>${esc(r.l)}</b><span><span class="chip ${v&1?'ok':''}">${v&1?'✓ ':''}씀</span><span class="chip ${v&2?'ok':''}">${v&2?'✓ 읽음':(D.rt[r.k]?esc(vAt(r,D.rt[r.k]))+'까지 읽음':'읽음')}</span></span></button>`}).join('');
  document.querySelectorAll('.rd').forEach(b=>b.onclick=()=>open(readings(day).find(r=>r.k===b.dataset.k)));stats()}
 /* 진행률은 구절 기준(12-23): 다 쓴 본문은 전체 절, 쓰는 중인 본문은 쓴 절만큼. 날짜를 다 마쳐야만 오르던 방식은 10절을 써도 0%였음 */
@@ -405,11 +421,17 @@ $('nxL').onclick=()=>{const n=nextOf('pos'),y=document.querySelector('.rec').get
 /* 화면을 만지시면(다시 듣기, 절 고치기 등) 저절로 넘어가지 않음 */
 ['click','input','play'].forEach(e=>$('work').addEventListener(e,v=>{if(nxTimer&&!v.target.closest('#nxB')){clearInterval(nxTimer);nxTimer=0;$('nxG').textContent=$('nxG').textContent.replace(/ \(\d\)$/,'')}},true));
 /* 코스 */
-document.querySelectorAll('.crs button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;
- if(c==='free'){if(!LEN[D.course])D.course='free';save();fillFree();$('chg2').classList.toggle('hide',!LEN[D.course]);return panel('free')}
- if(!D.st[c])D.st[c]=ymd(new Date());D.course=c;day=todayIdx();save();home()});
-$('chg').onclick=()=>panel('pick');
-$('rst').onclick=()=>{const c=D.course;if(!c)return;if(!confirm(CN[c]+'를 처음부터 다시 시작할까요?\n이 코스에서 쓰고 읽은 기록과 이 기기의 녹음이 모두 지워지고, 오늘이 1일째가 됩니다.\n(다른 코스와 자유 필사 기록은 그대로 남습니다.)'))return;const re=new RegExp('^'+c+'\\d+-');Object.keys(D.r).forEach(k=>{if(re.test(k))delete D.r[k]});[D.vt||{},D.pos||{},D.rt].forEach(o=>Object.keys(o).forEach(k=>{if(re.test(k))delete o[k]}));D.st[c]=ymd(new Date());D.rs=D.ru=Date.now();recWipe(c);day=0;save();home();stats()};
+const TERM={c:[['c6m','6개월','6~7장'],['c1y','1년','3~4장'],['c2y','2년','1~2장'],['c3y','3년','1장쯤']],m:[['1y','1년','4본문'],['2y','2년','2본문']],b:[['6m','6개월','6~7장'],['b1y','1년','3~4장'],['b2y','2년','1~2장'],['3y','3년','1장쯤']]};
+function drawPick(){const on=!!LEN[D.course];$('cf').reset();$('tmF').classList.add('hide');$('cfG').classList.add('hide');$('resume').classList.toggle('hide',!on);$('pkT').textContent=on?'다른 코스 고르기':'필사 코스 고르기';if(on)$('rsT').textContent=CN[D.course]+', '+(Math.min(todayIdx(),LEN[D.course]-1)+1)+'일째'}
+/* 고르시면 다음 칸이 저절로 보이게 */
+const see=e=>e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+$('cf').onchange=e=>{if(e.target.name==='ord'){$('tm').innerHTML=TERM[e.target.value].map(x=>`<label><input type="radio" name="tm" value="${x[0]}"><span><strong>${x[1]}</strong><span class="ds">하루 ${x[2]}</span></span></label>`).join('');$('tmF').classList.remove('hide');$('cfG').classList.add('hide');see($('tmF'));return}
+ const c=e.target.value;$('cfT').innerHTML='<b>'+CN[c]+'</b>'+(D.st[c]?' · 전에 하시던 코스입니다':'');$('cfB').textContent=D.st[c]?'이 코스 이어서 하기':'이 코스로 시작하기';$('cfG').classList.remove('hide');see($('cfG'))};
+$('cf').onsubmit=e=>{e.preventDefault();const x=document.querySelector('[name=tm]:checked');if(!x)return;const c=x.value;if(!D.st[c])D.st[c]=ymd(new Date());D.course=c;day=todayIdx();save();home()};
+$('rsB').onclick=()=>{day=todayIdx();home()};
+$('frB').onclick=()=>{if(!LEN[D.course])D.course='free';save();fillFree();$('chg2').classList.toggle('hide',!LEN[D.course]);panel('free')};
+$('chg').onclick=$('chg3').onclick=()=>panel('pick');
+$('rst').onclick=()=>{const c=D.course;if(!c)return;if(!confirm(CN[c]+' 코스를 처음부터 다시 시작할까요?\n이 코스에서 쓰고 읽은 기록과 이 기기의 녹음이 모두 지워지고, 오늘이 1일째가 됩니다.\n(다른 코스와 자유 필사 기록은 그대로 남습니다.)'))return;const re=new RegExp('^'+c+'\\d+-');Object.keys(D.r).forEach(k=>{if(re.test(k))delete D.r[k]});[D.vt||{},D.pos||{},D.rt].forEach(o=>Object.keys(o).forEach(k=>{if(re.test(k))delete o[k]}));D.st[c]=ymd(new Date());D.rs=D.ru=Date.now();recWipe(c);day=0;save();home();stats()};
 $('chg2').onclick=()=>LEN[D.course]?home():panel('pick');
 $('toFree').onclick=()=>{fillFree();$('chg2').classList.remove('hide');panel('free')};
 $('prevD').onclick=()=>{day--;drawDay()};$('nextD').onclick=()=>{day++;drawDay()};$('todayD').onclick=()=>{day=todayIdx();drawDay()};
@@ -421,7 +443,7 @@ $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))
 function renamed(){const s=t=>Array.from(t||'').slice(0,6).join('').trim(),o=D.nm,n=myName();if(WHO&&o&&o!==n&&D.run&&D.run.n===s(o))D.run.n=s(n);D.nm=n}
 function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=D.ver||'krv';drawHb();
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
- fetch('plan.json?v=20261217').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
+ fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();home();stats();
   if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
  if(!WHO&&(LilyAuth.apps().length||ME().kp))$('admTab').classList.remove('hide');
  if(location.hash==='#admin'){history.replaceState(null,'',location.pathname);if(!WHO&&LilyAuth.apps().length)setTimeout(()=>$('admTab').click())}}
@@ -497,4 +519,4 @@ function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){if((ME()||{}).kp)return LilyAuth.login('/pilsa/#admin');show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
-</script><script src="runners.js?v=1"></script><script src="race.js?v=20270104f"></script></body></html>
+</script><script src="runners.js?v=1"></script><script src="race.js?v=20270106"></script></body></html>
