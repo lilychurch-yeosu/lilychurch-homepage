@@ -297,6 +297,49 @@ window.LilyRunners = (() => {
     return c;
   }
 
+  /* 왕관. 0은 지금 1위(금색), 1~12는 그달의 우승자(달마다 다른 색, 가운데에 달 숫자). 밑변 가운데가 0,0 */
+  const gold = ["#E5A823","#F8D271","#C98A12"];
+  const months = ["#3F7FC1","#8A5BB5","#5E9A34","#E0718F","#22805A","#3FA3B5","#35509C","#E0603F","#94643F","#96305F","#4A5560","#C42F3A"];
+  const crownAt = [[-1,-22],[0,-22],[-3,-24],[3,-21],[-3,-26],[-3,-24],[0,-24],[0,-22]];   /* 머리 모양마다 얹는 자리 */
+  function drawCrown(parent,month,plain){   /* plain: 촘촘히 포갤 때 테두리를 뺀다 */
+    const g = group(parent), base = month ? months[month-1] : gold[0];
+    const body = month
+      ? "M-15 0L-18-14Q-18-16-16-15L-9.5-10.5L-1.3-19Q0-20.5 1.3-19L9.5-10.5L16-15Q18-16 18-14L15 0Q0 3.4-15 0Z"
+      : "M-15 0L-18-14Q-18-16-16-15L-8.5-8.5L-1.3-19Q0-20.5 1.3-19L8.5-8.5L16-15Q18-16 18-14L15 0Q0 3.4-15 0Z";
+    if(!plain)add(g,"path",{d:body,fill:cream,stroke:cream,"stroke-width":3.4,"stroke-linejoin":"round"});
+    shape(g,body,base);
+    for(const [x,y] of [[-17,-15.4],[0,-20],[17,-15.4]])add(g,"circle",{cx:x,cy:y,r:2.5,fill:base});
+    if(month){
+      const t = add(g,"text",{x:0,y:-.6,"text-anchor":"middle",fill:"#fff",
+        style:"font:800 12.5px 'Noto Sans KR',sans-serif;letter-spacing:-.04em;fill:#fff"});
+      t.textContent = month;
+    }else{
+      shape(g,"M-15.6-10.6L-8-4.2L0-15.4L2.4-11.9L-6.6-.6Q-11-.9-14.2-1.6Z",gold[1]);
+      shape(g,"M-15.9-4.2Q0-.8 15.9-4.2L15 0Q0 3.4-15 0Z",gold[2]);
+      for(const [x,y] of [[-8,-1.4],[0,-.9],[8,-1.4]])add(g,"circle",{cx:x,cy:y,r:1.35,fill:cream});
+    }
+    return g;
+  }
+  /* list: 머리에 쌓을 왕관들(아래부터 위로). 앞의 것 위에 뒤의 것이 얹혀 달릴 때 탑처럼 흔들린다.
+     low면 낮게 포개어 쌓는다(작게 보이는 길 위에서 윗길을 가리지 않게). c.tower는 머리 위로 솟은 높이 */
+  function setCrown(c,list,low){
+    const key = list.join();
+    if((c.crown||"")===key)return;
+    if(c.crownShape){c.crownShape.remove();c.crownShape=null;}
+    c.crown = key;
+    c.tower = 0;
+    const n = list.length;
+    if(!n)return;
+    const [x,y] = crownAt[c.index], size = Math.max(.74,1-.035*(n-1)), step = low ? Math.min(16,46/n) : 16;
+    c.crownShape = group(c.head);
+    move(c.crownShape,`translate(${x} ${y}) rotate(${-5/n}) scale(${size})`);
+    c.crownStep = step;
+    c.levels = [];
+    let on = c.crownShape;
+    list.forEach(m=>{ on = group(on); drawCrown(on,m,low&&n>3); c.levels.push(on); });
+    c.tower = ((n-1)*step+15)*size;
+  }
+
   function mix(a,b,t){
     return a+(b-a)*t;
   }
@@ -438,11 +481,14 @@ window.LilyRunners = (() => {
         move(c.follow,`translate(0 ${3.4*followAngle}) rotate(${5*slow})`);
         break;
     }
+    if(c.crownShape&&c.levels.length>1)c.levels.forEach((e,i)=>{
+      if(i)move(e,`translate(0 ${-c.crownStep}) rotate(${(1.5*Math.sin(a-.9-i*.34)+.9*Math.sin(2*a-1.6-i*.5))*Math.min(1,8/c.levels.length)})`);
+    });
     if(c.extra){
       const motion=c.index===2?2.4:c.index===4?1.8:.7;
       move(c.extra,`rotate(${motion*followAngle} 0 -7)`);
     }
   }
 
-  return {makeCharacter,drawCharacter,stride};
+  return {makeCharacter,drawCharacter,setCrown,drawCrown,stride};
 })();
