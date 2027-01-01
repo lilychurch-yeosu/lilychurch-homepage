@@ -1500,11 +1500,11 @@ function early() {
   drawn = true;
   host.setAttribute("early","");
   if (past) return board.update(past,past.self);
-  const run = D.run||{}, me = [{id:0,score:1,name:ME().name,nick:run.n||"",kind:run.k||""}];
+  const run = D.run||{}, me = [{id:0,score:1,name:myName(),nick:run.n||"",kind:run.k||""}];
   host.setAttribute("alone","");
   board.update({month:me,all:me},0);
   /* 내 기록을 맞추는 동안 순위만 먼저 읽어 온다(걸음은 보내지 않는다) */
-  LilyAuth.api({action:"race",token:ME().token}).then(r => {
+  api({action:"race"}).then(r => {
     if (ready || !r.ok || !r.all.some(p => p.id === r.self)) return;
     host.removeAttribute("alone");
     board.update(r,r.self);
@@ -1537,7 +1537,7 @@ function refresh() {
   if (busy || !synced || !D || !P || !ME()) return Promise.resolve();
   busy = true;
   const run = tally();
-  return LilyAuth.api({action:"race",token:ME().token,run}).then(r => {
+  return api({action:"race",run}).then(r => {
     if (!r.ok) {
       if (!ready && /알 수 없는/.test(r.error||"")) { gone = true; place(); }
       else trouble("순위를 불러오지 못했어요. 잠시 뒤에 다시 보여 드릴게요.");

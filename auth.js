@@ -14,7 +14,11 @@
   function clear(){localStorage.removeItem(KEY);setCk(null)}
   var A=window.LilyAuth={
     apps:function(){var u=A.user();return u?(u.apps||(u.admin?['finance','mokjang']:[])):[]},
-    user:function(){try{var u=JSON.parse(getCk()||localStorage.getItem(KEY));return u&&u.token?u:null}catch(e){return null}},
+    /* 참여 번호로 들어온 분(only:'pilsa')은 성경 필사 화면에서만 로그인한 것으로 봅니다 */
+    user:function(){try{var u=JSON.parse(getCk()||localStorage.getItem(KEY));return u&&u.token&&(!u.only||location.pathname.indexOf('/'+u.only)===0)?u:null}catch(e){return null}},
+    /* 카카오톡이 없는 분: 이름과 참여 번호로 들어오기 */
+    codeLogin:function(name,code,keep){return A.api({action:'codeLogin',name:name,code:code}).then(function(r){
+      if(r.ok)save({token:r.token,name:r.name,uid:r.uid,only:'pilsa',admin:false,apps:[]},keep);return r})},
     ready:function(){return !!(window.API_URL&&window.KAKAO_JS_KEY)},
     logout:function(){clear();location.reload()},
     api:function(body){
