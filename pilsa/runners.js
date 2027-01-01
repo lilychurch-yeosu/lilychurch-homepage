@@ -297,6 +297,45 @@ window.LilyRunners = (() => {
     return c;
   }
 
+  /* 왕관. 0은 지금 1위(금색), 1~12는 그달의 우승자(달마다 다른 색, 가운데에 달 숫자). 밑변 가운데가 0,0 */
+  const gold = ["#E5A823","#F8D271","#C98A12"];
+  const months = ["#3F7FC1","#8A5BB5","#5E9A34","#E0718F","#22805A","#3FA3B5","#35509C","#E0603F","#94643F","#96305F","#4A5560","#C42F3A"];
+  const crownAt = [[-1,-22],[0,-22],[-3,-24],[3,-21],[-3,-26],[-3,-24],[0,-24],[0,-22]];   /* 머리 모양마다 얹는 자리 */
+  function drawCrown(parent,month){
+    const g = group(parent), base = month ? months[month-1] : gold[0];
+    const body = month
+      ? "M-15 0L-18-14Q-18-16-16-15L-9.5-10.5L-1.3-19Q0-20.5 1.3-19L9.5-10.5L16-15Q18-16 18-14L15 0Q0 3.4-15 0Z"
+      : "M-15 0L-18-14Q-18-16-16-15L-8.5-8.5L-1.3-19Q0-20.5 1.3-19L8.5-8.5L16-15Q18-16 18-14L15 0Q0 3.4-15 0Z";
+    add(g,"path",{d:body,fill:cream,stroke:cream,"stroke-width":3.4,"stroke-linejoin":"round"});
+    shape(g,body,base);
+    for(const [x,y] of [[-17,-15.4],[0,-20],[17,-15.4]])add(g,"circle",{cx:x,cy:y,r:2.5,fill:base});
+    if(month){
+      const t = add(g,"text",{x:0,y:-.6,"text-anchor":"middle",fill:"#fff",
+        style:"font:800 12.5px 'Noto Sans KR',sans-serif;letter-spacing:-.04em;fill:#fff"});
+      t.textContent = month;
+    }else{
+      shape(g,"M-15.6-10.6L-8-4.2L0-15.4L2.4-11.9L-6.6-.6Q-11-.9-14.2-1.6Z",gold[1]);
+      shape(g,"M-15.9-4.2Q0-.8 15.9-4.2L15 0Q0 3.4-15 0Z",gold[2]);
+      for(const [x,y] of [[-8,-1.4],[0,-.9],[8,-1.4]])add(g,"circle",{cx:x,cy:y,r:1.35,fill:cream});
+    }
+    return g;
+  }
+  /* list: 머리에 씌울 왕관들. 둘이면 나란히 얹는다 */
+  function setCrown(c,list){
+    const key = list.join();
+    if((c.crown||"")===key)return;
+    if(c.crownShape){c.crownShape.remove();c.crownShape=null;}
+    c.crown = key;
+    if(!list.length)return;
+    const [x,y] = crownAt[c.index];
+    c.crownShape = group(c.head);
+    move(c.crownShape,`translate(${x} ${y}) rotate(-5)`);
+    list.slice(0,2).forEach((m,i)=>{
+      const g = drawCrown(c.crownShape,m);
+      if(list.length>1)move(g,i?"translate(14 1) rotate(13) scale(.8)":"translate(-14 1) rotate(-13) scale(.8)");
+    });
+  }
+
   function mix(a,b,t){
     return a+(b-a)*t;
   }
@@ -444,5 +483,5 @@ window.LilyRunners = (() => {
     }
   }
 
-  return {makeCharacter,drawCharacter,stride};
+  return {makeCharacter,drawCharacter,setCrown,drawCrown,stride};
 })();
