@@ -686,8 +686,8 @@ const board = (hooks => {
   const roadLayer = $("roadLayer");
   const labelLayer = $("labelLayer");
   const fmt = value => value.toLocaleString("ko-KR");
-  const CHOICES = [["me","형제"],["youth","자매"],["uncle","아저씨"],["aunt","아주머니"],
-    ["elder","할아버지"],["grandma","할머니"],["child","남자아이"],["girl","여자아이"]];
+  const CHOICES = [["me","씽씽이"],["youth","찰랑이"],["uncle","든든이"],["aunt","동글이"],
+    ["elder","구름이"],["grandma","몽실이"],["child","쫑긋이"],["girl","깡충이"]];
   let SELF = 0;
   let count = 0;
   const source = { month: [], all: [] };
