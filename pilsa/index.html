@@ -123,7 +123,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 .vl span{word-break:keep-all}.vl.now{background:#fff;border-left-color:var(--br2);color:#2b211b}
 .flw{font-style:normal;border-radius:4px;box-shadow:inset 0 -3px transparent;transition:background .2s,box-shadow .2s}.flw.fln{background:rgba(31,66,77,.13);box-shadow:inset 0 -3px #1f424d}
 .fl{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:18px;font-weight:700;color:var(--br2);cursor:pointer}.fl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--br2)}.fl.hide{display:none}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=5"></script><script src="follow/follow.js?v=5"></script><script src="note.js?v=5"></script>
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101g"></script><script src="follow/track.js?v=5"></script><script src="follow/follow.js?v=5"></script><script src="note.js?v=5"></script><script src="book.js?v=1"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -224,9 +224,11 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
   <div class="pgB" id="pDayB"><h3 id="pDayH">이 날 분량</h3><div id="pDayT"></div><div class="bar"><i id="pDayI" style="width:0"></i></div></div>
   <div class="pgB"><h3 id="pAllH">코스 전체</h3><div id="pAllT"></div><div class="bar"><i id="pB" style="width:0"></i></div></div>
   <p class="tip" style="margin:8px 0 0">장은 끝까지 마치신 장만 셉니다.</p>
-  <div class="pgB"><div class="pgL"><span>마친 날</span><b id="pD">0일</b></div><div class="pgL"><span>따라 쓴 구절</span><b id="pV">0절</b></div><div class="pgL"><span>소리 내어 읽은 구절</span><b id="pR">0절</b></div></div>
+  <div class="pgB"><div class="pgL"><span>마친 날</span><b id="pD">0일</b></div><div class="pgL"><span>따라 쓴 구절</span><b id="pV">0절</b></div><div class="pgL"><span>소리 내어 읽은 구절</span><b id="pR">0절</b></div><div class="pgL"><span>성경책으로 읽은 장</span><b id="pK">0장</b></div></div>
  </div>
 </section>
+
+<section id="book" class="hide"></section>
 
 <section id="note" class="hide"><div id="ntB"></div></section>
 
@@ -256,7 +258,7 @@ let WHO=null,FAM=[];
 const own=()=>(ME()||{}).uid||(ME()||{}).name||'guest';
 const key=()=>'pilsa2_'+(WHO?WHO.id:own());
 const api=b=>LilyAuth.api(Object.assign({token:(ME()||{}).token},WHO?{as:WHO.id}:{},b)).then(r=>{if(r&&r.gone)lostWho();return r});
-const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0,rs:0,vt:{},rt:{},ru:0});
+const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0,rs:0,vt:{},rt:{},ru:0,bk:{}});
 function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){return blank()}}
 let st=0;function save(){D.nm=myName();localStorage.setItem(key(),JSON.stringify(D));clearTimeout(st);st=setTimeout(push,1500)}
 function push(){clearTimeout(st);st=0;return LilyAuth.ready()&&ME()?api({action:'saveProgress',ver:tr,data:D}).catch(()=>{}):Promise.resolve()}
@@ -277,9 +279,9 @@ function readings(i,c=D.course){
  if(c==='3y'||c==='6m'){const N=LEN[c],S=seq(),a=Math.floor(i*S.length/N),z=Math.floor((i+1)*S.length/N),s=S.slice(a,z).map(x=>[x[0],x[1],0,0]);return [{k:c+i+'-0',l:lab(s),s:s}]}
  return []}
 function dayDone(i){return readings(i).every(r=>D.r[r.k])}
-function show(v){['login','me','admin','who2','fam','note'].forEach(s=>$(s).classList.toggle('hide',s!==v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam|note/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2');if(window.noteClose)noteClose()}
-function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));if($('ntGo'))$('ntGo').classList.toggle('hide',p==='work');window.scrollTo(0,0)}
+function show(v){['login','me','admin','who2','fam','note','book'].forEach(s=>$(s).classList.toggle('hide',s!==v));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam|note|book/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2');if(window.noteClose)noteClose()}
+function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));['ntGo','bkGo'].forEach(x=>$(x)&&$(x).classList.toggle('hide',p==='work'));window.scrollTo(0,0)}
 function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
  if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
  $('heroP').textContent=CN[D.course]+' · 오늘도 말씀 앞에 앉습니다.';drawDay();panel('today')}
@@ -293,7 +295,8 @@ function drawDay(){const n=LEN[D.course],t=todayIdx();day=Math.max(0,Math.min(n-
 function vcount(r){return r.s.reduce((t,x)=>{const n=P.vc[x[0]-1][x[1]-1];const a=x[2]||1,z=x[3]||n;return t+Math.max(0,z-a+1)},0)}
 function doneV(r){const n=vcount(r);if((r.k[0]==='f'?D.f:D.r)[r.k])return n;const v=(D.vt&&D.vt[r.k]!=null)?D.vt[r.k]:((D.pos&&D.pos[r.k])||0);return Math.min(n,Math.max(v,(D.rt||{})[r.k]||0))}
 /* 소리 내어 읽은 절 수: 다 읽은 본문은 그 본문의 절 모두, 읽는 중인 본문은 읽은 데까지 */
-const KV={};function kv(k){if(KV[k]!=null)return KV[k];let m=/^f(\d+)-(\d+)$/.exec(k),r=null;if(m)r=freeR(+m[1],+m[2]);else if((m=/^([a-z]?\d[my])(\d+)-\d+$/.exec(k))&&LEN[m[1]]>+m[2])r=readings(+m[2],m[1]).find(x=>x.k===k);return KV[k]=r?vcount(r):0}
+const KV={};function rOf(k){let m=/^f(\d+)-(\d+)$/.exec(k);if(m)return freeR(+m[1],+m[2]);return (m=/^([a-z]?\d[my])(\d+)-\d+$/.exec(k))&&LEN[m[1]]>+m[2]?readings(+m[2],m[1]).find(x=>x.k===k):null}
+function kv(k){if(KV[k]!=null)return KV[k];const r=rOf(k);return KV[k]=r?vcount(r):0}
 function readV(){let t=0;new Set([D.r,D.f,D.rt].flatMap(o=>Object.keys(o||{}))).forEach(k=>{t+=((k[0]==='f'?D.f:D.r)[k]||0)&2?kv(k):Math.min(kv(k),(D.rt||{})[k]||0)});return t}
 function pct(x){return x<=0?'0%':x<1?x.toFixed(2)+'%':x.toFixed(1)+'%'}
 /* 진행(2027-01-01 목사님 "몇 장 중에 몇 장을 읽었고 또 몇 절 중에 몇 절을 읽었고"): 장은 끝까지 읽거나 쓴 장만 셈.
@@ -310,7 +313,7 @@ function stats(){if(!P)return;const c=D.course,on=!!LEN[c];let dd=0,all=[];if(on
  if(on){$('pDayH').textContent='이 날 분량 ('+(day+1)+'일째)';pgShow('pDayT','pDayI',tally(readings(day),true))}
  $('pAllH').textContent=on?'코스 전체 ('+CN[c]+')':'성경 전체';pgShow('pAllT','pB',tally(all));
  const op=cur&&all.find(r=>r.k===cur.k),at=op&&doneV(op)?op:all.filter(r=>doneV(r)).pop();$('pAt').classList.toggle('hide',!at);if(at)$('pAt').textContent=fullAt(at)+'까지 읽거나 쓰셨습니다.';
- $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=readV().toLocaleString()+'절'}
+ $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=readV().toLocaleString()+'절';$('pK').textContent=bookCount().toLocaleString()+'장'}
 /* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
 /* 본문 글자 바로잡기(2027-01-01): 슬라이드에서 꺼낼 때 깨진 글자. 웻·쁄은 깨진 바이트(CP949)를 풀어 확인, 훕은 새번역·개역한글의 같은 절과 대조.
    새번역 요한1~3서는 절 끝에 붙은 '요한1서 1장' 꼬리 글을 뗌. 절 수는 바뀌지 않음 */
@@ -520,8 +523,10 @@ $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))
 function renamed(){const s=t=>Array.from(t||'').slice(0,6).join('').trim(),o=D.nm,n=myName();if(WHO&&o&&o!==n&&D.run&&D.run.n===s(o))D.run.n=s(n);D.nm=n}
 function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=D.ver||'krv';drawHb();
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
- fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();const at=getAt().o;home();stats();backAt(at);if(window.noteEnter)noteEnter();
-  if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}else drawRead();stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
+ fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();const at=getAt().o;home();stats();backAt(at);if(window.noteEnter)noteEnter();bookEnter();
+  if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,y=scrollY,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}else drawRead();stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout();
+   /* 성경책 체크는 어느 쪽을 따르든 둘을 합침 */
+   if(r.ok&&[L,r.data].map(bookJoin).includes(true))save();bookDraw();if($('me').classList.contains('hide'))scrollTo(0,y)}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
  if(!WHO&&(LilyAuth.apps().length||ME().kp))$('admTab').classList.remove('hide');
  if(location.hash==='#admin'){history.replaceState(null,'',location.pathname);if(!WHO&&LilyAuth.apps().length)setTimeout(()=>$('admTab').click())}}
 $('go').onclick=()=>{if(ME())start();else LilyAuth.login('/pilsa/')};
@@ -596,4 +601,4 @@ function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();if(wi
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){if((ME()||{}).kp)return LilyAuth.login('/pilsa/#admin');show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
-</script><script src="follow/join.js?v=1"></script><script src="runners.js?v=2"></script><script src="race.js?v=20270107"></script></body></html>
+</script><script src="follow/join.js?v=1"></script><script src="runners.js?v=2"></script><script src="race.js?v=20270108"></script></body></html>

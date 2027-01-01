@@ -25,7 +25,7 @@ function countSteps(d) {
     const bit = (key[0] === "f" ? d.f : d.r)[key] || 0;
     sum += bit ? all : Math.min(all,Math.max((d.vt||{})[key]||0,(d.rt||{})[key]||0));
   });
-  return sum;
+  return sum+(window.bookSteps?bookSteps(d):0);   /* 성경책으로 읽고 체크한 장 */
 }
 const thisMonth = () => ymd(new Date()).slice(0,7);
 function tally() {
