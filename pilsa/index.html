@@ -312,9 +312,14 @@ function stats(){if(!P)return;const c=D.course,on=!!LEN[c];let dd=0,all=[];if(on
  const op=cur&&all.find(r=>r.k===cur.k),at=op&&doneV(op)?op:all.filter(r=>doneV(r)).pop();$('pAt').classList.toggle('hide',!at);if(at)$('pAt').textContent=fullAt(at)+'까지 읽거나 쓰셨습니다.';
  $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=readV().toLocaleString()+'절'}
 /* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
+/* 본문 글자 바로잡기(2027-01-01): 슬라이드에서 꺼낼 때 깨진 글자. 웻·쁄은 깨진 바이트(CP949)를 풀어 확인, 훕은 새번역·개역한글의 같은 절과 대조.
+   새번역 요한1~3서는 절 끝에 붙은 '요한1서 1장' 꼬리 글을 뗌. 절 수는 바뀌지 않음 */
+function fixT(t,b,c,v){t=t.replace(/\x9f\x87/g,'웻').replace(/\x98E/g,'쁄');
+ if(/^(1-46-21|13-7-12|13-7-15|13-24-13)$/.test(b+'-'+c+'-'+v))t=t.replace(/\?(?=[빔바])/g,'훕');
+ return b>=62&&b<=64?t.replace(/\s*-?\s*요한[123]서\s*\d+장\s*$/,''):t}
 function chap(b,c){const k=tr+b+'-'+c;if(TX[k])return Promise.resolve(TX[k]);
  if(!(LilyAuth.ready()&&ME()))return Promise.reject('로그인이 필요합니다');
- return api({action:'chapter',ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v})}
+ return api({action:'chapter',ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v.map((t,i)=>fixT(t,b,c,i+1))})}
 function verses(s){return Promise.all(s.map(x=>chap(x[0],x[1]))).then(ch=>{const out=[];s.forEach((x,i)=>ch[i].forEach((t,j)=>{const v=j+1;if(x[2]&&v<x[2])return;if(x[3]&&v>x[3])return;out.push({b:x[0],c:x[1],v,t})}));return out})}
 function open(r){if(rec&&rec.k!==r.k)stopRec();editId=0;justDone=false;segs=[];drawSegs();$('recS').textContent='';cur=r;goRead=false;{const n=nextOf('pos');$('nxL').classList.toggle('hide',!n);$('nxL').textContent=n?'다음 본문: '+jang(n)+' ▶':''}cur.vs=null;vi=(D.pos&&D.pos[r.k])||0;$('wT').textContent=jang(r);$('rT').textContent='· '+jang(r);panel('work');$('typ').value='';$('msg').textContent='';$('verse').textContent='본문을 불러오는 중입니다…';$('full').innerHTML='';
  verses(r.s).then(v=>{if(cur!==r)return;cur.vs=v;if(vi>=v.length)vi=0;drawFull();loadSegs(r);recNext(r);if(goRead)document.querySelector('.rec').scrollIntoView();render()}).catch(e=>{$('verse').textContent=String(e)})}
