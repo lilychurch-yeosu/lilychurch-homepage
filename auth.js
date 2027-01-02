@@ -94,7 +94,9 @@
     /* 같은 페이지(주소 # 뒤만 다름)로 돌아가면 브라우저가 새로 고치지 않으므로 직접 새로 고칩니다 */
     var go=function(t){var p=t.split('#')[0]||'/';location.replace(t);if(p===location.pathname)location.reload()};
     A.api({action:'login',code:code}).then(function(r){
-      if(r.ok){save({token:r.token,name:r.name,admin:!!r.admin,apps:r.apps||[]},keep);
+      /* 처음 오신 분·승인 전인 분은 가입 신청 화면으로. 신청 확인증으로는 로그인되지 않습니다 */
+      if(r.wait&&r.join){clear();localStorage.setItem('lily_join',r.join);return location.replace('/join/')}
+      if(r.ok){localStorage.removeItem('lily_join');save({token:r.token,name:r.name,admin:!!r.admin,apps:r.apps||[]},keep);
         if(keep&&r.pilsa)localStorage.setItem(PK,JSON.stringify({token:r.pilsa,name:r.name,only:'pilsa',kp:1,admin:false,apps:[]}));else localStorage.removeItem(PK)}
       else alert(r.error||'로그인하지 못했습니다');
       go(st);
