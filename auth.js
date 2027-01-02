@@ -30,7 +30,8 @@
     get:function(q){return fetch(window.API_URL+'?'+q).then(function(r){return r.json()})},
     /* 네이버 단추를 보일지: 검수가 끝나 열었거나, 시험을 켠 기기 */
     naver:function(){try{return !!(window.NAVER_CLIENT_ID&&(window.NAVER_OPEN||localStorage.getItem('lily_nv')==='1'))}catch(e){return false}},
-    naverGo:function(state){location.href='https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id='+encodeURIComponent(window.NAVER_CLIENT_ID)+'&redirect_uri='+encodeURIComponent(REDIRECT)+'&state='+encodeURIComponent(state)},
+    /* '로그인 유지'를 안 고르셨으면(공용 컴퓨터) 브라우저에 남은 네이버 계정으로 그냥 들어가지 않게 다시 확인받음 */
+    naverGo:function(state){location.href='https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id='+encodeURIComponent(window.NAVER_CLIENT_ID)+'&redirect_uri='+encodeURIComponent(REDIRECT)+'&state='+encodeURIComponent(state)+(state.charAt(0)==='n'&&state.charAt(1)!=='1'?'&auth_type=reauthenticate':'')},
     /* 로그인한 분의 네이버 연결. 이 기기에서 누른 것이 맞는지 돌아왔을 때 확인할 표시를 남김(남이 만든 링크로 연결되지 않게) */
     naverLink:function(){var a=new Uint32Array(4);crypto.getRandomValues(a);var n=Array.from(a,function(x){return x.toString(36)}).join('');
       localStorage.setItem('lily_nlink',n+'.'+Date.now());A.naverGo('L'+n)},
