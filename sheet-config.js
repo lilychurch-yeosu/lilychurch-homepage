@@ -3,6 +3,10 @@
 window.SHEET_ID='';
 /* 카카오 로그인: JavaScript 키(공개용 키, 도메인 lilychurch.or.kr 에서만 동작) */
 window.KAKAO_JS_KEY='e9a42b6459b3eb274ed77821e28e55dc';
+/* 네이버 로그인: Client ID(공개용). Client Secret은 여기 적지 않고 관리자가 /naver/ 화면에서 넣습니다.
+   NAVER_OPEN 은 네이버 검수가 끝난 뒤 true 로 바꿉니다. 그 전에는 /naver/ 에서 시험을 켠 기기에만 네이버 단추가 보입니다. */
+window.NAVER_CLIENT_ID='cLJVo8rJtTNvMfY1qyV9';
+window.NAVER_OPEN=false;
 /* 앱스스크립트 서버 주소(배포 후 받는 .../exec 주소). 비워 두면 로그인 버튼이 '준비 중'으로 나옵니다. */
 window.API_URL='https://script.google.com/macros/s/AKfycbzoL2z5KzB82BGDUBfsk7Uqj3avvmBE4rcd1bfPB_URALEr6yMhpBmdVLU3d4ubzfZC/exec';
 /* 갤러리 앱스스크립트 주소(배포 후 받는 .../exec 주소). 비워 두면 '준비 중'으로 나옵니다. */
