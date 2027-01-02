@@ -15,7 +15,7 @@ h1{font-size:25px;line-height:1.4;margin:0 0 10px;color:var(--ink)}h1:focus{outl
 .card{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:18px;margin:16px 0}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px}dt{color:var(--dim)}dd{margin:0;font-weight:600}
 label.t,legend{display:block;font-weight:600;margin:20px 0 8px;padding:0}fieldset{border:0;margin:22px 0 0;padding:0}fieldset legend{margin:0 0 8px}
-input[type=text]{width:100%;min-height:56px;padding:12px 14px;border:1.5px solid #9AA5A8;border-radius:8px;background:#fff;color:inherit;font-family:inherit;font-size:19px}input[aria-invalid=true]{border-color:#9C2B20}
+input[type=text],input[type=tel]{width:100%;min-height:56px;padding:12px 14px;border:1.5px solid #9AA5A8;border-radius:8px;background:#fff;color:inherit;font-family:inherit;font-size:19px}input[aria-invalid=true]{border-color:#9C2B20}
 .op{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;margin-top:8px;border:1.5px solid var(--ln);border-radius:8px;background:#fff;cursor:pointer}.op:has(:checked){border-color:var(--ink);background:var(--pale)}.op input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--ink)}
 .err{color:#9C2B20;font-weight:600;margin:12px 0 0;min-height:1.6em}.gap{margin-top:26px;padding-top:14px;border-top:1px dashed var(--ln)}
 h2{font-size:20px;margin:30px 0 4px;color:var(--ink)}summary{font-size:20px;font-weight:600;color:var(--ink);padding:14px 0;cursor:pointer;border-top:1px solid var(--ln)}details{margin-top:10px}
@@ -46,20 +46,26 @@ function mine(){api({action:'joinState',token:jt}).then(function(r){
   if(r.sent)return put('<h1>가입 신청을 받았습니다</h1><p>'+esc(r.name)+'님, 감사합니다. 목사님이 확인하시면 성경 필사와 게시판 글쓰기를 이용하실 수 있습니다.</p><p class="dim">나중에 이 화면을 다시 여시거나 로그인하시면 승인되었는지 보실 수 있습니다.</p>'+HOME);
   form(r)})}
 function form(r){
-  put('<h1>가입 신청서</h1><p>반갑습니다. 이름과 교회를 적어 주시면 목사님이 확인해 드립니다.</p>'+(r.naver?'<div class="card"><p style="margin:0"><b>이미 카카오로 쓰고 계신가요?</b><br>새로 신청하지 마시고 카카오로 로그인하신 뒤 네이버를 연결해 주세요. 그동안의 필사 기록이 그대로 이어집니다.</p><button class="btn ka" id="kk" type="button">카카오로 로그인</button></div>':'')+'<form novalidate><label class="t" for="nm">이름</label><input type="text" id="nm" maxlength="20" autocomplete="name"><fieldset><legend>교회</legend><label class="op"><input type="radio" name="c" value="1">여수백합교회</label><label class="op"><input type="radio" name="c" value="2">다른 교회</label></fieldset><div id="ot" hidden><label class="t" for="ch">교회 이름</label><input type="text" id="ch" maxlength="30" autocomplete="off"></div><p class="err" role="alert"></p><button class="btn main">가입 신청하기</button></form><p class="dim" style="margin-top:16px">적어 주신 내용은 가입을 확인하는 데에만 씁니다.</p>');
+  put('<h1>가입 신청서</h1><p>반갑습니다. 이름과 교회를 적어 주시면 목사님이 확인해 드립니다.</p>'+(r.naver?'<div class="card"><p style="margin:0"><b>이미 카카오로 쓰고 계신가요?</b><br>새로 신청하지 마시고 카카오로 로그인하신 뒤 네이버를 연결해 주세요. 그동안의 필사 기록이 그대로 이어집니다.</p><button class="btn ka" id="kk" type="button">카카오로 로그인</button></div>':'')+'<form novalidate><label class="t" for="nm">이름</label><input type="text" id="nm" maxlength="20" autocomplete="name"><fieldset><legend>교회</legend><label class="op"><input type="radio" name="c" value="1">여수백합교회</label><label class="op"><input type="radio" name="c" value="2">다른 교회</label></fieldset><div id="ot" hidden><label class="t" for="ch">교회 이름</label><input type="text" id="ch" maxlength="30" autocomplete="off"></div><label class="op" style="margin-top:22px"><input type="checkbox" id="kid">만 14세 미만입니다</label><div class="card" id="par" hidden><p style="margin:0">부모님이 동의하셔야 가입할 수 있습니다. 목사님이 부모님께 전화로 확인하신 뒤 승인해 드립니다.</p><label class="t" for="pn">부모님 성함</label><input type="text" id="pn" maxlength="20" autocomplete="off"><label class="t" for="pp">부모님 전화번호</label><input type="tel" id="pp" maxlength="16" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></div><p class="err" role="alert"></p><button class="btn main">가입 신청하기</button></form><p class="dim" style="margin-top:16px">적어 주신 내용은 가입을 확인하는 데에만 씁니다. <a href="/privacy/" target="_blank" rel="noopener" style="color:inherit">개인정보처리방침</a></p>');
   if(r.hint)$('#nm').value=r.hint;if(r.naver)$('#kk').onclick=function(){LilyAuth.login('/naver/','kakao')};
-  var f=$('form'),e=$('.err'),n=$('#nm'),c=$('#ch');
-  f.onchange=function(){$('#ot').hidden=f.c.value!=='2'};
-  f.onsubmit=function(ev){ev.preventDefault();var ch=f.c.value==='1'?'여수백합교회':c.value.trim();[n,c].forEach(function(x){x.removeAttribute('aria-invalid')});
-    function no(x,t){e.textContent=t;if(x.type==='text')x.setAttribute('aria-invalid','true');x.focus()}
+  var f=$('form'),e=$('.err'),n=$('#nm'),c=$('#ch'),kid=$('#kid'),pn=$('#pn'),pp=$('#pp');
+  f.onchange=function(){$('#ot').hidden=f.c.value!=='2';$('#par').hidden=!kid.checked};
+  f.onsubmit=function(ev){ev.preventDefault();var ch=f.c.value==='1'?'여수백합교회':c.value.trim();[n,c,pn,pp].forEach(function(x){x.removeAttribute('aria-invalid')});
+    function no(x,t){e.textContent=t;if(x.type==='text'||x.type==='tel')x.setAttribute('aria-invalid','true');x.focus()}
     if(!n.value.trim())return no(n,'이름을 적어 주세요.');
     if(!f.c.value)return no(f.c[0],'교회를 골라 주세요.');
     if(!ch)return no(c,'교회 이름을 적어 주세요.');
+    if(kid.checked&&!pn.value.trim())return no(pn,'부모님 성함을 적어 주세요.');
+    if(kid.checked&&!/^0\d{8,10}$/.test(pp.value.replace(/\D/g,'')))return no(pp,'부모님 전화번호를 확인해 주세요.');
     var b=$('.btn.main');b.disabled=true;b.textContent='보내고 있습니다';e.textContent='';
-    api({action:'joinSend',token:jt,name:n.value,church:ch}).then(function(r){if(r.ok)return mine();b.disabled=false;b.textContent='가입 신청하기';e.textContent=r.error})}}
+    api({action:'joinSend',token:jt,name:n.value,church:ch,child:kid.checked,pn:kid.checked?pn.value:'',pp:kid.checked?pp.value:''}).then(function(r){if(r.ok)return mine();b.disabled=false;b.textContent='가입 신청하기';e.textContent=r.error})}}
+
+/* 만 14세 미만이면 부모님 성함과 전화 */
+function tel(o){return '<a href="tel:'+esc(o.pp.replace(/\D/g,''))+'" style="color:inherit;white-space:nowrap">'+esc(o.pp)+'</a>'}
+var KID='만 14세 미만입니다. 부모님께 전화로 동의를 확인하신 뒤 승인해 주세요.';
 
 /* ── 메일 링크로 연 확인 화면: 한 분만 ── */
-function info(o){return '<div class="card"><dl><dt>이름</dt><dd>'+esc(o.name||'아직 적지 않음')+'</dd><dt>교회</dt><dd>'+esc(o.church||'아직 적지 않음')+'</dd><dt>'+(o.naver?'네이버':'카카오')+' 이름</dt><dd>'+esc(o.kakao)+'</dd><dt>신청</dt><dd>'+when(o.at)+'</dd></dl></div>'}
+function info(o){return '<div class="card"><dl><dt>이름</dt><dd>'+esc(o.name||'아직 적지 않음')+'</dd><dt>교회</dt><dd>'+esc(o.church||'아직 적지 않음')+'</dd><dt>'+(o.naver?'네이버':'카카오')+' 이름</dt><dd>'+esc(o.kakao)+'</dd><dt>신청</dt><dd>'+when(o.at)+'</dd>'+(o.pn?'<dt>부모님</dt><dd>'+esc(o.pn)+' '+tel(o)+'</dd>':'')+'</dl></div>'+(o.pn&&o.state==='대기'?'<p><b>'+KID+'</b></p>':'')}
 var ALL='<a class="btn low" href="/join/">전체 가입 목록 보기</a>';
 function mail(tok){
   function go(to,b){b.disabled=true;api({action:'joinOne',token:tok,to:to}).then(function(r){if(r.ok)draw(r.one);else{b.disabled=false;$('.err').textContent=r.error}})}
@@ -76,7 +82,7 @@ function list(){
   var L=[],open={},ask='',T=LilyAuth.user().token;
   function row(o){var s=o.state,nm='<b>'+esc(o.name||o.kakao)+'</b><span>'+esc([o.church,o.name&&o.name!==o.kakao?(o.naver?'네이버':'카카오')+' 이름 '+o.kakao:''].filter(Boolean).join(' · '))+'</span>';
     if(ask===o.id){var st=s==='승인';return '<div class="'+(st?'li ask':'card')+' who">'+nm+'<p style="margin:12px 0 0">'+(st?'이분의 이용을 멈출까요? 필사 기록과 글은 그대로 남습니다.':'이분의 신청을 거절할까요? 나중에 다시 승인하실 수 있습니다.')+'</p><div class="two"><button class="btn main" data-a="no">돌아가기</button><button class="btn low" data-a="'+(st?'멈춤':'거절')+'" data-id="'+esc(o.id)+'">'+(st?'이용 멈추기':'거절하기')+'</button></div></div>'}
-    if(s==='대기')return '<div class="card who">'+nm+'<span>'+(o.name?when(o.at)+' 신청':'로그인만 하고 신청서는 아직 안 보내셨습니다')+'</span><div class="two"><button class="btn main" data-a="승인" data-id="'+esc(o.id)+'">승인하기</button><button class="btn low" data-a="ask" data-id="'+esc(o.id)+'">거절하기</button></div></div>';
+    if(s==='대기')return '<div class="card who">'+nm+'<span>'+(o.name?when(o.at)+' 신청':'로그인만 하고 신청서는 아직 안 보내셨습니다')+'</span>'+(o.pn?'<p style="margin:10px 0 0"><b style="font-size:18px">'+KID+'</b><br>부모님 '+esc(o.pn)+' '+tel(o)+'</p>':'')+'<div class="two"><button class="btn main" data-a="승인" data-id="'+esc(o.id)+'">승인하기</button><button class="btn low" data-a="ask" data-id="'+esc(o.id)+'">거절하기</button></div></div>';
     return '<div class="li who"><div>'+nm+'</div>'+(o.admin?'<span>관리자</span>':'<button class="btn low" data-a="'+(s==='승인'?'ask':'승인')+'" data-id="'+esc(o.id)+'">'+(s==='승인'?'이용 멈추기':'다시 승인하기')+'</button>')+'</div>'}
   function draw(first){var g=function(s){return L.filter(function(o){return o.state===s})},w=g('대기').sort(function(a,b){return !!b.name-!!a.name||new Date(a.at)-new Date(b.at)}),y=scrollY;
     var h='<h1>가입 관리</h1><h2>기다리는 분 '+w.length+'명</h2>'+(w.map(row).join('')||'<p class="dim">지금은 기다리는 분이 없습니다.</p>')+'<p class="err" role="alert"></p>'+[['승인','승인한 분'],['거절','거절한 분'],['멈춤','이용을 멈춘 분']].map(function(x){var a=g(x[0]);return a.length?'<details data-k="'+x[0]+'"'+(open[x[0]]?' open':'')+'><summary>'+x[1]+' '+a.length+'명</summary>'+a.map(row).join('')+'</details>':''}).join('');
