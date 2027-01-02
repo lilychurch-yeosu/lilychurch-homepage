@@ -1,8 +1,7 @@
 /* 성경책으로 읽은 장 체크(2027-01-02): 종이 성경책으로 읽은 분이 권마다 장 번호를 눌러 표시합니다.
-   D.bk[책 번호]=[바뀐 시각, '0110…'] 장마다 한 글자(0=아직, 1=읽음, 2=읽음이지만 함께 달리기에는 안 셈).
-   지난 분량을 한꺼번에 체크해도 순위가 뛰지 않게 하루 DAY장까지만 1로 적습니다. D.bd=[날짜, 그날 1로 적은 장 수]. 다른 기기와는 책마다 나중에 바뀐 쪽을 따릅니다.
+   D.bk[책 번호]=[바뀐 시각, '0110…'] 장마다 한 글자(1=읽음). 다른 기기와는 책마다 나중에 바뀐 쪽을 따릅니다.
    필사 기록(saveProgress)에 함께 실려 가므로 서버는 고치지 않았습니다.
-   index.html의 $ esc P D kv doneV save show panel 을 함께 씁니다. 함께 달리기 걸음은 race.js가 bookSteps()로 셉니다. */
+   index.html의 $ esc P D kv doneV save show panel 을 함께 씁니다. 함께 달리기 걸음은 race.js가 bookSteps()로 셉니다(체크한 장 모두, 목사님 2027-01-02). */
 (()=>{
 const CSS=`
 #bkGo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:18px 0 0;padding:18px 20px;border:1.5px solid var(--br2);border-radius:16px;background:#fff;color:var(--br2);font:inherit;text-align:left;cursor:pointer;word-break:keep-all}
@@ -29,12 +28,10 @@ const CSS=`
 #book .bn .btn{min-height:56px;padding:10px 8px;font-size:18px}
 #book button:focus-visible,#bkGo:focus-visible{outline:3px solid var(--br2);outline-offset:3px}
 @media(min-width:641px){.bks{grid-template-columns:repeat(4,1fr)}}`;
-const DAY=10;let at=0,last=0,old=null;
+let at=0,last=0,old=null;
 const N=b=>P.vc[b-1].length,U=b=>b===19?'편':'장',
- raw=b=>{const x=(D.bk||{})[b];return ((x&&x[1])||'').padEnd(N(b),'0').slice(0,N(b))},
- bits=b=>raw(b).replace(/2/g,'1'),
- put=(b,t)=>{const o=raw(b),d=ymd(new Date());let n=D.bd&&D.bd[0]===d?D.bd[1]:0;for(let i=0;i<t.length;i++)if(t[i]==='0'&&o[i]==='1')n=Math.max(0,n-1);
-  const s=[...t].map((x,i)=>x==='0'?x:o[i]!=='0'?o[i]:n<DAY?(n++,'1'):'2').join('');D.bd=[d,n];D.bk=D.bk||{};D.bk[b]=[Math.max(Date.now(),((D.bk[b]||[0])[0]||0)+1),s];WEB=null;save();stats()};
+ bits=b=>{const x=(D.bk||{})[b];return ((x&&x[1])||'').padEnd(N(b),'0').slice(0,N(b))},
+ put=(b,s)=>{D.bk=D.bk||{};D.bk[b]=[Math.max(Date.now(),((D.bk[b]||[0])[0]||0)+1),s];WEB=null;save();stats()};
 /* 홈페이지에서 끝까지 쓰거나 읽은 장. 여러 날에 나뉜 장은 절이 모두 채워져야 한 장 */
 let WEB=null;
 function web(){if(WEB)return WEB;const V={};new Set([D.r,D.f,D.vt,D.rt].flatMap(o=>Object.keys(o||{}))).forEach(k=>{const r=rOf(k);if(!r)return;let d=doneV(r);
@@ -51,7 +48,6 @@ function list(){at=0;const t=total(),l=+Object.keys(D.bk||{}).filter(b=>{const s
 function one(b,top){if(at!==b){old=null;tip=0}at=b;const m=N(b),u=U(b),W=web();
  $('book').innerHTML=`<button class="lnk bq" type="button" data-a="list">← 성경 목록</button><h1 tabindex="-1">${P.books[b-1]}</h1><p class="bt" id="bkN" aria-live="polite"></p><div class="bar"><i id="bkI"></i></div>
  <div class="bcs">${P.vc[b-1].map((_,i)=>`<button type="button" data-c="${i+1}" aria-label="${i+1}${u}">${i+1}</button>`).join('')}</div>
- <p class="bt hide" id="bkD">함께 달리기에는 하루 ${DAY}장까지 셉니다.</p>
  <p class="bf"><button class="btn ghost" type="button" id="bkA"></button></p>
  ${P.vc[b-1].some((_,i)=>W.has(b+'-'+(i+1)))?'<p class="bt"><span class="bk2"></span>홈페이지에서 읽거나 쓰신 '+u+'</p>':''}
  <div class="bn">${b>1?`<button class="btn ghost" type="button" data-g="${b-1}">◀ ${P.books[b-2]}</button>`:'<span></span>'}${b<66?`<button class="btn ghost" type="button" data-g="${b+1}">${P.books[b]} ▶</button>`:''}</div>`;
@@ -64,7 +60,6 @@ let tip=0;const gap=()=>{if(tip<2)return 0;const a=bits(at).lastIndexOf('1',tip-
 function paint(){const b=at,m=N(b),u=U(b),W=web(),n=cnt(b),s=bits(b),z=gap();
  $('bkN').innerHTML=n===m?'<b>'+m+u+'</b>을 다 읽으셨습니다.':`읽으신 ${u} 번호를 눌러 주세요. <b>${n} / ${m}${u}</b>`;$('bkI').style.width=n/m*100+'%';
  $('book').querySelectorAll('[data-c]').forEach(e=>{const c=+e.dataset.c,on=s[c-1]==='1';e.classList.toggle('on',on);e.classList.toggle('web',!on&&W.has(b+'-'+c));e.setAttribute('aria-pressed',on)});
- $('bkD').classList.toggle('hide',!raw(b).includes('2')||!(D.bd&&D.bd[0]===ymd(new Date())&&D.bd[1]>=DAY));
  const A=$('bkA');A.classList.toggle('hide',old==null&&!s.includes('0'));A.textContent=old!=null?'되돌리기':z?`${z}${u}부터 ${tip}${u}까지 모두 체크`:`${P.books[b-1]} 모두 체크`}
 function out(){show('me');goBtn();stats();scrollTo(0,0)}
 function goBtn(){const b=$('bkGo');if(!b||!P)return;const n=paper();b.querySelector('span span').textContent=n?'지금까지 '+n.toLocaleString()+'장 체크하셨습니다':'읽으신 장을 눌러 체크합니다'}
@@ -72,7 +67,7 @@ window.bookEnter=()=>{WEB=null;if(!$('bkGo')){const s=document.createElement('st
   document.querySelector('#me .hero').insertAdjacentHTML('afterend','<button id="bkGo" type="button"><span><b>성경책으로 읽은 장 체크</b><span></span></span><i aria-hidden="true">›</i></button>');
   $('bkGo').onclick=()=>{if(rec)stopRec();hideNext();WEB=null;show('book');list();scrollTo(0,0);$('book').querySelector('h1').focus({preventScroll:true})};$('bkGo').classList.toggle('hide',!$('work').classList.contains('hide'))}goBtn()};
 /* 서버 기록과 이 기기 기록을 책마다 나중 것으로 합침. 바뀐 것이 있으면 true */
-window.bookJoin=o=>{let y=false;D.bk=D.bk||{};if(o&&o.bd&&(!D.bd||o.bd[0]>D.bd[0]||o.bd[0]===D.bd[0]&&o.bd[1]>D.bd[1]))D.bd=o.bd;Object.keys((o&&o.bk)||{}).forEach(b=>{if(!D.bk[b]||o.bk[b][0]>D.bk[b][0]){D.bk[b]=o.bk[b];y=true}});return y};
+window.bookJoin=o=>{let y=false;D.bk=D.bk||{};Object.keys((o&&o.bk)||{}).forEach(b=>{if(!D.bk[b]||o.bk[b][0]>D.bk[b][0]){D.bk[b]=o.bk[b];y=true}});return y};
 window.bookDraw=()=>{WEB=null;goBtn();if($('book').classList.contains('hide'))return;at?one(at):list()};
 window.bookCount=()=>P?paper():0;
 /* 함께 달리기 걸음: 체크한 장의 절 수. 자유 필사로 이미 센 절은 빼고 더함 */
