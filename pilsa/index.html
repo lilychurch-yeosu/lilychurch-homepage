@@ -29,6 +29,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--br)}
 textarea{min-height:120px;font-size:24px;margin-top:12px}
 .bar{height:16px;background:var(--soft);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--br)}
 .prog{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:17px}
+.pgAt{word-break:keep-all;font-size:22px;font-weight:700;margin:0 0 4px}.pgB{margin-top:18px}.pgB h3{font-size:19px;margin:0 0 6px;color:var(--br2)}.pgL{display:flex;justify-content:space-between;gap:12px;font-size:19px;line-height:1.7}.pgL b{white-space:nowrap}.pgB .bar{margin-top:8px}
 .big{font-size:44px;font-weight:900;color:var(--br2);line-height:1}
 .msg{margin-top:12px;font-weight:700;color:var(--ok);min-height:1.6em}
 table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}
@@ -122,7 +123,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 .vl span{word-break:keep-all}.vl.now{background:#fff;border-left-color:var(--br2);color:#2b211b}
 .flw{font-style:normal;border-radius:4px;box-shadow:inset 0 -3px transparent;transition:background .2s,box-shadow .2s}.flw.fln{background:rgba(31,66,77,.13);box-shadow:inset 0 -3px #1f424d}
 .fl{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:18px;font-weight:700;color:var(--br2);cursor:pointer}.fl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--br2)}.fl.hide{display:none}
-</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101h"></script><script src="follow/track.js?v=3"></script><script src="follow/follow.js?v=3"></script><script src="note.js?v=2"></script>
+</style><script src="../sheet-config.js?v=20261216b"></script><script src="../auth.js?v=20270101h"></script><script src="follow/track.js?v=5"></script><script src="follow/follow.js?v=5"></script><script src="note.js?v=5"></script><script src="book.js?v=2"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -210,6 +211,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
    <p style="margin:10px 0 0"><button class="lnk hide" id="reR">처음부터 다시 읽기</button></p>
    <div id="segW" class="hide"><div class="dayh" style="margin-top:20px"><h2 style="font-size:19px;margin:0">내 녹음</h2><button class="btn ghost" id="allB" style="font-size:17px;padding:10px 18px">▶ 처음부터 이어 듣기</button></div>
     <audio id="aud" controls class="hide"></audio><div id="segs"></div>
+    <p style="margin:14px 0 0"><button class="btn ghost" id="oneB" style="font-size:17px;padding:10px 18px">쉰 부분 빼고 한 파일로 저장</button></p><p class="tip hide" id="oneS" aria-live="polite" style="margin:8px 0 0"></p>
     <p class="tip">오래 들어오지 않으시면 휴대폰이 녹음을 지울 수 있습니다. 간직하실 녹음은 ‘저장’을 눌러 따로 보관해 주세요.</p></div>
   </div>
   <p style="margin:20px 0 0"><button class="btn ghost hide" id="nxL"></button></p>
@@ -218,15 +220,15 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
  </div>
 
  <div class="card" id="pr"><h2>나의 진행</h2>
-  <div style="display:flex;gap:34px;flex-wrap:wrap">
-   <div><div class="big" id="pD">0일</div><div class="tip">마친 날</div></div>
-   <div><div class="big" id="pP">0%</div><div class="tip">코스 진행률</div><div class="tip" id="pT"></div></div>
-   <div><div class="big" id="pV">0절</div><div class="tip">따라 쓴 구절</div></div>
-   <div><div class="big" id="pR">0절</div><div class="tip">소리 내어 읽은 구절</div></div>
-  </div>
-  <div class="bar" style="margin-top:16px"><i id="pB" style="width:0"></i></div>
+  <p class="pgAt hide" id="pAt"></p>
+  <div class="pgB" id="pDayB"><h3 id="pDayH">이 날 분량</h3><div id="pDayT"></div><div class="bar"><i id="pDayI" style="width:0"></i></div></div>
+  <div class="pgB"><h3 id="pAllH">코스 전체</h3><div id="pAllT"></div><div class="bar"><i id="pB" style="width:0"></i></div></div>
+  <p class="tip" style="margin:8px 0 0">장은 끝까지 마치신 장만 셉니다.</p>
+  <div class="pgB"><div class="pgL"><span>마친 날</span><b id="pD">0일</b></div><div class="pgL"><span>따라 쓴 구절</span><b id="pV">0절</b></div><div class="pgL"><span>소리 내어 읽은 구절</span><b id="pR">0절</b></div><div class="pgL"><span>성경책으로 읽은 장</span><b id="pK">0장</b></div></div>
  </div>
 </section>
+
+<section id="book" class="hide"></section>
 
 <section id="note" class="hide"><div id="ntB"></div></section>
 
@@ -248,7 +250,7 @@ const ME=()=>window.LilyAuth&&LilyAuth.user();
 /* 코스 = 읽는 순서(ORD) × 기간(TERM). 처음부터 있던 6m·1y·2y·3y는 기록이 이어지도록 이름을 바꾸지 않음(2027-01-01) */
 const CN={'c6m':'연대순 6개월','c1y':'연대순 1년','c2y':'연대순 2년','c3y':'연대순 3년','1y':'맥체인 1년','2y':'맥체인 2년','6m':'성경순 6개월','b1y':'성경순 1년','b2y':'성경순 2년','3y':'성경순 3년',free:'자유 필사'};
 const LEN={'6m':183,'1y':365,'2y':730,'3y':1095,c6m:183,c1y:365,c2y:730,c3y:1095,b1y:365,b2y:730};
-let P=null,D=null,tr='krv',day=0,cur=null,vi=0,mr=null,chunks=[];
+let P=null,D=null,tr='krv',day=0,cur=null,vi=0,mr=null;
 const TX={};
 /* 한 기기를 가족이 함께 쓰기(2027-01-01): WHO={id,name}는 지금 읽는 가족, 없으면 로그인한 본인.
    기록은 서버의 회원번호 자리(as)와 이 기기의 key()가 사람마다 달라 따로 남음 */
@@ -256,7 +258,7 @@ let WHO=null,FAM=[];
 const own=()=>(ME()||{}).uid||(ME()||{}).name||'guest';
 const key=()=>'pilsa2_'+(WHO?WHO.id:own());
 const api=b=>LilyAuth.api(Object.assign({token:(ME()||{}).token},WHO?{as:WHO.id}:{},b)).then(r=>{if(r&&r.gone)lostWho();return r});
-const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0,rs:0,vt:{},rt:{},ru:0});
+const blank=()=>({n:0,ch:0,course:'',st:{},r:{},f:{},days:0,rs:0,vt:{},rt:{},ru:0,bk:{}});
 function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(key()))||{})}catch(e){return blank()}}
 let st=0;function save(){D.nm=myName();localStorage.setItem(key(),JSON.stringify(D));clearTimeout(st);st=setTimeout(push,1500)}
 function push(){clearTimeout(st);st=0;return LilyAuth.ready()&&ME()?api({action:'saveProgress',ver:tr,data:D}).catch(()=>{}):Promise.resolve()}
@@ -277,9 +279,9 @@ function readings(i,c=D.course){
  if(c==='3y'||c==='6m'){const N=LEN[c],S=seq(),a=Math.floor(i*S.length/N),z=Math.floor((i+1)*S.length/N),s=S.slice(a,z).map(x=>[x[0],x[1],0,0]);return [{k:c+i+'-0',l:lab(s),s:s}]}
  return []}
 function dayDone(i){return readings(i).every(r=>D.r[r.k])}
-function show(v){['login','me','admin','who2','fam','note'].forEach(s=>$(s).classList.toggle('hide',s!==v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam|note/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2');if(window.noteClose)noteClose()}
-function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));if($('ntGo'))$('ntGo').classList.toggle('hide',p==='work');window.scrollTo(0,0)}
+function show(v){['login','me','admin','who2','fam','note','book'].forEach(s=>$(s).classList.toggle('hide',s!==v));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(/login|who2|fam|note|book/.test(v)&&b.dataset.v==='me')));$('pTabs').classList.toggle('hide',v==='who2');if(window.noteClose)noteClose()}
+function panel(p){hideNext();if(p!=='work')putAt(a=>{a.o=null});if(p==='pick')drawPick();['pick','today','free','work'].forEach(x=>$(x).classList.toggle('hide',x!==p));['ntGo','bkGo'].forEach(x=>$(x)&&$(x).classList.toggle('hide',p==='work'));window.scrollTo(0,0)}
 function home(){if(!D.course)return panel('pick'),$('heroP').textContent='어떤 방법으로 필사하실지 골라 주세요.';
  if(D.course==='free'){$('heroP').textContent='원하는 책과 장을 골라 따라 쓰세요.';fillFree();return panel('free')}
  $('heroP').textContent=CN[D.course]+' · 오늘도 말씀 앞에 앉습니다.';drawDay();panel('today')}
@@ -291,23 +293,39 @@ function drawDay(){const n=LEN[D.course],t=todayIdx();day=Math.max(0,Math.min(n-
  document.querySelectorAll('.rd').forEach(b=>b.onclick=()=>open(readings(day).find(r=>r.k===b.dataset.k)));stats()}
 /* 진행률은 구절 기준(12-23): 다 쓴 본문은 전체 절, 쓰는 중인 본문은 쓴 절만큼. 날짜를 다 마쳐야만 오르던 방식은 10절을 써도 0%였음 */
 function vcount(r){return r.s.reduce((t,x)=>{const n=P.vc[x[0]-1][x[1]-1];const a=x[2]||1,z=x[3]||n;return t+Math.max(0,z-a+1)},0)}
-let TOT={};function total(c){if(TOT[c])return TOT[c];let t=0;for(let i=0;i<LEN[c];i++)readings(i).forEach(r=>t+=vcount(r));return TOT[c]=t}
-function doneV(r){const n=vcount(r);if(D.r[r.k])return n;const v=(D.vt&&D.vt[r.k]!=null)?D.vt[r.k]:((D.pos&&D.pos[r.k])||0);return Math.min(n,Math.max(v,(D.rt||{})[r.k]||0))}
+function doneV(r){const n=vcount(r);if((r.k[0]==='f'?D.f:D.r)[r.k])return n;const v=(D.vt&&D.vt[r.k]!=null)?D.vt[r.k]:((D.pos&&D.pos[r.k])||0);return Math.min(n,Math.max(v,(D.rt||{})[r.k]||0))}
 /* 소리 내어 읽은 절 수: 다 읽은 본문은 그 본문의 절 모두, 읽는 중인 본문은 읽은 데까지 */
-const KV={};function kv(k){if(KV[k]!=null)return KV[k];let m=/^f(\d+)-(\d+)$/.exec(k),r=null;if(m)r=freeR(+m[1],+m[2]);else if((m=/^([a-z]?\d[my])(\d+)-\d+$/.exec(k))&&LEN[m[1]]>+m[2])r=readings(+m[2],m[1]).find(x=>x.k===k);return KV[k]=r?vcount(r):0}
+const KV={};function rOf(k){let m=/^f(\d+)-(\d+)$/.exec(k);if(m)return freeR(+m[1],+m[2]);return (m=/^([a-z]?\d[my])(\d+)-\d+$/.exec(k))&&LEN[m[1]]>+m[2]?readings(+m[2],m[1]).find(x=>x.k===k):null}
+function kv(k){if(KV[k]!=null)return KV[k];const r=rOf(k);return KV[k]=r?vcount(r):0}
 function readV(){let t=0;new Set([D.r,D.f,D.rt].flatMap(o=>Object.keys(o||{}))).forEach(k=>{t+=((k[0]==='f'?D.f:D.r)[k]||0)&2?kv(k):Math.min(kv(k),(D.rt||{})[k]||0)});return t}
 function pct(x){return x<=0?'0%':x<1?x.toFixed(2)+'%':x.toFixed(1)+'%'}
-function stats(){let dd=0,dv=0;const c=D.course;if(LEN[c]&&P){for(let i=0;i<LEN[c];i++){const rs=readings(i);if(rs.every(r=>D.r[r.k]))dd++;rs.forEach(r=>dv+=doneV(r))}}
- D.days=dd;$('pD').textContent=dd+'일';const p=LEN[c]?dv/total(c)*100:0;$('pP').textContent=(c==='free'?'-':pct(p));$('pB').style.width=Math.max(p,dv?0.6:0)+'%';
- let tv=0,td=0;if(LEN[c]&&P)readings(day).forEach(r=>{tv+=vcount(r);td+=doneV(r)});$('pT').textContent=(LEN[c]&&tv)?'이 날 분량 '+Math.round(td/tv*100)+'% ('+td+'/'+tv+'절)':'';
- $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=(P?readV():0).toLocaleString()+'절'}
+/* 진행(2027-01-01 목사님 "몇 장 중에 몇 장을 읽었고 또 몇 절 중에 몇 절을 읽었고"): 장은 끝까지 읽거나 쓴 장만 셈.
+   여러 날에 나뉜 장은 조각을 모두 마쳐야 한 장. 맥체인처럼 두 번 읽는 본문은 두 번 셈 */
+function tally(rs,day){let c=0,C=0,v=0,V=0;const op={};rs.forEach(r=>{let d=doneV(r);v+=d;r.s.forEach(x=>{const n=P.vc[x[0]-1][x[1]-1],a=x[2]||1,z=Math.min(n,x[3]||n),m=Math.max(0,z-a+1),ok=d>=m,k=x[0]+'-'+x[1];d=Math.max(0,d-m);V+=m;
+  if(day){C++;if(ok)c++;return}op[k]=(a===1||op[k]==null?true:op[k])&&ok;if(z>=n){C++;if(op[k])c++;delete op[k]}})});return {c,C,v,V}}
+/* 자유 필사: 쓴 것은 비트 1, 읽은 것은 비트 2, 마치지 못한 장은 쓰거나 읽은 데까지 */
+function freeAll(){const L=[];P.vc.forEach((b,i)=>b.forEach((n,j)=>L.push(freeR(i+1,j+1))));return L}
+const pgL=(t,p)=>`<div class="pgL"><span>${t[1]}장 중</span><b>${t[0]}장</b></div><div class="pgL"><span>${t[3]}절 중</span><b>${t[2]}절 · ${p}</b></div>`;
+function pgShow(el,bar,t){const f=x=>x.toLocaleString(),p=t.V?t.v/t.V*100:0;$(el).innerHTML=pgL([f(t.c),f(t.C),f(t.v),f(t.V)],p>=100?'100%':pct(Math.min(p,99.9)));$(bar).style.width=Math.max(p,t.v?.6:0)+'%'}
+function fullAt(r){const n=doneV(r);let m=n;for(const x of r.s){const a=x[2]||1,N=P.vc[x[0]-1][x[1]-1],z=Math.min(N,x[3]||N),k=z-a+1;if(m<=k)return P.books[x[0]-1]+' '+x[1]+(x[0]===19?'편 ':'장 ')+(a+m-1)+'절';m-=k}return ''}
+function stats(){if(!P)return;const c=D.course,on=!!LEN[c];let dd=0,all=[];if(on)for(let i=0;i<LEN[c];i++){const rs=readings(i);if(rs.every(r=>D.r[r.k]))dd++;all.push(...rs)}else all=freeAll();
+ D.days=dd;$('pD').textContent=dd+'일';$('pDayB').classList.toggle('hide',!on);
+ if(on){$('pDayH').textContent='이 날 분량 ('+(day+1)+'일째)';pgShow('pDayT','pDayI',tally(readings(day),true))}
+ $('pAllH').textContent=on?'코스 전체 ('+CN[c]+')':'성경 전체';pgShow('pAllT','pB',tally(all));
+ const op=cur&&all.find(r=>r.k===cur.k),at=op&&doneV(op)?op:all.filter(r=>doneV(r)).pop();$('pAt').classList.toggle('hide',!at);if(at)$('pAt').textContent=fullAt(at)+'까지 읽거나 쓰셨습니다.';
+ $('pV').textContent=(D.n||0).toLocaleString()+'절';$('pR').textContent=readV().toLocaleString()+'절';$('pK').textContent=bookCount().toLocaleString()+'장'}
 /* 본문 불러오기: 로그인한 성도에게만 서버가 한 장씩 */
+/* 본문 글자 바로잡기(2027-01-01): 슬라이드에서 꺼낼 때 깨진 글자. 웻·쁄은 깨진 바이트(CP949)를 풀어 확인, 훕은 새번역·개역한글의 같은 절과 대조.
+   새번역 요한1~3서는 절 끝에 붙은 '요한1서 1장' 꼬리 글을 뗌. 절 수는 바뀌지 않음 */
+function fixT(t,b,c,v){t=t.replace(/\x9f\x87/g,'웻').replace(/\x98E/g,'쁄');
+ if(/^(1-46-21|13-7-12|13-7-15|13-24-13)$/.test(b+'-'+c+'-'+v))t=t.replace(/\?(?=[빔바])/g,'훕');
+ return b>=62&&b<=64?t.replace(/\s*-?\s*요한[123]서\s*\d+장\s*$/,''):t}
 function chap(b,c){const k=tr+b+'-'+c;if(TX[k])return Promise.resolve(TX[k]);
  if(!(LilyAuth.ready()&&ME()))return Promise.reject('로그인이 필요합니다');
- return api({action:'chapter',ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v})}
+ return api({action:'chapter',ver:tr,b,c}).then(r=>{if(!r.ok){if(/로그인/.test(r.error||''))LilyAuth.logout();if(/알 수 없는|준비|파일이 없/.test(r.error||''))throw '성경 본문을 준비하고 있습니다. 조금만 기다려 주세요. 그동안 아래 "소리 내어 읽기"는 성경책을 펴고 하실 수 있습니다.';throw r.error||'본문을 불러오지 못했습니다'}return TX[k]=r.v.map((t,i)=>fixT(t,b,c,i+1))})}
 function verses(s){return Promise.all(s.map(x=>chap(x[0],x[1]))).then(ch=>{const out=[];s.forEach((x,i)=>ch[i].forEach((t,j)=>{const v=j+1;if(x[2]&&v<x[2])return;if(x[3]&&v>x[3])return;out.push({b:x[0],c:x[1],v,t})}));return out})}
 function open(r){if(rec&&rec.k!==r.k)stopRec();editId=0;justDone=false;segs=[];drawSegs();$('recS').textContent='';cur=r;goRead=false;{const n=nextOf('pos');$('nxL').classList.toggle('hide',!n);$('nxL').textContent=n?'다음 본문: '+jang(n)+' ▶':''}cur.vs=null;vi=(D.pos&&D.pos[r.k])||0;$('wT').textContent=jang(r);$('rT').textContent='· '+jang(r);panel('work');$('typ').value='';$('msg').textContent='';$('verse').textContent='본문을 불러오는 중입니다…';$('full').innerHTML='';
- verses(r.s).then(v=>{if(cur!==r)return;cur.vs=v;if(vi>=v.length)vi=0;drawFull();loadSegs(r);if(goRead)document.querySelector('.rec').scrollIntoView();render()}).catch(e=>{$('verse').textContent=String(e)})}
+ verses(r.s).then(v=>{if(cur!==r)return;cur.vs=v;if(vi>=v.length)vi=0;drawFull();loadSegs(r);recNext(r);if(goRead)document.querySelector('.rec').scrollIntoView();render()}).catch(e=>{$('verse').textContent=String(e)})}
 const core=t=>t.replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'');
 function render(){if(!cur||!cur.vs)return;const x=cur.vs[vi],u=core($('typ').value);let j=0,h='';
  for(const ch of x.t){if(!core(ch)){h+=esc(ch);continue}h+=j<u.length?`<span class="${u[j]===ch?'o':'x'}">${esc(ch)}</span>`:esc(ch);j++}
@@ -351,7 +369,7 @@ function drawRead(){if(!cur||!cur.vs)return;const n=pos(),N=cur.vs.length;
  $('recB').classList.toggle('on',on&&!ps);$('readB').textContent=ps?'오늘은 여기까지':'끝까지 다 읽었어요';if(on)recLabel();else $('recB').textContent=ask?'● 이어서 녹음':n&&n<N?'● '+nm(n)+'부터 녹음':'● 녹음 시작';
  $('recS').classList.toggle('ask',!!ask||ps&&!rec.mk);
  $('recS').textContent=ps?(rec.mk?nm(n-1)+'까지 저장했습니다. ‘이어서 녹음’을 누르시면 계속됩니다.':'잠시 멈췄습니다. 마지막으로 읽은 절을 눌러 두시면 자리를 기억합니다.')
-  :on?(n?nm(n-1)+'까지 저장했습니다. ':'녹음하고 있습니다. 편하게 읽으시고, ')+'쉬실 때 ‘잠시 멈춤’을 누르세요.'
+  :on?(n?nm(n-1)+'까지 저장했습니다. ':'녹음하고 있습니다. 편하게 읽으시고, ')+(Follow.active?'쉬셨다가 단추를 누르지 않고 이어서 읽으셔도 됩니다.':'쉬실 때 ‘잠시 멈춤’을 누르세요.')
   :ask?'어디까지 읽으셨어요? 아래에서 마지막으로 읽은 절을 눌러 주세요.'
   :n>=N?'끝까지 읽으셨습니다. 수고하셨습니다!'
   :n?nm(n-1)+'까지 읽으셨습니다. 다음은 '+nm(n)+'부터입니다.':''}
@@ -370,34 +388,44 @@ function wake(on){if(wl){wl.release().catch(()=>{});wl=null}if(on&&navigator.wak
 const flMsg=t=>{$('flS').textContent=t;$('flS').classList.toggle('hide',!t)};
 function flMark(n){if(!rec||n<rec.from||n>=cur.vs.length)return;rec.to=n;rec.mk=1;if(n>pos())setRead(n);drawRead()}
 function flStart(s){if(!Follow.on)return;Follow.View.open($('full'));
- Follow.start(s,cur.vs.map(x=>x.t),rec.from-1,{at:(i,k)=>Follow.View.at(i,k),done:flMark,end:()=>{if(rec&&!rec.ps)tapV(cur.vs.length-1)},
+ Follow.start(s,cur.vs.map(x=>x.t),rec.from-1,{at:(i,k)=>Follow.View.at(i,k),done:flMark,end:()=>{if(rec&&!rec.ps){hold=s;tapV(cur.vs.length-1)}},
+  rest:(y,n)=>{if(!rec||rec.ps)return;if(y){flMark(n);$('recS').textContent='쉬고 계신 것으로 보입니다. '+(pos()?nm(pos()-1)+'까지 저장했습니다. ':'')+'단추를 누르지 않고 이어서 읽으시면 됩니다.'}else drawRead()},
+  tired:()=>{if(rec&&!rec.ps){pauseRec();$('recS').textContent='3분 동안 조용해서 잠시 멈췄습니다. 이어서 읽으시려면 ‘이어서 녹음’을 눌러 주세요.'}},
   state:(t,p)=>flMsg(t==='load'?'읽는 곳 표시를 준비하고 있습니다'+(p?' ('+p+'%)':'')+'. 먼저 읽기 시작하셔도 됩니다.':t==='fail'?'이 휴대폰에서는 읽는 곳 표시가 되지 않습니다. 녹음은 그대로 됩니다.':'')});
  document.querySelector('.rec').scrollIntoView({behavior:'smooth'})}
-function flStop(g){const r=cur,w=Follow.active?Follow.stop():null;Follow.View.close();flMsg('');if(w)w.then(n=>{if(cur!==r||rec||!segs.includes(g))return;if(n!=null&&n>=g.from&&n>(g.to||0)){editId=g.id;tapV(n-1)}else if(g.to)toPlace(pos()%cur.vs.length)})}
+function flStop(g){const r=cur,w=Follow.active?Follow.stop():null;Follow.View.close();flMsg('');if(w)w.then(n=>{if(cur!==r||rec)return;if(!segs.includes(g))return;if(n!=null&&n>=g.from&&n>(g.to||0)){editId=g.id;tapV(n-1)}else if(g.to)toPlace(pos()%cur.vs.length)})}
 if(Follow.can){$('flL').classList.remove('hide');$('flC').checked=Follow.on}
 $('flC').onchange=()=>{Follow.on=$('flC').checked;if(!Follow.on){Follow.drop();Follow.View.close();flMsg('')}else if(rec){Follow.arm();flStart(mr.stream);if(rec.ps)Follow.pause()}};
 /* 일시정지: 같은 녹음에 이어 붙음. 일시정지를 못 하는 기기는 그 자리에서 보관 */
-function pauseRec(){if(!mr.pause){stopRec();return}if(rec.ps){if(mr.state!=='paused')return;mr.resume();rec.ps=0;rec.on=Date.now();Follow.resume()}else{if(mr.state!=='recording')return;mr.pause();rec.acc+=Date.now()-rec.on;rec.ps=1;rec.mk=0;
+function pauseRec(){if(!mr.pause){stopRec();return}if(rec.ps){if(mr.state!=='paused')return;mr.resume();rec.ps=0;rec.on=Date.now();Follow.resume()}else{if(mr.state!=='recording')return;mr.pause();if(mr.requestData)mr.requestData();rec.acc+=Date.now()-rec.on;rec.ps=1;rec.mk=0;
   if(Follow.active){const g=rec;Follow.pause().then(n=>{if(rec!==g||!g.ps||g.mk)return;if(n==null||n<g.from)drawRead();else if(n>=cur.vs.length)tapV(n-1);else flMark(n)})}}
  wake(!rec.ps);$('aud').pause();drawRead();if(rec.ps&&Follow.ready){$('recS').classList.remove('ask');$('recS').textContent='어디까지 읽으셨는지 확인하고 있습니다.'}}
+/* 녹음 한 구간. 소리가 다 담긴 뒤(onstop) 기기에 보관 */
+function recNew(m,from,free){const t0=Date.now(),chunks=[],g={id:t0,u:key(),k:cur.k,uk:key()+'|'+cur.k,l:cur.l,from,to:null,acc:0,on:t0,ps:0,mk:0};let over=false;
+  const fin=()=>{if(over)return;over=true;g.dur=rec===g?recSec():0;if(rec===g){rec=null;clearInterval(tick);wake(false)}setTimeout(()=>flStop(g))};
+  m.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);partPut(g,chunks.length,e.data,m.mimeType,rec===g?recSec():g.dur)}};
+  m.onstop=()=>{free();fin();
+   const b=new Blob(chunks,{type:m.mimeType||'audio/webm'});g.type=b.type;g.blob=b;
+   if(!b.size){drawRead();return}
+   const mine=cur&&cur.k===g.k;if(mine){if(!rec)editId=g.id;segs.push(g);drawRead();drawSegs()}
+   b.arrayBuffer().then(a=>{g.buf=a;return dbPut(g)}).then(()=>{partDrop(g.id);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})
+    .catch(()=>alert('이 기기에 녹음을 보관하지 못했습니다. 아래 ‘내 녹음’에서 ‘저장’을 눌러 파일로 남겨 주세요.'))};
+  mr=m;rec=g;busyP.add(t0);editId=0;clearInterval(tick);tick=setInterval(recLabel,500);return g}
+/* 다음 본문으로 저절로 넘어갈 때는 켜 둔 마이크로 이어서 녹음. 15초 안에 열리지 않거나 화면을 떠나면 끔 */
+let hold=null;const micOff=s=>s.getTracks().forEach(t=>t.stop());
+function recNext(r){const s=hold;if(!s)return;hold=null;if(rec||cur!==r||document.hidden||pos()>=cur.vs.length||$('work').classList.contains('hide')||s.getTracks().some(t=>t.readyState!=='live')){micOff(s);return}Follow.arm();recGo(s)}
+function recGo(s){
+  if(pos()>=cur.vs.length){justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead();toPlace(0)}
+  recNew(new MediaRecorder(s,{audioBitsPerSecond:64000}),(hold!==s&&noMark()?Math.max(pos(),topV()):pos())+1,()=>{if(hold!==s)micOff(s);else setTimeout(()=>{if(hold===s){hold=null;micOff(s)}},15000)});mr.start(PART);wake(true);
+  drawRead();flStart(s)}
 $('recB').onclick=()=>{if(rec){pauseRec();return}if(busy||!cur)return;
  if(!cur.vs){recMsg('본문이 열린 뒤에 녹음할 수 있습니다.');return}
  if(!(navigator.mediaDevices&&window.MediaRecorder)){recMsg('이 기기에서는 녹음이 되지 않습니다. 소리 내어 읽고, 마지막으로 읽은 절을 눌러 주세요.');return}
  busy=true;$('aud').pause();Follow.arm();const r=cur;
  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{busy=false;if(cur!==r||$('work').classList.contains('hide')){s.getTracks().forEach(t=>t.stop());return}
-  if(pos()>=cur.vs.length){justDone=false;D.rt[cur.k]=0;D.ru=Date.now();save();drawRead();toPlace(0)}
-  chunks=[];const t0=Date.now(),g={id:t0,u:key(),k:cur.k,uk:key()+'|'+cur.k,l:cur.l,from:(noMark()?Math.max(pos(),topV()):pos())+1,to:null,acc:0,on:t0,ps:0,mk:0};
-  mr=new MediaRecorder(s,{audioBitsPerSecond:64000});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());clearInterval(tick);g.dur=rec===g?recSec():0;if(rec===g)rec=null;wake(false);setTimeout(()=>flStop(g));
-   const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});g.type=b.type;g.blob=b;
-   if(!b.size){drawRead();return}
-   const mine=cur&&cur.k===g.k;if(mine){editId=g.id;segs.push(g);drawRead();drawSegs()}
-   b.arrayBuffer().then(a=>{g.buf=a;return dbPut(g)}).then(()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})
-    .catch(()=>alert('이 기기에 녹음을 보관하지 못했습니다. 아래 ‘내 녹음’에서 ‘저장’을 눌러 파일로 남겨 주세요.'))};
-  mr.start();rec=g;editId=0;tick=setInterval(recLabel,500);wake(true);
-  drawRead();flStart(s)}).catch(()=>{busy=false;recMsg('마이크 사용을 허락해 주셔야 녹음할 수 있습니다.')})};
+  recGo(s)}).catch(()=>{busy=false;recMsg('마이크 사용을 허락해 주셔야 녹음할 수 있습니다.')})};
 /* 전화가 오거나 다른 앱으로 넘어가면 그때까지의 녹음을 바로 보관 */
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();keepAt()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();if(hold){micOff(hold);hold=null}keepAt()}});
 /* 읽던 자리 지키기(2027-01-01): 다른 앱에 다녀오는 동안 휴대폰이 화면을 새로 열어도 같은 본문, 같은 절에서 이어짐.
    기기에만 저장: o=펴 두었던 본문(3시간), v[본문 키]=맨 위에 보이던 절 번호(0부터) */
 const noMark=()=>{const l=segs[segs.length-1];return !!l&&l.to==null};
@@ -416,14 +444,28 @@ let dbp=null;function db(){return dbp=dbp||new Promise((ok,no)=>{const q=indexed
 function tx(mode,f){return db().then(d=>new Promise((ok,no)=>{const t=d.transaction('rec',mode),q=f(t.objectStore('rec'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}))}
 /* 소리 데이터가 준비되기 전(멈춘 직후)에는 건너뜀: 준비되면 onstop이 최신 값으로 저장 */
 function dbPut(g){if(!g.buf)return Promise.resolve();const o=Object.assign({},g);delete o.blob;return tx('readwrite',s=>s.put(o))}
-function loadSegs(r){tx('readonly',s=>s.index('uk').getAll(key()+'|'+r.k)).then(a=>{if(cur!==r)return;a.forEach(g=>g.blob=new Blob([g.buf],{type:g.type}));
-  const have=new Set(a.map(g=>g.id));segs=a.concat(segs.filter(g=>!have.has(g.id))).sort((x,y)=>x.id-y.id);drawRead();drawSegs()}).catch(()=>{})}
+/* 배터리가 꺼져도 남도록 녹음을 4초마다 조각으로 보관(번호는 녹음 id 뒤 소수). 다 보관되면 조각은 지우고,
+   끝맺지 못한 조각이 남아 있으면 다음에 여실 때 한 녹음으로 되살림 */
+const PART=4000;
+function partPut(g,i,b,type,dur){const o={id:g.id+i/4096,part:i,at:Date.now(),type,dur,g:{id:g.id,u:g.u,k:g.k,uk:g.uk,l:g.l,from:g.from,to:g.to}};b.arrayBuffer().then(a=>{o.buf=a;return tx('readwrite',s=>s.put(o))}).catch(()=>{})}
+const partDrop=id=>tx('readwrite',s=>s.delete(IDBKeyRange.bound(id,id+1,true,true))).catch(()=>{});
+function partFix(){return tx('readonly',s=>s.getAllKeys()).then(async K=>{const done=new Set(K.filter(Number.isInteger)),live=rec?rec.id:0;
+  for(const id of new Set(K.filter(k=>!Number.isInteger(k)).map(Math.floor))){if(id===live||busyP.has(id))continue;
+   if(!done.has(id)){const L=(await tx('readonly',s=>s.getAll(IDBKeyRange.bound(id,id+1,true,true)))),z=L[L.length-1];let n=0;while(n<L.length&&L[n].part===n+1)n++;
+    if(n){const b=new Blob(L.slice(0,n).map(x=>x.buf),{type:z.type});await dbPut({...z.g,type:z.type,dur:z.dur,mk:1,fix:z.at||z.g.id,buf:await b.arrayBuffer()})}}
+   await partDrop(id)}}).catch(()=>{})}
+const busyP=new Set();
+function loadSegs(r){partFix().then(()=>tx('readonly',s=>s.index('uk').getAll(key()+'|'+r.k))).then(a=>{if(cur!==r)return;a.forEach(g=>g.blob=new Blob([g.buf],{type:g.type}));
+  const have=new Set(a.map(g=>g.id));segs=a.concat(segs.filter(g=>!have.has(g.id))).sort((x,y)=>x.id-y.id);
+  /* 갑자기 꺼져 읽은 절 표시가 덜 남았으면 되살린 녹음에서 채움(그 뒤에 처음부터로 바꾸셨으면 그대로) */
+  if(cur.vs&&!rec)a.forEach(g=>{if(g.fix&&g.fix>=(D.ru||0)&&g.to>pos()&&g.to<cur.vs.length&&g.from<=pos()+1)setRead(g.to)});
+  drawRead();drawSegs()}).catch(()=>{})}
 function recWipe(c){const p=key()+'|'+c;tx('readwrite',s=>{s.index('uk').openKeyCursor(IDBKeyRange.bound(p,p+'\uffff')).onsuccess=e=>{const q=e.target.result;if(q){s.delete(q.primaryKey);q.continue()}}}).catch(()=>{})}
 let playing=0,playAll=false;
-function segName(g){return g.to?(g.to===g.from?nm(g.from-1):nm(g.from-1)+' ~ '+nm(g.to-1)):nm(g.from-1)+'부터'}
+function segName(g){return g.tail?'이어진 끝부분':g.to?(g.to===g.from?nm(g.from-1):nm(g.from-1)+' ~ '+nm(g.to-1)):nm(g.from-1)+'부터'}
 function drawSegs(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];if(!segs.length){$('aud').pause();$('aud').classList.add('hide');playing=0}
  $('segW').classList.toggle('hide',!segs.length);$('allB').classList.toggle('hide',segs.length<2);if(!cur||!cur.vs)return;
- $('segs').innerHTML=segs.map(g=>{const d=new Date(g.id),u=URL.createObjectURL(g.blob);urls.push(u);return `<div class="sg ${g.id===playing?'on':''}" data-id="${g.id}"><span>${esc(segName(g))} · ${d.getMonth()+1}월 ${d.getDate()}일 · ${mmss(g.dur||0)}</span><button class="lnk" data-p>듣기</button><a class="lnk" href="${u}" download="${esc(g.l+' 낭독 '+segName(g))}.${/mp4/.test(g.type)?'m4a':'webm'}">저장</a><button class="lnk" data-d>지우기</button></div>`}).join('');
+ $('segs').innerHTML=segs.map(g=>{const d=new Date(g.id),u=URL.createObjectURL(g.blob);urls.push(u);return `<div class="sg ${g.id===playing?'on':''}" data-id="${g.id}"><span>${esc(segName(g))} · ${d.getMonth()+1}월 ${d.getDate()}일 · ${mmss(g.dur||0)}</span><button class="lnk" data-p>듣기</button><a class="lnk" href="${u}" download="${esc(g.l+' 낭독 '+segName(g))}.${/mp4/.test(g.type)?'m4a':/wav/.test(g.type)?'wav':'webm'}">저장</a><button class="lnk" data-d>지우기</button></div>`}).join('');
  document.querySelectorAll('.sg').forEach(e=>{const g=segs.find(x=>x.id===+e.dataset.id);
   e.querySelector('[data-p]').onclick=()=>{playAll=false;playSeg(g)};
   e.querySelector('[data-d]').onclick=()=>{if(!confirm(segName(g)+' 녹음을 지울까요?\n지운 녹음은 되살릴 수 없습니다. 읽은 표시는 그대로 남습니다.'))return;
@@ -481,8 +523,10 @@ $('fopen').onclick=()=>{const b=+$('fb').value,c=+$('fc').value;open(freeR(b,c))
 function renamed(){const s=t=>Array.from(t||'').slice(0,6).join('').trim(),o=D.nm,n=myName();if(WHO&&o&&o!==n&&D.run&&D.run.n===s(o))D.run.n=s(n);D.nm=n}
 function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=D.ver||'krv';drawHb();
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===tr));
- fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();const at=getAt().o;home();stats();backAt(at);if(window.noteEnter)noteEnter();
-  if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}else drawRead();stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout()}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
+ fetch('plan.json?v=20270106').then(r=>r.json()).then(p=>{P=p;day=todayIdx();const at=getAt().o;home();stats();backAt(at);if(window.noteEnter)noteEnter();bookEnter();
+  if(LilyAuth.ready())api({action:'progress'}).then(r=>{const L=D,y=scrollY,sr=r.ok&&r.data?(r.data.rs||0):0,lr=D.rs||0;if(r.ok&&r.data&&r.data.st&&(sr>lr||(sr===lr&&(r.data.n||0)>=(D.n||0)&&Object.keys(r.data.r||{}).length>=Object.keys(D.r).length))){D=Object.assign(blank(),r.data);if(sr===lr)joinRead(L);renamed();localStorage.setItem(key(),JSON.stringify(D));if($('work').classList.contains('hide')){day=todayIdx();home()}else drawRead();stats()}else if(!r.ok&&/로그인/.test(r.error||''))LilyAuth.logout();
+   /* 성경책 체크는 어느 쪽을 따르든 둘을 합침 */
+   if(r.ok&&[L,r.data].map(bookJoin).includes(true))save();bookDraw();if($('me').classList.contains('hide'))scrollTo(0,y)}).catch(()=>{}).finally(()=>{window.raceWaiting=1;if(window.raceReady)raceReady()})});
  if(!WHO&&(LilyAuth.apps().length||ME().kp))$('admTab').classList.remove('hide');
  if(location.hash==='#admin'){history.replaceState(null,'',location.pathname);if(!WHO&&LilyAuth.apps().length)setTimeout(()=>$('admTab').click())}}
 $('go').onclick=()=>{if(ME())start();else LilyAuth.login('/pilsa/')};
@@ -557,4 +601,4 @@ function adminLoad(){const u=ME();if(!(u&&LilyAuth.ready()))return;codes();if(wi
  LilyAuth.api({action:'adminStats',token:u.token}).then(r=>{if(!r.ok){$('tb').innerHTML='<tr><td colspan="5">'+esc(r.error||'볼 수 없습니다')+'</td></tr>';return}
   $('tb').innerHTML=r.list.map(s=>`<tr><td>${esc(s.name)}</td><td>${CN[s.course]||'-'}</td><td>${s.days||0}일</td><td>${(s.n||0).toLocaleString()}절</td><td>${s.last?new Date(s.last).toLocaleDateString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'})}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='admin'){if((ME()||{}).kp)return LilyAuth.login('/pilsa/#admin');show('admin');adminLoad()}else if(!ME())show('login');else if(D)show('me')});
-</script><script src="runners.js?v=1"></script><script src="race.js?v=20270106"></script></body></html>
+</script><script src="follow/join.js?v=1"></script><script src="runners.js?v=2"></script><script src="race.js?v=20270109"></script></body></html>

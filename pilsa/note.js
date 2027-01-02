@@ -10,7 +10,7 @@ const CSS=`
 #note h1{margin:14px 0 4px;font-family:"Noto Serif KR",serif;font-size:31px;line-height:1.35;color:#2b211b}#note h1:focus{outline:none}
 #note h2{margin:0;font-size:21px;color:#2b211b}#note h2 small{font-size:18px;font-weight:400;color:#5d4f45;margin-left:6px}
 #note .s{border-top:1px solid var(--line);margin-top:26px;padding-top:22px}#note p{margin:6px 0 0}
-.nt-pin{max-width:220px;letter-spacing:.5em;font-size:28px;text-align:center;-webkit-text-security:disc}#ntS{background:#fff}#note .nt-box p:not(.t){font-size:18px}.nt-un{display:flex;flex-wrap:wrap;gap:0 22px}#note .t{font-size:18px;color:#5d4f45}#note .lnk{font-size:18px;min-height:44px}
+#ntW{scroll-margin-top:calc(38vh + 76px)}.nt-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.nt-ph button{aspect-ratio:3/4;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:#f6f1ec;font:inherit;font-size:16px;color:#6b5a4e;cursor:pointer}.nt-ph img{width:100%;height:100%;object-fit:cover;display:block}#ntPin{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--line);margin:0 -4px 16px;padding:8px 4px 0}#ntPin div{height:38vh;overflow:auto;background:#f6f1ec;border-radius:10px;-webkit-overflow-scrolling:touch}#ntPin img{width:100%;display:block}#ntPin .big img{width:220%;max-width:none}#ntPin p{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.nt-y2{margin-top:20px;border-top:1px solid var(--line)}.nt-k{display:flex;align-items:flex-start;gap:4px}.nt-k textarea{flex:1;min-width:0}.nt-k button{flex:0 0 48px;height:48px;margin-left:-10px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}.nt-k i{width:28px;height:28px;border:1.5px solid var(--br2);border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px;color:#fff}.nt-k.on i{background:var(--br2)}.nt-k.on textarea{color:#6b625b;text-decoration:line-through}.nt-pin{max-width:220px;letter-spacing:.5em;font-size:28px;text-align:center;-webkit-text-security:disc}#ntS{background:#fff}#note .nt-box p:not(.t){font-size:18px}.nt-un{display:flex;flex-wrap:wrap;gap:0 22px}#note .t{font-size:18px;color:#5d4f45}#note .lnk{font-size:18px;min-height:44px}
 #note .btn{min-height:56px;padding:12px 20px}#note .w{display:block;width:100%;margin-top:12px}
 #note .ln{background:#fff;color:var(--br2);border:1.5px solid #a08775}
 #note textarea{display:block;width:100%;min-height:0;margin:8px 0 0;padding:0 4px;border:0;border-radius:0;font-size:20px;line-height:40px;resize:none;overflow:hidden;background:repeating-linear-gradient(transparent 0 39px,#cbbfb4 39px 40px)}
@@ -38,7 +38,7 @@ const PLAN='plan-0001',G={A:'오늘',B:'이번 주',C:'이번 달'};
 /* ---- 보관: N[번호]={v 암호글, o 풀린 글, d 아직 못 보냄} ---- */
 let N={},since=0,K=null,opening=null,sendT=0,sending=null,lastBad='';
 /* 잠금: L=잠금번호를 쓰는지, T=번호를 맞힌 뒤 받은 열림표. 노트를 나가면 버리고, 노트를 편 채 화면이 새로 열릴 때만 5분 동안 씀 */
-let L=false,T='',closing=null;const TK=()=>key()+'_note_t',IDLE=5*6e4;
+let L=false,T='',closing=null,SUM=false,IMG=false;const TK=()=>key()+'_note_t',IDLE=5*6e4;
 const setT=t=>{T=t||'';try{T?sessionStorage.setItem(TK(),JSON.stringify([T,Date.now()])):sessionStorage.removeItem(TK())}catch(e){}};
 const napi=b=>api(Object.assign({action:'notes',t:T},b)),lapi=b=>api(Object.assign({action:'noteLock',t:T},b)).catch(()=>({ok:false,error:'인터넷 연결을 확인해 주세요.'}));
 const LK=()=>key()+'_note';
@@ -50,11 +50,11 @@ async function lock(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=awa
 async function unlock(v){const [a,c]=v.slice(1).split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(a)},K,un(c))))}
 const LOCK={};function load(){if(opening)return opening;recall();return opening=(async()=>{
   const r=await napi({since});if(r.lock){L=true;throw LOCK}if(!r.ok)throw /알 수 없는|필사에서만/.test(r.error||'')?'묵상 노트를 준비하고 있습니다. 조금만 기다려 주세요.':r.error||'묵상 노트를 열지 못했습니다.';
-  L=!!r.on;K=await crypto.subtle.importKey('raw',un(r.key),'AES-GCM',false,['encrypt','decrypt']);
+  L=!!r.on;SUM=!!r.sum;IMG=!!r.img;K=await crypto.subtle.importKey('raw',un(r.key),'AES-GCM',false,['encrypt','decrypt']);
   for(const i in N)if(N[i].v)N[i].o=await unlock(N[i].v).catch(()=>null);
   for(const x of r.list){const o=x.v?await unlock(x.v).catch(()=>null):null,n=N[x.id];since=Math.max(since,x.m);
    if(n&&n.d&&(!o||!n.o||n.o.t>o.t)&&!(x.v===''&&n.v))continue;N[x.id]={v:x.v,o,d:0}}
-  keep();send()})().catch(e=>{opening=null;throw typeof e==='string'||e===LOCK?e:'인터넷 연결을 확인해 주세요.'})}
+  keep();send();if(IMG)phOk=phLoad()})().catch(e=>{opening=null;throw typeof e==='string'||e===LOCK?e:'인터넷 연결을 확인해 주세요.'})}
 /* 적는 대로 이 기기에 바로 두고, 잠시 쉬시면 서버로 보냄 */
 async function put(id,o){o.t=Date.now();const n=N[id]=N[id]||{};n.o=o;n.w=(n.w||0)+1;const w=n.w;stat('적는 중…');const v=await lock(o);if(n.w!==w)return;n.v=v;n.d=1;keep();clearTimeout(sendT);sendT=setTimeout(send,1200)}
 function del(id){N[id]={v:'',o:null,d:1};keep();return send()}
@@ -65,7 +65,55 @@ async function post(){let bad='';
  lastBad=bad;if(bad){stat(bad,1);sendT=setTimeout(send,20000)}else if(Object.values(N).some(n=>n.d))sendT=setTimeout(send,600);else stat('저장했습니다.')}
 /* 잠근 노트는 나가는 즉시 화면과 기억에서 지움. 아직 못 보낸 글은 보낸 뒤에 지움 */
 function seal(){if(!L||closing)return;try{sessionStorage.removeItem(TK())}catch(e){}box().innerHTML='';here='';E=null;
- closing=(async()=>{for(let i=0;i<3&&K&&Object.values(N).some(n=>n.d);i++)await send()})().catch(()=>{}).finally(()=>{clearTimeout(sendT);T='';K=null;N={};opening=null;closing=null;goBtn()})}
+ closing=(async()=>{for(let i=0;i<3&&K&&Object.values(N).some(n=>n.d);i++)await send();if(K)await phSend()})().catch(()=>{}).finally(()=>{clearTimeout(sendT);T='';K=null;N={};phClear();opening=null;closing=null;goBtn()})}
+/* ---- 손글씨 사진 ---- 휴대폰에서 줄이고(긴 쪽 1600) 암호로 바꾼 뒤에만 올림. Q=아직 못 올린 것(기기에도 암호로 둠), PH=지금 펴 본 것 */
+let Q={},PH={},RD=null,pin='',phT=0,phBusy=null,phOk=null;const DK=()=>key()+'_note_gd',pid=i=>key()+'|'+i;
+const idb=f=>new Promise((ok,no)=>{const o=indexedDB.open('pilsa_note',1);o.onupgradeneeded=()=>o.result.createObjectStore('img');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('img','readwrite'),q=f(t.objectStore('img'));t.oncomplete=()=>{o.result.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}}).catch(()=>null);
+const iapi=b=>api(Object.assign({action:'noteImg',t:T},b)),gone=()=>{try{return JSON.parse(localStorage.getItem(DK()))||[]}catch(e){return []}};
+async function phLoad(){const k=await idb(o=>o.getAllKeys())||[],p=key()+'|';for(const i of k)if(i.startsWith(p)&&!Q[i.slice(p.length)]){const v=await idb(o=>o.get(i));if(v)Q[i.slice(p.length)]=v}setTimeout(phSend)}
+function phSend(){clearTimeout(phT);return phBusy=phBusy||(async()=>{
+  for(const i of gone()){const x=await iapi({op:'del',id:i}).catch(()=>({}));if(!x.ok)break;localStorage.setItem(DK(),JSON.stringify(gone().filter(z=>z!==i)))}
+  for(const i of Object.keys(Q)){const x=await iapi({op:'put',id:i,v:Q[i]}).catch(()=>({}));if(x.ok){delete Q[i];await idb(o=>o.delete(pid(i)));phDraw();continue}
+   if(PH[i])PH[i].bad=x.error||'';phDraw();if(!x.lock)phT=setTimeout(phSend,x.full?36e5:20000);return}})().finally(()=>{phBusy=null})}
+const phClear=()=>{clearTimeout(phT);Object.values(PH).forEach(p=>p.url&&URL.revokeObjectURL(p.url));PH={};Q={};RD=null;pin=''};
+window.addEventListener('online',()=>K&&IMG&&phSend());
+async function phGet(i){const p=PH[i]=PH[i]||{};if(p.blob)return p;await phOk;let v=Q[i];if(!v){const x=await iapi({id:i});if(!x.ok)throw x.error;v=x.v}
+ const [a,c]=v.slice(1).split('.');p.blob=new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:un(a)},K,un(c))],{type:'image/jpeg'});p.url=URL.createObjectURL(p.blob);return p}
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),m=new Image();m.onerror=()=>{URL.revokeObjectURL(u);no('bad')};m.onload=()=>{const k=Math.min(1,1600/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*k);c.height=Math.round(m.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no('bad'),'image/jpeg',.78)};m.src=u});
+async function phAdd(files){const e=E,l=[...files].slice(0,4),ids=[];if(!l.length)return;if((e.im||[]).length+l.length>8){RD={id:e.id,err:'한 노트에 사진은 여덟 장까지 붙일 수 있습니다.'};return phDraw()}
+ RD={id:e.id,msg:'사진을 붙이는 중입니다…'};phDraw();
+ for(const f of l)try{const b=await shrink(f),i='g-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},K,await b.arrayBuffer()));
+   Q[i]='n'+b64(iv)+'.'+b64(c);PH[i]={blob:b,url:URL.createObjectURL(b)};await idb(o=>o.put(Q[i],pid(i)));e.im=(e.im||[]).concat(i);ids.push(i)}catch(x){}
+ if(!ids.length){RD={id:e.id,err:'사진을 열지 못했습니다. 다른 사진으로 해 보세요.'};return phDraw()}
+ if(E===e)save();else put(e.id,Object.assign({},e));phSend();RD=null;if(SUM)phRead(e,ids);else phDraw()}
+async function phRead(e,ids){RD={id:e.id,ids,msg:'AI가 사진을 읽어 옮겨 적고 있습니다. 조금만 기다려 주세요…'};phDraw();let x;
+ try{const imgs=[];for(const i of ids.slice(0,4)){const u=new Uint8Array(await (await phGet(i)).blob.arrayBuffer());let t='';for(let n=0;n<u.length;n+=8192)t+=String.fromCharCode(...u.subarray(n,n+8192));imgs.push(btoa(t))}x=await api({action:'noteRead',t:T,imgs})}catch(z){x={error:'인터넷 연결을 확인해 주세요. 사진은 이 기기에 있습니다.'}}
+ if(!K||!RD||RD.id!==e.id)return;if(!x.ok){RD={id:e.id,ids,err:x.error,again:1};return phDraw()}
+ const was=JSON.stringify(Object.assign({},e));phFill(e,x);RD={id:e.id,ids,was,x,to:phWhere(e,x),none:!FS.some(f=>x[f])&&!x.pr.length};
+ if(E===e){save();if(here==='day'||here==='old')redraw()}else put(e.id,Object.assign({},e))}
+/* 읽은 글을 칸에 넣음. 이미 적으신 글은 그대로 두고 뒤에 이어 적음 */
+const FS=['kw','line','why','body','pray','ans','thx','memo'];
+function phFill(e,x){FS.forEach(f=>{if(x[f])e[f]=(e[f]||'').trim()?e[f].trim()+(f==='kw'?', ':'\n')+x[f]:x[f]});
+ x.pr.forEach(q=>{const o={g:q.g,t:q.t};if(q.k==='done')o.k=1;else if(q.k==='not'&&q.g==='A')o.k=0;const z=e.pr.find(p=>!p.t);if(z){delete z.k;Object.assign(z,o)}else if(e.pr.length<8)e.pr.push(o);else e.memo=(e.memo?e.memo+'\n':'')+'할 일: '+q.t})}
+/* 사진에 적힌 날짜나 장이 이 노트와 다르면 옮길 곳을 알려 줌 */
+function phWhere(e,x){let d='',m=/^(?:(\d{4})-)?(\d\d)-(\d\d)$/.exec(x.date);if(m){let y=+(m[1]||today().slice(0,4)),t=new Date(y,m[2]-1,+m[3]);if(!m[1]&&ymd(t)>today())t=new Date(--y,m[2]-1,+m[3]);if(t.getMonth()===m[2]-1&&ymd(t)<=today())d=ymd(t)}
+ const b=P.books.indexOf(x.book.replace(/\s/g,''))+1;let c=b?[b,x.chapter]:null;if(c&&at(c)<0)c=null;
+ return (d&&d!==e.d)||(c&&at(c)!==at(e.x))?{d:d||e.d,x:c||e.x}:null}
+function phMove(){const t=RD.to,x=RD.x,ids=RD.ids,o=JSON.parse(RD.was);if(t.d===E.d){E.x=t.x;E.rd={};RD.to=null;save();return redraw()}
+ const n=Object.assign(fresh(t.x),{d:t.d,end:t.d,im:ids.slice()});phFill(n,x);['kw','line','why','body','pray','ans','thx','memo','pr'].forEach(f=>{if(o[f]===undefined)delete E[f];else E[f]=o[f]});E.im=(E.im||[]).filter(i=>!ids.includes(i));save();const id=n.id;delete n.id;put(id,n);RD=null;pin='';old=true;pv=t.d.split('-').slice(0,2);E=Object.assign(n,{id});go('old')}
+function phDel(i){if(!confirm('이 사진을 지울까요?\n지운 사진은 되살릴 수 없습니다.'))return;E.im=E.im.filter(z=>z!==i);if(pin===i)pin='';save();phForget([i]);redraw()}
+function phForget(l){l.forEach(i=>{delete Q[i];idb(o=>o.delete(pid(i)))});try{localStorage.setItem(DK(),JSON.stringify(gone().concat(l)))}catch(e){}phSend()}
+function phDraw(){const b=$('ntPh');if(!b||!E)return;const l=E.im||[],R=RD&&RD.id===E.id?RD:null,wait=l.filter(i=>Q[i]).length,bad=l.map(i=>PH[i]&&Q[i]&&PH[i].bad).find(Boolean);
+ b.innerHTML=(l.length?'<div class="nt-ph">'+l.map((i,n)=>`<button type="button" data-ph="${i}" aria-label="사진 ${n+1} 크게 보기">${PH[i]&&PH[i].url?`<img src="${PH[i].url}" alt="">`:'<span>'+(PH[i]&&PH[i].no?'아직 불러오지 못함':'여는 중')+'</span>'}</button>`).join('')+'</div>':'')
+  +(wait?`<p class="t" style="margin-top:8px">${bad?esc(bad):'사진 '+wait+'장을 올리는 중입니다.'} 이 기기에는 저장되어 있습니다.</p>`:'')
+  +(R?R.msg?`<p class="t" style="margin-top:10px"><b>${R.msg}</b></p>`:R.err?`<p class="pf-err" style="margin-top:10px">${esc(R.err)}</p>${R.again?'<p><button class="lnk" type="button" data-pa="again">다시 읽기</button></p>':''}`
+   :R.x?`<div class="nt-box"><h2>${R.none?'읽은 글이 없습니다':'아래 칸에 옮겨 적었습니다'}</h2><p class="t">${R.none?'사진은 노트에 붙여 두었습니다.':(JSON.stringify(R.x).includes('□')?'□는 못 읽은 글자입니다. ':'')+'사진과 견주어 보시고 다르면 고쳐 주세요.'}</p>${R.to?`<p style="margin-top:12px">사진에는 ${day1(R.to.d)} ${jg(R.to.x)}으로 적혀 있습니다.</p><button class="btn ln w" type="button" data-pa="to" style="margin-top:8px">${R.to.d===E.d?'이 노트를 '+jg(R.to.x)+'으로 바꾸기':day1(R.to.d)+' 묵상으로 옮기기'}</button>`:''}${R.none?'':'<div class="nt-g two" style="margin-top:12px"><button type="button" data-pa="see">사진 보며 고치기</button><button type="button" data-pa="undo">옮긴 글 빼기</button></div>'}</div>`:'':'');
+ b.querySelectorAll('[data-ph]').forEach(x=>x.onclick=()=>{pin=x.dataset.ph;redraw()});
+ b.querySelectorAll('[data-pa]').forEach(x=>x.onclick=()=>{const a=x.dataset.pa;if(a==='again')phRead(E,RD.ids);else if(a==='to')phMove();else if(a==='see'){pin=RD.ids[0];redraw();$('ntW').scrollIntoView()}else{const o=JSON.parse(RD.was);FS.concat('pr').forEach(f=>{if(o[f]===undefined)delete E[f];else E[f]=o[f]});RD=null;save();redraw()}});
+ l.forEach(i=>{if(!(PH[i]&&(PH[i].url||PH[i].no||PH[i].go))){PH[i]=Object.assign(PH[i]||{},{go:1});phGet(i).catch(()=>{PH[i].no=1}).then(()=>{if(PH[i])PH[i].go=0;phDraw();pinDraw()})}})}
+const pinBox=()=>pin&&(E.im||[]).includes(pin)?'<div id="ntPin"><div></div><p><button class="lnk" type="button" data-pn="big">더 크게</button><button class="lnk" type="button" data-pn="next">다음 사진</button><button class="lnk" type="button" data-pn="del">지우기</button><button class="lnk" type="button" data-pn="x">닫기</button></p></div>':'';
+function pinDraw(){const b=$('ntPin');if(!b)return;const d=b.querySelector('div'),p=PH[pin];d.innerHTML=p&&p.url?`<img src="${p.url}" alt="손글씨 노트 사진">`:'';b.querySelector('[data-pn=next]').classList.toggle('hide',E.im.length<2);
+ b.querySelectorAll('[data-pn]').forEach(x=>x.onclick=()=>{const a=x.dataset.pn;if(a==='big'){x.textContent=d.classList.toggle('big')?'작게':'더 크게'}else if(a==='next'){pin=E.im[(E.im.indexOf(pin)+1)%E.im.length];pinDraw()}else if(a==='del')phDel(pin);else{pin='';redraw()}})}
 window.noteClose=()=>{if($('note').classList.contains('hide'))seal()};
 const stat=(t,b)=>{const e=$('ntSt');if(e){e.textContent=t;e.classList.toggle('bad',!!b)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&K)send()});window.addEventListener('online',()=>K&&send());
@@ -75,7 +123,7 @@ const jg=x=>P.books[x[0]-1]+' '+x[1]+(x[0]===19?'편':'장'),day1=d=>{const a=d.
 const at=x=>seq().findIndex(y=>y[0]===x[0]&&y[1]===x[1]),near=(x,n)=>seq()[at(x)+n]||null;
 const plan=()=>(N[PLAN]||{}).o;
 const all=()=>Object.keys(N).filter(i=>i!==PLAN&&N[i].o).map(i=>Object.assign(N[i].o,{id:i})).sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:b.s-a.s);
-const wrote=e=>!!(e.kw||e.line||e.body||e.pray||e.ans||e.thx||e.memo||e.pr.some(p=>p.t));
+const wrote=e=>!!(e.kw||e.line||e.body||e.pray||e.ans||e.thx||e.memo||e.pr.some(p=>p.t)||(e.im||[]).length);
 const fresh=x=>({id:'m-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),x,d:today(),s:Date.now(),rd:{},pr:[{g:'A',t:''}]});
 const shown=new Set();let renew=false,pv=[],E=null,old=false,slot=null,ask=false,moreR=false;
 const save=()=>{const o=Object.assign({},E);delete o.id;put(E.id,o).catch(()=>{});Object.assign(E,{t:o.t});N[E.id].o=E;
@@ -105,10 +153,24 @@ const offer=()=>shared()&&!L&&!localStorage.getItem(LATER())?`<div class="nt-box
 /* 저녁 점검 칸(오늘 것과 어제 것이 같은 모양) */
 function eveBox(e,title){const l=openA(e);if(!l.length)return '';
  return `<div class="nt-box" data-eve="${e.id}"><h2>${title}</h2><p class="t">오늘(A) 할 일을 하셨는지 표시해 주세요.</p>`+l.map(([p,i])=>`<div class="nt-p"><p>${esc(p.t)}</p><div class="nt-g two"><button type="button" data-d="1" data-i="${i}" aria-pressed="${p.k===1}">했어요</button><button type="button" data-d="0" data-i="${i}" aria-pressed="${p.k===0}">못 했어요</button></div></div>`).join('')+
- (l.some(([p])=>p.k===0)?`<div class="f"><label for="nt-why-${e.id}">A를 다 마치지 못한 이유</label><textarea id="nt-why-${e.id}" data-why rows="2" data-n="2" maxlength="1000">${esc(e.why||'')}</textarea></div>`:'')+'</div>'}
+ (l.some(([p])=>p.k===0)?e===E?'<p style="margin-top:12px"><button class="lnk" type="button" data-wy>못 한 이유 적기</button></p>':`<div class="f"><label for="nt-why-${e.id}">A를 다 마치지 못한 이유</label><textarea id="nt-why-${e.id}" data-why rows="2" data-n="2" maxlength="1000">${esc(e.why||'')}</textarea></div>`:'')+'</div>'}
 function bindEve(){box().querySelectorAll('[data-eve]').forEach(w=>{const e=w.dataset.eve===E.id?E:N[w.dataset.eve].o,sv=()=>e===E?save():put(w.dataset.eve,e);
  w.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const p=e.pr[b.dataset.i],v=+b.dataset.d;p.k=p.k===v?undefined:v;if(p.k===undefined)delete p.k;sv();redraw()});
+ const g=w.querySelector('[data-wy]');if(g)g.onclick=()=>{$('nt-why').focus();$('nt-why').scrollIntoView({block:'center'})};
  const y=w.querySelector('[data-why]');if(y)y.oninput=()=>{e.why=y.value;grow(y);sv()}})}
+/* 한 줄 정리와 키워드: 누를 때만 '주신 말씀' 칸을 보냄. 빈칸은 바로 채우고, 적으신 칸은 여쭌 뒤에 바꿈. got=마지막으로 받은 것 */
+let got=null;const FN={line:'한 줄 정리',kw:'키워드'};
+function sumDraw(m,bad){const b=$('ntSm');if(!b)return;if(m){b.innerHTML=`<p class="${bad?'pf-err':'t'}" style="margin-top:10px">${esc(m)}</p>`;return}
+ if(!got||got.id!==E.id){b.innerHTML='';return}
+ const ask=['line','kw'].filter(k=>got.ask[k]),row=k=>`<p style="margin-top:8px"><b>${FN[k]}</b><br>${esc(got[k])}</p>`;
+ b.innerHTML=`<div class="nt-box"><h2>${ask.length?'이렇게 정리했습니다':'노트에 넣었습니다'}</h2>${row('line')}${row('kw')}${ask.length?`<p class="t" style="margin-top:12px">${ask.length===2?'두 칸 모두':'‘'+FN[ask[0]]+'’ 칸에'} 이미 적으신 글이 있습니다.</p><div class="nt-g two"><button type="button" data-z="1">바꿔 넣기</button><button type="button" data-z="0">그대로 두기</button></div>`:'<p style="margin-top:12px"><button class="lnk" type="button" data-z="2">위로 가서 고치기</button></p>'}</div>`;
+ b.querySelectorAll('[data-z]').forEach(x=>x.onclick=()=>{if(x.dataset.z==='2'){$('nt-line').focus();$('ntW').scrollIntoView();return}
+  if(x.dataset.z==='1'){ask.forEach(sumPut);got.ask={};save();sumDraw()}else{got=null;sumDraw()}})}
+const sumPut=k=>{E[k]=got[k];const t=$('nt-'+k);if(t){t.value=got[k];grow(t)}};
+function sumGo(){const b=$('ntSum'),e=E,text=(E.body||'').trim();got=null;if(text.length<20)return sumDraw('‘하나님께서 주신 말씀’을 조금 더 적으신 뒤에 눌러 주세요.',1);
+ b.disabled=true;sumDraw('정리하고 있습니다…');
+ api({action:'noteSum',t:T,text}).catch(()=>({error:'인터넷 연결을 확인해 주세요.'})).then(x=>{if($('ntSum'))$('ntSum').disabled=false;if(!E||E.id!==e.id||!$('ntSm'))return;if(!x.ok)return sumDraw(x.error,1);
+  got={id:E.id,line:x.line,kw:x.kw,ask:{}};['line','kw'].forEach(k=>{if((E[k]||'').trim()&&E[k].trim()!==x[k])got.ask[k]=1;else sumPut(k)});save();sumDraw()})}
 const redraw=()=>{const y=scrollY;go(here,false);scrollTo(0,y)};
 /* 이어서 할 일: 마치지 않은 B·C와, 지난번에 못 한 A */
 function carry(){const o=[];let first=true;all().forEach(e=>{if(e.id===E.id)return;e.pr.forEach((p,i)=>{if(p.t&&!p.x&&(p.g==='A'?first&&p.k===0:p.k!==1))o.push({e,p,i})});if(openA(e).length)first=false});return o.reverse().sort((a,b)=>a.p.g<b.p.g?-1:a.p.g>b.p.g?1:0)}
@@ -165,7 +227,7 @@ const VIEW={
   else if(k===1)h='<p class="t">묵상하신 달은 진하게 보입니다. 달을 눌러 주세요.</p><div class="nt-m">'+Array.from({length:12},(_,i)=>cell(two(i+1),i+1+'월')).join('')+'</div>';
   else if(k===2){const f=new Date(+pv[0],pv[1]-1,1).getDay(),n=new Date(+pv[0],+pv[1],0).getDate();
    h='<p class="t">묵상하신 날은 진하게 보입니다. 날짜를 눌러 주세요.</p><div class="nt-c">'+[...'일월화수목금토'].map(x=>`<em>${x}</em>`).join('')+'<span></span>'.repeat(f)+Array.from({length:n},(_,i)=>cell(two(i+1),i+1)).join('')+'</div>'}
-  else h=w.map(e=>`<button class="nt-l" type="button" data-a="${e.id}"><b>${jg(e.x)}</b>${e.line?'<span>'+esc(e.line)+'</span>':''}</button>`).join('');
+  else h=w.map(e=>`<button class="nt-l" type="button" data-a="${e.id}"><b>${jg(e.x)}</b>${e.line?'<span>'+esc(e.line)+'</span>':(e.im||[]).length?'<span>손글씨 사진 '+e.im.length+'장</span>':''}</button>`).join('');
   box().innerHTML=`<p>${BACK}← ${back}</button></p><h1 tabindex="-1">${T}</h1>${h}`;
   const see=e=>{old=true;E=Object.assign(N[e].o,{id:e});go('old')};
   on('[data-b]',()=>{if(!k)return go('day');pv.pop();go('past')});on('[data-a]',see);
@@ -174,27 +236,28 @@ const VIEW={
 function sheet(){const bk=!old&&plan().b&&plan().b.d===today()&&at(plan().b.x)!==at(E.x)?plan().b:null,sl=slots(E),must=sl.filter(q=>q[0]!=='r3'),dn=must.filter(q=>E.rd[q[0]]).length,rOpen=!old&&!E.end&&dn<must.length||moreR,ev=!old&&eve(),prev=old?null:all().find(e=>e.id!==E.id&&openA(e).length),
   yes=prev&&prev.d<today()&&(shown.has(prev.id)||openA(prev).some(([p])=>p.k===undefined))?prev:null;if(yes)shown.add(yes.id);
  const top=old?'':(yes?eveBox(yes,day1(yes.d)+' 점검'):'')+(ev?eveBox(E,'저녁 점검'):'');
- box().innerHTML=`<p>${BACK}${old?'← 달력으로':'← 나의 필사로'}</button></p>
+ box().innerHTML=`${pinBox()}<p>${BACK}${old?'← 달력으로':'← 나의 필사로'}</button></p>
  <h1 tabindex="-1">${jg(E.x)}</h1>${old?'':`<p class="nt-un">${bk?`<button class="lnk" type="button" data-a="bk">↩ ${jg(bk.x)}으로 되돌아가기</button>`:''}<button class="lnk" type="button" data-a="chg">장 다시 고르기</button></p>`}<p class="t">${E.d.slice(0,4)}년 ${day1(E.d)} ${dow(E.d)}요일${!old&&E.d<today()?'에 펴신 묵상입니다':''}</p>${old?'':safe()}
  ${old?'':offer()}${ask?`<div class="nt-box"><h2>${jg(E.x)} 묵상을 마치셨나요?</h2><button class="btn w" type="button" data-a="nx">네, ${jg(near(E.x,1)||[1,1])}으로 넘어갈게요</button><button class="btn ln w" type="button" data-a="st">${jg(E.x)}을 이어서 할게요</button></div>`:''}${top}${old?'':carryBox()}
  <div class="s"><h2>읽을 말씀</h2>${rOpen?`<p class="t">앞뒤 장과 함께 읽고, ${jg(E.x)}을 두세 번 더 읽습니다.</p>`+sl.map((q,i)=>`<button class="nt-r${E.rd[q[0]]?' on':''}" type="button" data-s="${i}"><i>${E.rd[q[0]]?'✓':''}</i><span>${jg(q[1])}${q[2]?' '+q[2]:''}</span><em>${E.rd[q[0]]?'읽음':'읽기'}</em></button>`).join('')
   :`<button class="nt-r${dn===must.length?' on':''}" type="button" data-a="rs"><i>${dn===must.length?'✓':''}</i><span>${dn===must.length?'다 읽으셨습니다':must.length+'번 가운데 '+dn+'번 읽음'}</span><em>펴 보기</em></button>`}</div>
+ ${IMG?`<div class="s"><h2>손글씨로 쓰셨으면</h2><p class="t">${SUM?'사진을 찍으시면 AI가 사진 전체를 읽어 아래 칸에 옮겨 적습니다. 사진도 함께 남습니다.':'사진으로 찍어 이 노트에 붙여 두실 수 있습니다.'}</p><div class="nt-g two" style="margin-top:12px"><button type="button" data-pc="ntC1">사진 찍기</button><button type="button" data-pc="ntC2">앨범에서 고르기</button></div><input class="hide" id="ntC1" type="file" accept="image/*" capture="environment"><input class="hide" id="ntC2" type="file" accept="image/*" multiple><div id="ntPh" role="status"></div></div>`:''}
  <div class="s" id="ntW">${fld('kw','키워드',1,'',200).replace('class="f"','')}${fld('line','한 줄 정리',1,'',500)}</div>
- <div class="nt-pr"><h2>우선순위</h2><p class="t">A 오늘 / B 이번 주 / C 이번 달</p>${E.pr.map((p,i)=>`<div class="nt-p"><label for="nt-pr${i}" class="t" style="font-weight:400">할 일 ${i+1}${p.k===1?' · ✓ 했어요':p.k===0?' · 못 했어요':''}</label>${ta('pr'+i,1,'',300,p.t)}<div class="nt-g" role="group" aria-label="할 일 ${i+1} 언제까지">${Object.keys(G).map(g=>`<button type="button" data-g="${g}" data-i="${i}" aria-pressed="${p.g===g}">${g} ${G[g]}</button>`).join('')}</div></div>`).join('')}
-  ${E.pr.length<8?'<button class="btn ghost w" type="button" data-a="add">할 일 더 적기</button>':''}</div>
- ${ev?'':eveBox(E,old?'점검':'저녁 점검')}
- <div class="s">${fld('body','하나님께서 주신 말씀',6).replace('class="f"','')}</div>
- <details${E.pray||E.ans||E.thx||E.memo?' open':''}><summary>기도와 감사 적기</summary>${fld('pray','기도 제목',3)}${fld('ans','응답',3)}${fld('thx','감사',3)}<div class="nt-memo">${fld('memo','자유 메모',4).replace('class="f"','')}</div></details>
+ <div class="nt-pr"><h2>우선순위</h2><p class="t">A 오늘 / B 이번 주 / C 이번 달. 마치신 일은 앞의 네모를 눌러 표시하세요.</p>${E.pr.map((p,i)=>`<div class="nt-p"><label for="nt-pr${i}" class="t" style="font-weight:400">할 일 ${i+1}${p.k===1?' · 했어요':p.k===0?' · 못 했어요':''}</label><div class="nt-k${p.k===1?' on':''}"><button type="button" role="checkbox" aria-checked="${p.k===1}" aria-label="할 일 ${i+1} 했어요" data-k="${i}"><i>${p.k===1?'✓':''}</i></button>${ta('pr'+i,1,'',300,p.t)}</div><div class="nt-g" role="group" aria-label="할 일 ${i+1} 언제까지">${Object.keys(G).map(g=>`<button type="button" data-g="${g}" data-i="${i}" aria-pressed="${p.g===g}">${g} ${G[g]}</button>`).join('')}</div></div>`).join('')}
+  ${E.pr.length<8?'<button class="btn ghost w" type="button" data-a="add">할 일 더 적기</button>':''}<div class="nt-y2">${fld('why','오늘 할 일(A)을 다 마치지 못한 이유',2,'',1000)}</div></div>
+ <div class="s">${fld('body','하나님께서 주신 말씀',6).replace('class="f"','')}${SUM?'<button class="btn ln w" type="button" id="ntSum">한 줄 정리와 키워드 뽑기</button><p class="t" style="margin-top:8px">누르면 AI가 ‘주신 말씀’을 읽고 정리해 드립니다.</p><div id="ntSm" role="status"></div>':''}</div>
+ <div class="s">${fld('pray','기도 제목',3).replace('class="f"','')}${fld('ans','응답',3)}${fld('thx','감사',3)}<div class="nt-memo">${fld('memo','자유 메모',4).replace('class="f"','')}</div></div>
  <p class="t" style="margin-top:20px;text-align:center">적으시면 저절로 저장됩니다.</p>
  <p id="ntSt" role="status"></p>
  ${old?'<p style="margin-top:20px"><button class="lnk" type="button" data-a="rm">이 묵상 지우기</button></p>'
   :E.end?`<div class="nt-box"><h2>오늘 묵상을 마치셨습니다.</h2><p class="t">${openA(E).some(([p])=>p.k===undefined)?'저녁에 다시 오셔서 A를 점검해 주세요. ':''}내일은 ${jg(near(E.x,1)||[1,1])}입니다.</p><p style="margin-top:8px"><button class="lnk" type="button" data-a="nx">지금 ${jg(near(E.x,1)||[1,1])}도 묵상하기</button></p><p><button class="lnk" type="button" data-a="un">↩ 마치기 취소</button></p></div>`
   :'<button class="btn w" type="button" data-a="end">오늘 묵상 마치기</button><p class="t hide" id="ntNo" role="alert">아직 읽거나 적으신 것이 없습니다.</p>'}
  ${old?'':'<div class="s"><button class="btn ghost w" type="button" data-a="past" style="margin-top:0">지난 묵상 보기</button><p class="nt-un" style="justify-content:center;margin-top:14px">'+(L?'<button class="lnk" type="button" data-a="lk">잠금번호 바꾸기</button><button class="lnk" type="button" data-a="lo">잠금 풀기</button>':'<button class="lnk" type="button" data-a="lk">잠금번호 정하기</button>')+'</p></div>'}`;
- if(lastBad)stat(lastBad,1);moreR=false;bindEve();
+ if(lastBad)stat(lastBad,1);moreR=false;bindEve();if(IMG){box().querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>$(b.dataset.pc).click());['ntC1','ntC2'].forEach(k=>$(k).onchange=()=>{const f=[...$(k).files];$(k).value='';phAdd(f)});phDraw();pinDraw()}if($('ntSum')){$('ntSum').onclick=sumGo;sumDraw()}
  box().querySelectorAll('textarea[data-f]').forEach(t=>t.oninput=()=>{const f=t.dataset.f,m=/^pr(\d)$/.exec(f);if(m)E.pr[m[1]].t=t.value;else E[f]=t.value;grow(t);save()});
  /* 할 일을 적고 나오시면 점검 칸에도 바로 보이게 */
  box().querySelectorAll('textarea[data-f^=pr]').forEach(t=>t.onchange=()=>{if(/^pr\d$/.test(t.dataset.f))setTimeout(()=>{const a=document.activeElement,id=a&&a.tagName==='TEXTAREA'?a.id:'';if(here!=='day'&&here!=='old')return;redraw();if(id&&$(id)){const z=$(id);z.focus({preventScroll:true});z.setSelectionRange(z.value.length,z.value.length)}},250)});
+ box().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const p=E.pr[b.dataset.k];if(!p.t.trim())return $('nt-pr'+b.dataset.k).focus();if(p.k===1)delete p.k;else p.k=1;save();redraw()});
  box().querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const p=E.pr[b.dataset.i];p.g=b.dataset.g;if(p.g!=='A'&&p.k===0)delete p.k;save();redraw()});
  box().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{slot=sl[b.dataset.s];go('read')});
  const cl=carry();box().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const {e,p}=cl[b.dataset.n],c=b.dataset.c;
@@ -213,7 +276,7 @@ function sheet(){const bk=!old&&plan().b&&plan().b.d===today()&&at(plan().b.x)!=
   else if(a==='un'){delete E.end;save();go('day',false)}
   else if(a==='st'){E.on=today();save();redraw()}
   else if(a==='past'||a==='chg'){pv=[];go(a==='chg'?'start':'past')}
-  else if(a==='rm'&&confirm(jg(E.x)+' 묵상을 지울까요?\n지운 묵상은 되살릴 수 없습니다.')){del(E.id);go('past')}})}
+  else if(a==='rm'&&confirm(jg(E.x)+' 묵상을 지울까요?\n지운 묵상은 되살릴 수 없습니다.')){if((E.im||[]).length)phForget(E.im);del(E.id);go('past')}})}
 /* ---- 드나들기 ---- */
 const SK2=()=>key()+'_note_at';
 function goBtn(){const b=$('ntGo');if(!b)return;if(L&&!K){b.querySelector('span span').textContent='잠금번호로 여는 나만의 노트';return}const p=plan();let t='하루 한 장, 말씀을 읽고 적는 노트';if(p){const k=E;E=null;const e=current();E=k;const n=e?openA(e).filter(([q])=>q.k===undefined).length:0;t=e.end?(eve()&&n?'저녁 점검할 일이 '+n+'개 있습니다':jg(e.x)+' 묵상을 마치셨습니다'):'오늘은 '+jg(e.x)}b.querySelector('span span').textContent=t}

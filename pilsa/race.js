@@ -25,7 +25,7 @@ function countSteps(d) {
     const bit = (key[0] === "f" ? d.f : d.r)[key] || 0;
     sum += bit ? all : Math.min(all,Math.max((d.vt||{})[key]||0,(d.rt||{})[key]||0));
   });
-  return sum;
+  return sum+(window.bookSteps?bookSteps(d):0);   /* 성경책으로 읽고 체크한 장 */
 }
 const thisMonth = () => ymd(new Date()).slice(0,7);
 function tally() {
@@ -144,7 +144,7 @@ h1 {
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(44px, 6.5vw, 90px);
   padding-block: 46px 48px;
 }
@@ -205,7 +205,7 @@ h1 {
 #near {
   display: block;
   width: 100%;
-  height: 236px;
+  height: 258px;
   overflow: hidden;
   color: var(--ink);
 }
@@ -375,9 +375,6 @@ tbody td:last-child {
 }
 .me td:first-child {
   box-shadow: inset 3px 0 var(--ink);
-}
-.me.separate td {
-  border-top: 6px solid var(--paper);
 }
 .me-tag {
   display: inline-flex;
@@ -636,6 +633,9 @@ tbody td:last-child {
 :host([mini]) .encouragement { margin-top: 4px; font-size: 1.0625rem; }
 :host([mini]) .near { margin-top: 8px; }
 :host([mini]) .course { height: 0; margin: 0; overflow: hidden; visibility: hidden; }
+.crown { width: 33px; height: 22px; flex: none; }
+.crown-box { display: inline-flex; flex-wrap: wrap; gap: 3px 2px; max-width: 138px; }   /* 열두 개가 다 모이면 네 개씩 석 줄 */
+.crown-key { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; }
 :host([early]) #choose { visibility: hidden; }                       /* 서버 기록을 맞추기 전에는 캐릭터를 바꾸지 않는다 */
 :host([alone]) .ranking, :host([alone]) .more { visibility: hidden; }
 :host([mini]) .more { display: block; width: 100%; min-height: 52px; margin-top: 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: transparent; font-size: 1.0625rem; font-weight: 600; }
@@ -683,7 +683,7 @@ tbody td:last-child {
         <div class="my-count"><span id="myScore"></span><span>절</span></div>
       </div>
       <table>
-        <caption class="sr-only" id="caption">이번 달 앞선 다섯 분과 나의 걸음</caption>
+        <caption class="sr-only" id="caption">이번 달 함께 달리는 모든 분의 순위와 걸음</caption>
         <colgroup><col><col><col></colgroup>
         <thead>
           <tr>
@@ -699,6 +699,7 @@ tbody td:last-child {
 
   <footer class="notes">
     <div class="note-copy">
+      <p id="crowns" hidden></p>
       <p id="periodNote">매달 1일, 다 함께 새로 출발해요.</p>
       <p>한 절을 쓰거나 소리 내어 읽으면 한 걸음이 됩니다.<br>같은 본문을 쓰고 읽어도 한 번만 세어요.</p>
     </div>
@@ -800,11 +801,12 @@ const board = (hooks => {
       $("message").innerHTML = message;
     }
 
+    crownAll(data);
     $("trackDescription").textContent =
       `${data.length}명이 한 길을 달리고 있습니다. 나의 순위는 ${me.rank}위이며, ${fmt(me.score)}절을 걸었습니다. 오른쪽 위에 가까울수록 앞선 순위입니다.`;
 
     $("caption").textContent =
-      `${period === "month" ? "이번 달" : "전체"} 앞선 ${Math.min(5,data.length)}명과 나의 걸음`;
+      `${period === "month" ? "이번 달" : "전체"} 함께 달리는 ${data.length}명의 순위와 걸음`;
 
     $("recordTitle").textContent = period === "month" ? "나의 이번 달 걸음" : "나의 전체 걸음";
 
@@ -812,8 +814,6 @@ const board = (hooks => {
       ? "매달 1일, 다 함께 새로 출발해요."
       : "첫걸음부터 지금까지 쌓아 온 기록이에요.";
 
-    const shown = data.slice(0,5);
-    if (!shown.some(p => p.id === SELF)) shown.push(me);
 
     const body = $("standings");
     const oldPositions = new Map();
@@ -825,12 +825,12 @@ const board = (hooks => {
 
     const fragment = document.createDocumentFragment();
 
-    shown.forEach((p,index) => {
+    data.forEach(p => {
       const row = document.createElement("tr");
       row.dataset.id = p.id;
       const mine = p.id === SELF;
       if (mine) {
-        row.className = "me" + (p.position > 5 ? " separate" : "");
+        row.className = "me";
         row.setAttribute("aria-current","true");
       }
 
@@ -856,6 +856,13 @@ const board = (hooks => {
         real.className = "real-name";
         real.textContent = p.name;
         person.appendChild(real);
+      }
+      if (leads(p)) crownIcon(person,0,"지금 1위");
+      if (p.won) {
+        const box = document.createElement("span");
+        box.className = "crown-box";
+        p.won.forEach(m => crownIcon(box,m,`${m}월 우승`));
+        person.appendChild(box);
       }
       name.appendChild(person);
 
@@ -1030,11 +1037,39 @@ const board = (hooks => {
 
   const kinds = ["uncle","grandma","youth","me","elder","child","aunt","girl"];
 
+  /* 지금 1위는 금색(공동이면 모두, 0절이면 아무도 안 씀). 달마다 우승한 분은 그달 색 왕관을 받는다.
+     머리 위에 한 해 동안 받은 것을 1월부터 쌓고, 금색은 맨 꼭대기에 얹는다(서버의 won: 올해 우승한 달들) */
+  const leads = p => p.rank===1 && p.score>0 && !host.hasAttribute("alone");
+  const headCrowns = p => [p.won||[],leads(p) ? 0 : []].flat();
+  function crownIcon(parent,m,word) {
+    const pic = svg("svg",{viewBox:"-21 -24 42 28",class:"crown"},parent);
+    pic.setAttribute(word ? "aria-label" : "aria-hidden",word || "true");
+    if (word) pic.setAttribute("role","img");
+    cute.drawCrown(pic,m);
+  }
+  function crownAll(data) {
+    data.forEach(p => {
+      for (const r of [runners.get(p.id),(close.get(p.id)||{}).runner]) if (r) cute.setCrown(r.character,headCrowns(p),!r.near);
+    });
+    const wins = data.flatMap(p => p.won||[]), lead = data.some(leads);
+    const keys = [lead ? [0,"지금 1위"] : 0,wins.length ? [Math.max(...wins),"숫자는 우승한 달"] : 0].filter(Boolean);
+    $("crowns").replaceChildren();
+    $("crowns").hidden = !keys.length;
+    keys.forEach(([m,word]) => {
+      const key = document.createElement("span");
+      key.className = "crown-key";
+      crownIcon(key,m);
+      key.append(word);
+      $("crowns").append(key);
+    });
+  }
+
   function makeRunner(person,parent = peopleLayer) {
     const mine = person.id===SELF;
     const kind = person.kind || kinds[person.id%kinds.length];
     const character = cute.makeCharacter(kind,parent,mine);
     character.root.setAttribute("data-runner",person.id);
+    cute.setCrown(character,headCrowns(person),parent!==nearPeople);
     return {id:person.id,mine,kind,character,root:character.root};
   }
 
@@ -1054,7 +1089,7 @@ const board = (hooks => {
       phase/(Math.PI*2),position.direction);
     if (runner.mine && !runner.near) {
       const labelX = Math.min(geometry.width-16,Math.max(16,position.x+position.direction*3));
-      label.setAttribute("transform",`translate(${labelX} ${position.y-tall*1.18-5})`);
+      label.setAttribute("transform",`translate(${labelX} ${position.y-tall*(1.18+Math.max(0,(runner.character.tower||0)-2)/100)-5})`);
     }
   }
 
@@ -1250,7 +1285,8 @@ const board = (hooks => {
   const nearPeople = $("nearPeople");
   const nearGround = $("nearGround");
   const close = new Map();
-  const nearLine = 176;
+  const nearLine = 198;
+  let room = 0;
   path(nearGround,`M 0 ${nearLine} H 2000`,{class:"road"});
   const marks = Array.from({length:16},(_,i) => path(nearGround,`M 0 ${nearLine+9} h ${i%3 ? 20 : 46}`,{class:"road"}));
 
@@ -1302,6 +1338,14 @@ const board = (hooks => {
       const sway = Math.sin(clock/1900+(id%997)*1.7)*(id===SELF ? 2 : 6);
       drawPerson(c.runner,{x:c.x+sway,y:nearLine,direction:1},stepOf(id),size);
     });
+    /* 왕관 탑이 높으면 그만큼 칸을 키운다 */
+    const need = Math.max(0,...[...wanted.keys()].map(id => ((close.get(id).runner.character.tower||0)-26)*size*1.06/100));
+    if (Math.abs(need-room)>.2) {
+      room = dt && !reduceMotion.matches ? room+(need-room)*(1-Math.exp(-dt/160)) : need;
+      near.style.height = `${258+room}px`;
+      nearPeople.setAttribute("transform",`translate(0 ${room})`);
+      nearGround.setAttribute("transform",`translate(0 ${room})`);
+    }
     /* 땅이 뒤로 흐르는 빠르기를 발 구르는 빠르기에 맞춘다 */
     const travel = clock*cute.stride*size*1.06/130/(600+(SELF%997*37)%70);
     const loop = Math.max(width+80,marks.length*46);
