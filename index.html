@@ -238,7 +238,7 @@ body{padding-bottom:70px}.wstrip .wrap{font-size:16px}.wstrip span{padding:2px 1
 .subban>div{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.subban i{transition:none}}
 </style>
-<script src="sheet-config.js?v=20261220z"></script><script src="auth.js?v=20270101h"></script>
+<script src="sheet-config.js?v=20270102n"></script><script src="auth.js?v=20270102n"></script>
 <style>
 :root{--phfs:1}
 #ph,#ph *{box-sizing:border-box;min-width:0}
@@ -811,7 +811,7 @@ window.openPopup=function(POPUP){
     if(!B[h]||!window.LilyAuth||!LilyAuth.ready())return;
     var box=document.getElementById('subB'),u=LilyAuth.user();
     var canWrite=u&&(!ADMIN_ONLY[h]||u.admin);
-    box.innerHTML='<div class="bwrap">'+(u?'':'<div class="bbar"><button class="kbtn" id="bIn">카카오로 로그인</button></div>')+
+    box.innerHTML='<div class="bwrap">'+(u?'':'<div class="bbar"><button class="kbtn" id="bIn">'+(LilyAuth.naver()?'로그인':'카카오로 로그인')+'</button></div>')+
       (canWrite?'<form class="bform" id="bF"><input id="bT" maxlength="100" placeholder="제목" required><textarea id="bB" rows="5" maxlength="5000" placeholder="내용" required></textarea><button class="btn">글 올리기</button><span id="bM"></span></form>':'')+
       '<div class="colm" id="bL"><p class="nt">글을 불러오는 중입니다…</p></div></div>';
     if(!u)document.getElementById('bIn').onclick=function(){LilyAuth.login('/#'+h)};
@@ -1255,7 +1255,7 @@ footer .fbtn{display:inline-flex;gap:8px;margin:10px 0 4px}footer .fbtn a{border
     nav.appendChild(w)}
   var dl=document.getElementById('dlist');
   if(dl){var d=document.createElement('div');d.className='dlog';
-    d.innerHTML=u?'<span>'+esc(u.name)+'님</span><button class="out" id="dlO">로그아웃</button>':'<span>성도님, 환영합니다</span><button id="dlI">카카오 로그인</button>';
+    d.innerHTML=u?'<span>'+esc(u.name)+'님</span><button class="out" id="dlO">로그아웃</button>':'<span>성도님, 환영합니다</span><button id="dlI">'+(LilyAuth.naver()?'로그인':'카카오 로그인')+'</button>';
     dl.parentNode.insertBefore(d,dl)}
   function inn(e){e.preventDefault();LilyAuth.login(back())}
   function out(e){e.preventDefault();LilyAuth.logout()}
@@ -1366,7 +1366,9 @@ window.addEventListener('storage',function(){try{set(LilyAuth.apps())}catch(e){}
  /* 로그인 */
  var lg=document.getElementById('phlog'),lt=document.getElementById('phlogt');
  if(window.LilyAuth){var u=LilyAuth.user();
-  if(u){lg.textContent='로그아웃';lg.className='klog out2';lt.textContent=String(u.name||'')+'님, 맡으신 것만 보입니다';lg.onclick=function(e){e.preventDefault();LilyAuth.logout()}}
+  if(u){lg.textContent='로그아웃';lg.className='klog out2';lt.textContent=String(u.name||'')+'님, 맡으신 것만 보입니다';lg.onclick=function(e){e.preventDefault();LilyAuth.logout()};
+   if(LilyAuth.naver()){var nl=document.createElement('a');nl.className='klog out2';nl.href='/naver/';nl.textContent='네이버 연결';lg.after(nl)}}
+  else if(LilyAuth.naver()){lg.textContent='로그인';lt.textContent='로그인하면 맡으신 것만 보입니다'}
   else lg.onclick=function(e){e.preventDefault();LilyAuth.login(location.pathname+location.search)};
  }
  /* 이번 주 설교 */
