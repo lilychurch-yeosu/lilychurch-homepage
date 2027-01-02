@@ -1366,8 +1366,7 @@ window.addEventListener('storage',function(){try{set(LilyAuth.apps())}catch(e){}
  /* 로그인 */
  var lg=document.getElementById('phlog'),lt=document.getElementById('phlogt');
  if(window.LilyAuth){var u=LilyAuth.user();
-  if(u){lg.textContent='로그아웃';lg.className='klog out2';lt.textContent=String(u.name||'')+'님, 맡으신 것만 보입니다';lg.onclick=function(e){e.preventDefault();LilyAuth.logout()};
-   if(LilyAuth.naver()){var nl=document.createElement('a');nl.className='klog out2';nl.style.marginLeft='12px';nl.href='/naver/';nl.textContent='네이버 연결';lg.after(nl)}}
+  if(u){lg.textContent='로그아웃';lg.className='klog out2';lt.textContent=String(u.name||'')+'님, 맡으신 것만 보입니다';lg.onclick=function(e){e.preventDefault();LilyAuth.logout()};}
   else{if(LilyAuth.naver()){lg.textContent='로그인';lt.textContent='로그인하면 맡으신 것만 보입니다'}
    lg.onclick=function(e){e.preventDefault();LilyAuth.login(location.pathname+location.search)}}
  }
