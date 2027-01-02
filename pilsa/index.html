@@ -164,7 +164,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 </section>
 
 <section id="me" class="hide">
- <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><div class="pf-top hide" id="hb"><button class="btn" type="button" id="hWho">누가 읽나요?</button><button class="btn" type="button" id="hFam">가족 추가</button><button class="btn" type="button" id="hOut">나가기</button><button class="btn" type="button" id="hNv">네이버 연결</button></div><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p></div>
+ <div class="hero"><h1><span id="who"></span>님, 반갑습니다</h1><div class="pf-top hide" id="hb"><button class="btn" type="button" id="hWho">누가 읽나요?</button><button class="btn" type="button" id="hFam">가족 추가</button><button class="btn" type="button" id="hOut">나가기</button></div><p id="heroP">어떤 방법으로 필사하실지 골라 주세요.</p></div>
 
  <div id="pick">
   <div class="card hide" id="resume"><h2 style="margin-bottom:4px">하던 코스</h2><p id="rsT"></p><button class="btn" id="rsB">하던 코스 이어서 하기</button></div>
@@ -532,7 +532,7 @@ function enter(){$('who').textContent=myName();show('me');D=load();renamed();tr=
  if(location.hash==='#admin'){history.replaceState(null,'',location.pathname);if(!WHO&&LilyAuth.apps().length)setTimeout(()=>$('admTab').click())}}
 $('go').onclick=()=>{if(ME())start();else LilyAuth.login('/pilsa/','kakao')};
 if(LilyAuth.naver()){$('go').style.cssText='margin:6px 4px;min-width:276px;justify-content:center;vertical-align:middle';$('goN').classList.remove('hide');$('lgT').textContent='한 번만 가입하시면, 다음부터는 버튼 하나로 들어오십니다.';$('goN').onclick=()=>LilyAuth.login('/pilsa/','naver')}
-$('hNv').onclick=()=>{location.href='/naver/'};
+
 /* 들어올 때: 추가한 가족이 없으면 바로 필사 화면, 있으면 '누가 읽나요?'부터. 고른 뒤 3시간이 지나 다시 오면 또 여쭘 */
 const SK='pilsa_who',FK=()=>'pilsa_fam_'+own(),ASK=3*36e5;
 const pickd=()=>{try{const w=JSON.parse(sessionStorage.getItem(SK));return w&&w.o===own()&&Date.now()-w.t<ASK?w:null}catch(e){return null}};
@@ -549,7 +549,7 @@ function start(){try{FAM=JSON.parse(localStorage.getItem(FK()))||[]}catch(e){FAM
   const first=!FAM.length&&r.list.length&&!w;setFam(r.list);
   if(!$('who2').classList.contains('hide')){if(r.list.length)drawWho();else if(!D)enter()}
   else if(first&&!$('me').classList.contains('hide')&&$('work').classList.contains('hide'))askWho()}).catch(()=>{})}
-function drawHb(){const me=ME()||{};$('hb').classList.toggle('hide',!famOk&&!FAM.length&&!!WHO);$('hWho').classList.toggle('hide',!FAM.length);$('hFam').classList.toggle('hide',!famOk);$('hNv').classList.toggle('hide',!famOk||!!WHO||!LilyAuth.naver());$('hOut').classList.toggle('hide',!!WHO);$('hOut').textContent=me.only&&!me.kp?'나가기':'로그아웃';$('hWho').classList.toggle('fst',!!FAM.length);$('hFam').classList.toggle('fst',!FAM.length)}
+function drawHb(){const me=ME()||{};$('hb').classList.toggle('hide',!famOk&&!FAM.length&&!!WHO);$('hWho').classList.toggle('hide',!FAM.length);$('hFam').classList.toggle('hide',!famOk);$('hOut').classList.toggle('hide',!!WHO);$('hOut').textContent=me.only&&!me.kp?'나가기':'로그아웃';$('hWho').classList.toggle('fst',!!FAM.length);$('hFam').classList.toggle('fst',!FAM.length)}
 function askWho(){if(rec)stopRec();hideNext();show('who2');drawWho();$('wH').focus({preventScroll:true});window.scrollTo(0,0)}
 function drawWho(){$('wList').innerHTML=[{id:'',name:ME().name}].concat(FAM).map(f=>`<button class="pf-person" type="button" data-id="${f.id}">${esc(f.name)}${f.id?'':' <span class="pf-me">나</span>'}</button>`).join('');
  $('wSep').classList.toggle('hide',!famOk);
