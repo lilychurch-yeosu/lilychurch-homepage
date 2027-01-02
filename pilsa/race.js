@@ -144,7 +144,7 @@ h1 {
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(44px, 6.5vw, 90px);
   padding-block: 46px 48px;
 }
@@ -375,9 +375,6 @@ tbody td:last-child {
 }
 .me td:first-child {
   box-shadow: inset 3px 0 var(--ink);
-}
-.me.separate td {
-  border-top: 6px solid var(--paper);
 }
 .me-tag {
   display: inline-flex;
@@ -686,7 +683,7 @@ tbody td:last-child {
         <div class="my-count"><span id="myScore"></span><span>절</span></div>
       </div>
       <table>
-        <caption class="sr-only" id="caption">이번 달 앞선 다섯 분과 나의 걸음</caption>
+        <caption class="sr-only" id="caption">이번 달 함께 달리는 모든 분의 순위와 걸음</caption>
         <colgroup><col><col><col></colgroup>
         <thead>
           <tr>
@@ -809,7 +806,7 @@ const board = (hooks => {
       `${data.length}명이 한 길을 달리고 있습니다. 나의 순위는 ${me.rank}위이며, ${fmt(me.score)}절을 걸었습니다. 오른쪽 위에 가까울수록 앞선 순위입니다.`;
 
     $("caption").textContent =
-      `${period === "month" ? "이번 달" : "전체"} 앞선 ${Math.min(5,data.length)}명과 나의 걸음`;
+      `${period === "month" ? "이번 달" : "전체"} 함께 달리는 ${data.length}명의 순위와 걸음`;
 
     $("recordTitle").textContent = period === "month" ? "나의 이번 달 걸음" : "나의 전체 걸음";
 
@@ -817,8 +814,6 @@ const board = (hooks => {
       ? "매달 1일, 다 함께 새로 출발해요."
       : "첫걸음부터 지금까지 쌓아 온 기록이에요.";
 
-    const shown = data.slice(0,5);
-    if (!shown.some(p => p.id === SELF)) shown.push(me);
 
     const body = $("standings");
     const oldPositions = new Map();
@@ -830,12 +825,12 @@ const board = (hooks => {
 
     const fragment = document.createDocumentFragment();
 
-    shown.forEach((p,index) => {
+    data.forEach(p => {
       const row = document.createElement("tr");
       row.dataset.id = p.id;
       const mine = p.id === SELF;
       if (mine) {
-        row.className = "me" + (p.position > 5 ? " separate" : "");
+        row.className = "me";
         row.setAttribute("aria-current","true");
       }
 
