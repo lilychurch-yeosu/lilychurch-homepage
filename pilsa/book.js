@@ -33,10 +33,11 @@ const N=b=>P.vc[b-1].length,U=b=>b===19?'편':'장',
  bits=b=>{const x=(D.bk||{})[b];return ((x&&x[1])||'').padEnd(N(b),'0').slice(0,N(b))},
  put=(b,s)=>{D.bk=D.bk||{};D.bk[b]=[Math.max(Date.now(),((D.bk[b]||[0])[0]||0)+1),s];WEB=null;save();stats()};
 /* 홈페이지에서 끝까지 쓰거나 읽은 장. 여러 날에 나뉜 장은 절이 모두 채워져야 한 장 */
-let WEB=null;
-function web(){if(WEB)return WEB;const V={};new Set([D.r,D.f,D.vt,D.rt].flatMap(o=>Object.keys(o||{}))).forEach(k=>{const r=rOf(k);if(!r)return;let d=doneV(r);
-  for(const x of r.s){if(d<=0)break;const a=x[2]||1,n=P.vc[x[0]-1][x[1]-1],z=Math.min(n,x[3]||n),m=Math.min(d,z-a+1),c=V[x[0]+'-'+x[1]]=V[x[0]+'-'+x[1]]||new Set();for(let i=0;i<m;i++)c.add(a+i);d-=z-a+1}});
- const W=new Set();Object.keys(V).forEach(k=>{const [b,c]=k.split('-');if(V[k].size>=P.vc[b-1][c-1])W.add(k)});return WEB=W}
+let WEB=null;const RO={};
+/* 책-장마다 홈페이지에서 쓰거나 읽은 절들 */
+function cover(D){const V={};new Set([D.r,D.f,D.vt,D.rt].flatMap(o=>Object.keys(o||{}))).forEach(k=>{const r=k in RO?RO[k]:RO[k]=rOf(k);if(!r)return;let d=doneV(r);
+  for(const x of r.s){if(d<=0)break;const a=x[2]||1,n=P.vc[x[0]-1][x[1]-1],z=Math.min(n,x[3]||n),m=Math.min(d,z-a+1),q=x[0]+'-'+x[1],c=V[q]=V[q]||new Set();for(let i=0;i<m;i++)c.add(a+i);d-=z-a+1}});return V}
+function web(){if(WEB)return WEB;const V=cover(D),W=new Set();Object.keys(V).forEach(k=>{const [b,c]=k.split('-');if(V[k].size>=P.vc[b-1][c-1])W.add(k)});return WEB=W}
 const isOn=(b,c)=>bits(b)[c-1]==='1',
  cnt=b=>{const s=bits(b),W=web();let n=0;for(let c=1;c<=N(b);c++)if(s[c-1]==='1'||W.has(b+'-'+c))n++;return n},
  total=()=>P.books.reduce((t,_,i)=>t+cnt(i+1),0),paper=()=>P.books.reduce((t,_,i)=>t+bits(i+1).split('1').length-1,0);
@@ -70,6 +71,7 @@ window.bookEnter=()=>{WEB=null;if(!$('bkGo')){const s=document.createElement('st
 window.bookJoin=o=>{let y=false;D.bk=D.bk||{};Object.keys((o&&o.bk)||{}).forEach(b=>{if(!D.bk[b]||o.bk[b][0]>D.bk[b][0]){D.bk[b]=o.bk[b];y=true}});return y};
 window.bookDraw=()=>{WEB=null;goBtn();if($('book').classList.contains('hide'))return;at?one(at):list()};
 window.bookCount=()=>P?paper():0;
-/* 함께 달리기 걸음: 체크한 장의 절 수. 자유 필사로 이미 센 절은 빼고 더함 */
-window.bookSteps=d=>{let t=0;Object.keys(d.bk||{}).forEach(b=>{const s=d.bk[b][1]||'';P.vc[b-1].forEach((n,i)=>{if(s[i]!=='1')return;const k='f'+b+'-'+(i+1);t+=(d.f||{})[k]?0:n-Math.min(n,Math.max((d.vt||{})[k]||0,(d.rt||{})[k]||0))})});return t};
+/* 함께 달리기 걸음: 체크한 장의 절 수. 코스나 자유 필사로 이미 센 절은 빼고 더함 */
+window.bookSteps=d=>{const B=Object.keys(d.bk||{});if(!B.some(b=>d.bk[b][1].includes('1')))return 0;const V=cover(d);let t=0;
+ B.forEach(b=>P.vc[b-1].forEach((n,i)=>{if(d.bk[b][1][i]==='1')t+=n-((V[b+'-'+(i+1)]||{}).size||0)}));return t};
 })();
