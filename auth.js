@@ -81,6 +81,7 @@
   (function(){
     var u=A.user();if(!u||u.kp||!A.ready()||new URLSearchParams(location.search).get('code'))return;
     A.api({action:'me',token:u.token}).then(function(r){
+      if((A.user()||{}).token!==u.token)return; /* 답을 기다리는 사이 로그아웃하셨으면 다시 저장하지 않음 */
       if(!r.ok){if(/로그인/.test(r.error||''))clear();return}
       var apps=r.apps||[],adm=apps.length>0;
       if(!!r.admin!==!!u.admin||r.name!==u.name||String(apps)!==String(u.apps||[])){u.admin=!!r.admin;u.name=r.name;u.apps=apps}

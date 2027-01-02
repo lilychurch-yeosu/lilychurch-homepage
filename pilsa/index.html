@@ -123,7 +123,7 @@ a.lk{text-decoration:none;color:inherit;cursor:pointer}
 .vl span{word-break:keep-all}.vl.now{background:#fff;border-left-color:var(--br2);color:#2b211b}
 .flw{font-style:normal;border-radius:4px;box-shadow:inset 0 -3px transparent;transition:background .2s,box-shadow .2s}.flw.fln{background:rgba(31,66,77,.13);box-shadow:inset 0 -3px #1f424d}
 .fl{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:18px;font-weight:700;color:var(--br2);cursor:pointer}.fl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--br2)}.fl.hide{display:none}
-</style><script src="../sheet-config.js?v=20270102n"></script><script src="../auth.js?v=20270102p"></script><script src="follow/track.js?v=5"></script><script src="follow/follow.js?v=5"></script><script src="note.js?v=5"></script><script src="book.js?v=2"></script>
+</style><script src="../sheet-config.js?v=20270102n"></script><script src="../auth.js?v=20270102q"></script><script src="follow/track.js?v=5"></script><script src="follow/follow.js?v=5"></script><script src="note.js?v=5"></script><script src="book.js?v=2"></script>
 </head><body>
 <header><div class="wrap"><a class="lk" href="/" aria-label="백합교회 홈으로"><img class="cr" src="img/cross.png" alt=""><small>대한예수교장로회</small><img class="nm" src="img/name.png" alt="여수백합교회"><em class="en"><i>L</i><i>I</i><i>L</i><i>Y</i><i>&nbsp;</i><i>C</i><i>H</i><i>U</i><i>R</i><i>C</i><i>H</i></em></a>
 <nav class="tabs" id="pTabs"><button class="on" data-v="me">나의 필사</button><button data-v="admin" id="admTab" class="hide">관리 화면</button></nav></div></header>
@@ -549,7 +549,7 @@ function start(){try{FAM=JSON.parse(localStorage.getItem(FK()))||[]}catch(e){FAM
   const first=!FAM.length&&r.list.length&&!w;setFam(r.list);
   if(!$('who2').classList.contains('hide')){if(r.list.length)drawWho();else if(!D)enter()}
   else if(first&&!$('me').classList.contains('hide')&&$('work').classList.contains('hide'))askWho()}).catch(()=>{})}
-function drawHb(){$('hb').classList.toggle('hide',!famOk&&!FAM.length&&!(ME()||{}).only);$('hWho').classList.toggle('hide',!FAM.length);$('hFam').classList.toggle('hide',!famOk);$('hNv').classList.toggle('hide',!famOk||!!WHO||!LilyAuth.naver());$('hOut').classList.toggle('hide',!(ME()||{}).only||!!WHO);$('hWho').classList.toggle('fst',!!FAM.length);$('hFam').classList.toggle('fst',!FAM.length)}
+function drawHb(){const me=ME()||{};$('hb').classList.toggle('hide',!famOk&&!FAM.length&&!!WHO);$('hWho').classList.toggle('hide',!FAM.length);$('hFam').classList.toggle('hide',!famOk);$('hNv').classList.toggle('hide',!famOk||!!WHO||!LilyAuth.naver());$('hOut').classList.toggle('hide',!!WHO);$('hOut').textContent=me.only&&!me.kp?'나가기':'로그아웃';$('hWho').classList.toggle('fst',!!FAM.length);$('hFam').classList.toggle('fst',!FAM.length)}
 function askWho(){if(rec)stopRec();hideNext();show('who2');drawWho();$('wH').focus({preventScroll:true});window.scrollTo(0,0)}
 function drawWho(){$('wList').innerHTML=[{id:'',name:ME().name}].concat(FAM).map(f=>`<button class="pf-person" type="button" data-id="${f.id}">${esc(f.name)}${f.id?'':' <span class="pf-me">나</span>'}</button>`).join('');
  $('wSep').classList.toggle('hide',!famOk);
