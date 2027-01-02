@@ -1664,16 +1664,19 @@ document.addEventListener('visibilitychange',run);addEventListener('resize',()=>
  function home(){if(!here){here=location.pathname+location.search+location.hash;history.replaceState(history.state,'','/')}}
  function out(){var u='https://lilychurch.or.kr/?add=1';
   if(kakao)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
-  else if(and)location.href='intent://lilychurch.or.kr/?add=1#Intent;scheme=https;package=com.android.chrome;end'}
- function copy(b){var u='https://lilychurch.or.kr',ok=function(){b.textContent='주소를 복사했습니다'},no=function(){b.textContent='lilychurch.or.kr'};
+  else if(and)location.href='intent://lilychurch.or.kr/?add=1#Intent;scheme=https;package=com.android.chrome;end';
+  else location.href='x-safari-https://lilychurch.or.kr/?add=1'; /* 아이폰: 네이버 앱 등에서 사파리로 */
+  setTimeout(function(){var n=$('han');if(n&&!document.hidden)n.hidden=false},1500)}
+ function copy(b){var u='https://lilychurch.or.kr/?add=1',ok=function(){b.textContent='주소를 복사했습니다'},no=function(){b.textContent='lilychurch.or.kr'};
   if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,no);else no()}
  function guide(){
   if(inapp){
-   var app=ios?'사파리':'인터넷',can=kakao||and;
-   show((kakao?'카카오톡 안에서는':'이 화면에서는')+' 바로 추가할 수 없습니다','<p>'+app+'에서 먼저 열어 주세요. 열리면 이어서 안내해 드립니다.</p>'+
-    (can?'<button type="button" class="go" id="hao">'+app+'에서 열기</button>':'')+
-    '<button type="button" id="hac">'+(can?'열리지 않으면 주소 복사':'홈페이지 주소 복사')+'</button>');
-   if(can)$('hao').onclick=out;$('hac').onclick=function(){copy(this)};return}
+   var app=ios?'사파리':'인터넷',nm=kakao?'카카오톡':/NAVER\(inapp/i.test(ua)?'네이버 앱':'';
+   show((nm?nm+' 안에서는':'이 화면에서는')+' 바로 추가할 수 없습니다','<p>'+app+'에서 먼저 열어 주세요. 열리면 이어서 안내해 드립니다.</p>'+
+    '<button type="button" class="go" id="hao">'+app+'에서 열기</button>'+
+    '<p id="han" hidden style="margin:16px 0 4px"><b>열리지 않으면</b> 주소를 복사한 뒤, '+(ios?'사파리':'크롬')+(ios?'를':'을')+' 열어 주소 칸에 붙여 넣으세요.</p>'+
+    '<button type="button" id="hac">홈페이지 주소 복사</button>');
+   $('hao').onclick=out;$('hac').onclick=function(){copy(this)};return}
   home();
   if(ios)show('홈 화면에 추가하기',ol([
    share+'<b>공유</b>를 누르세요<small>안 보이면 주소 옆 <b>⋯</b>를 먼저 누르세요</small>',
