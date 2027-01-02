@@ -1655,6 +1655,8 @@ document.addEventListener('visibilitychange',run);addEventListener('resize',()=>
  var ask=null,here='',from=null,S=$('hasheet');
  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e});
  addEventListener('appinstalled',function(){ask=null;shut();D.classList.remove('hacan')});
+ /* 아이폰 사파리의 '페이지 메뉴' 그림(주소 왼쪽 세 줄) */
+ var lines='<svg viewBox="0 0 24 24" aria-label="세 줄 그림" role="img" style="margin:0 3px"><path d="M4 6h16M4 12h16M4 18h10"/></svg>';
  var share='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5l4-4 4 4M8 10H5v11h14V10h-3"/></svg>',plus='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
  function ol(a){return '<ol>'+a.map(function(t,i){return '<li><i>'+(i+1)+'</i><div>'+t+'</div></li>'}).join('')+'</ol>'}
  function show(t,b){$('hat').textContent=t;$('habody').innerHTML=b;S.hidden=false;D.classList.add('mlock');$('hat').focus({preventScroll:true})}
@@ -1679,7 +1681,8 @@ document.addEventListener('visibilitychange',run);addEventListener('resize',()=>
    $('hao').onclick=out;$('hac').onclick=function(){copy(this)};return}
   home();
   if(ios)show('홈 화면에 추가하기',ol([
-   share+'<b>공유</b>를 누르세요<small>안 보이면 주소 옆 <b>⋯</b>를 먼저 누르세요</small>',
+   '주소 왼쪽 '+lines+'를 누르세요<small>주소 오른쪽 <b>⋯</b>만 보이면 그것을 누르세요</small>',
+   share+'<b>공유</b>를 누르세요<small>처음부터 보이면 바로 누르세요</small>',
    plus+'<b>홈 화면에 추가</b>를 누르세요<small>목록을 아래로 내리면 있습니다</small>',
    '<b>추가</b>를 누르세요<small><b>웹 앱으로 열기</b>가 보이면 끄고 추가하세요. 그래야 로그인이 그대로 이어집니다</small>']));
   else if(sam)show('홈 화면에 추가하기',ol(['오른쪽 아래 <b>☰</b>를 누르세요','<b>현재 페이지 추가</b>를 누르세요<small>안 보이면 <b>홈 화면에 추가</b>를 찾으세요</small>','<b>홈 화면</b>을 고르고 <b>추가</b>를 누르세요']));
